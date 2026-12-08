@@ -1,0 +1,320 @@
+{
+  "date": "2026-12-08T10:55:08.668827+08:00",
+  "platform": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+  "driver_sha256": "f869d94e76729634d9bfa4b579b40fbb39893bee89ffc935e101dd9e029f2da3",
+  "nginx_sha256": "0dcd9fc7cb00be1ba76a41f410f59311a20f46e33fd54872e08a4514d20fc468",
+  "binary_paths": {
+    "before": "target/udp-0.4.0-baseline/tcp-http-tunnel",
+    "after": "target/release/tcp-http-tunnel"
+  },
+  "binaries": {
+    "before": "97275c77b8960153df5703fe524d9425fbf6a9467d7877d8bb45759c98dffed3",
+    "after": "45367d9bf7f5f5804bc502c9aa608bf9d5e8917ea2cc57208c76a6f17b33152c"
+  },
+  "sources": {
+    "src/runtime.rs": "6b7f309085ed97d304d7d3f3f5b9b262935e0ac83de2c4e1ef0ce26a0054c0e2",
+    "src/stream.rs": "3f35d564d837356186369369f801d0860df1f6d0e5d7c825f3a741f0e188a50d",
+    "src/client.rs": "3365cf5037425f16c85662286ccbb07f90d22a71d070c973f56a589a1c554adb",
+    "src/config.rs": "a8c1b0fafc2319fe7829bd511b722fbfa90bc7be3cdccfb699f22539a6390d1a",
+    "src/lib.rs": "294acb5b5b87b5b84f7585724a6fa921ebe9a99c929e03f2043dfec6b8adf6c0",
+    "src/server.rs": "117807f6f66647cafc90044bf88be941c7c213378ebc42f0fa23763e2daaf171",
+    "src/websocket.rs": "a9600a79387e282f5df8ead8dade4915bbce07c6acb61f79c0a2970d2e664ff9",
+    "src/tuning.rs": "ecc18e067597aa2191dba1b544460cdcb8dc3559466e2f971e31f767a192d50c",
+    "src/wire.rs": "54d52859e34bd4d2381b8bae573e6cbeed71ea368a8848b52552564fdbd1d761",
+    "src/tls.rs": "565ed9ed95642b1b71fdf9080d382f9fff2cc412b4db4fb4c8204a422521aa08",
+    "src/udp.rs": "6128444ff32ddad995ab186acec2a8eed66a46ee2975fb8c6f2fcaa5d09c5032",
+    "src/bin/tunnel.rs": "df16f904ab5695f735d80cc3ada88bf9412e8d49a62097021b1d02c7bb7b9f01",
+    "src/bin/client.rs": "17250bea755bfb66f5b5231058456f0968f1f63a280c2d268a5b95bc18cd05d3",
+    "src/bin/server.rs": "b94784b3a0804538d89e6606c01a86ece3af085bd8bcf420bb299c61b0b12c2c"
+  },
+  "runs": [
+    {
+      "scenario": "direct-low",
+      "round": 0,
+      "variant": "before",
+      "result": "udp-reader-v1-direct-low-before-0.json",
+      "files": {
+        "udp-reader-v1-direct-low-before-0.json": "b9908d1d96a7a0cec6a0b9bb36aced2428c87be987fab2e7291b8281124e663c",
+        "udp-reader-v1-direct-low-before-0.log": "8471db838a118b768497b2afa12df85c692b1280ff84a755540b16629ee55d90",
+        "udp-reader-v1-direct-low-before-0.client.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "udp-reader-v1-direct-low-before-0.server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "scenario": "direct-low",
+      "round": 0,
+      "variant": "after",
+      "result": "udp-reader-v1-direct-low-after-0.json",
+      "files": {
+        "udp-reader-v1-direct-low-after-0.json": "43fc65580c6de4a5180e8a4e2b8abb8e778b8cee37d190e838bc1aed2737e4ba",
+        "udp-reader-v1-direct-low-after-0.log": "35f64349025927851a6200f545096a7d3ee235d3050cb952237a827b94844160",
+        "udp-reader-v1-direct-low-after-0.client.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "udp-reader-v1-direct-low-after-0.server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "scenario": "direct-load",
+      "round": 0,
+      "variant": "before",
+      "result": "udp-reader-v1-direct-load-before-0.json",
+      "files": {
+        "udp-reader-v1-direct-load-before-0.json": "23bf3c5d9ed2b82b777524ab1391680942453718f60fc6b3f0c2d7685e11c029",
+        "udp-reader-v1-direct-load-before-0.log": "0913b9480a898bbe4be29bffadec5cf69a69a441a9152b5be429eab502363eb9",
+        "udp-reader-v1-direct-load-before-0.client.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "udp-reader-v1-direct-load-before-0.server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "scenario": "direct-load",
+      "round": 0,
+      "variant": "after",
+      "result": "udp-reader-v1-direct-load-after-0.json",
+      "files": {
+        "udp-reader-v1-direct-load-after-0.json": "760dc5686428a7a1a65dc8f9086e2bcf1e70266d6e6dc62efbc24961ba127dfa",
+        "udp-reader-v1-direct-load-after-0.log": "dade3d45d2c5f939920ebdcbd2bafb5229882accfe77e845283663661b093a4b",
+        "udp-reader-v1-direct-load-after-0.client.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "udp-reader-v1-direct-load-after-0.server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "scenario": "nginx-low",
+      "round": 0,
+      "variant": "before",
+      "result": "udp-reader-v1-nginx-low-before-0.json",
+      "files": {
+        "udp-reader-v1-nginx-low-before-0.json": "4c762ed8439b1e390c8075246a908cfe69407fae2b36d3c02ddba1f4cc7be6bc",
+        "udp-reader-v1-nginx-low-before-0.log": "7ae7d29a40aebd82e068ed0c0c6f8ef4a94ae87f40eb7fb2dd51868c18f9f21b",
+        "udp-reader-v1-nginx-low-before-0.client.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "udp-reader-v1-nginx-low-before-0.server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "scenario": "nginx-low",
+      "round": 0,
+      "variant": "after",
+      "result": "udp-reader-v1-nginx-low-after-0.json",
+      "files": {
+        "udp-reader-v1-nginx-low-after-0.json": "5ee67a65bb75afb85222e8edf1eae9d24338d6fc2e55653f554713b5a943397a",
+        "udp-reader-v1-nginx-low-after-0.log": "cdc9a62e1e08d98158eca6dde1840a232786e0ddeb934d629b15c5551b52edfd",
+        "udp-reader-v1-nginx-low-after-0.client.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "udp-reader-v1-nginx-low-after-0.server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "scenario": "nginx-load",
+      "round": 0,
+      "variant": "before",
+      "result": "udp-reader-v1-nginx-load-before-0.json",
+      "files": {
+        "udp-reader-v1-nginx-load-before-0.json": "5b43dc8d16cedd84667f3584a4554cae9424e94d633e0e94bc18df924b963c26",
+        "udp-reader-v1-nginx-load-before-0.log": "f5bc603ddcb771594d5bc2efa3664f08f02db0792aa8a98569d5ea450e9acc5d",
+        "udp-reader-v1-nginx-load-before-0.client.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "udp-reader-v1-nginx-load-before-0.server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "scenario": "nginx-load",
+      "round": 0,
+      "variant": "after",
+      "result": "udp-reader-v1-nginx-load-after-0.json",
+      "files": {
+        "udp-reader-v1-nginx-load-after-0.json": "8dc282b1984c769793acd0af1963d34fd8a9b0563739289d67c1dd495c6bc575",
+        "udp-reader-v1-nginx-load-after-0.log": "f16ba7eadc11e49f8863b631a96824a536745a4f5bbd39947c241a062c443ab2",
+        "udp-reader-v1-nginx-load-after-0.client.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "udp-reader-v1-nginx-load-after-0.server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "scenario": "nginx-load",
+      "round": 1,
+      "variant": "after",
+      "result": "udp-reader-v1-nginx-load-after-1.json",
+      "files": {
+        "udp-reader-v1-nginx-load-after-1.json": "ed336da42b6b88b0c2ad957bad53de3d188328f1783715fac4685532f4578966",
+        "udp-reader-v1-nginx-load-after-1.log": "e4f36781b2ed78cebf2f40d8d6ffcc5f1560d077b5617a15beac468b4a16df74",
+        "udp-reader-v1-nginx-load-after-1.client.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "udp-reader-v1-nginx-load-after-1.server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "scenario": "nginx-load",
+      "round": 1,
+      "variant": "before",
+      "result": "udp-reader-v1-nginx-load-before-1.json",
+      "files": {
+        "udp-reader-v1-nginx-load-before-1.json": "b6b0053ff7d12b02312787a42e7421e567f532df3e4caf751c062aa0932ae68a",
+        "udp-reader-v1-nginx-load-before-1.log": "e74dadab27ce6a5d8ee2c591c0f54b5fb89302e5df2fec9e1b1257218dc0fd57",
+        "udp-reader-v1-nginx-load-before-1.client.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "udp-reader-v1-nginx-load-before-1.server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "scenario": "nginx-low",
+      "round": 1,
+      "variant": "after",
+      "result": "udp-reader-v1-nginx-low-after-1.json",
+      "files": {
+        "udp-reader-v1-nginx-low-after-1.json": "fe51fbeb2c384277680d77d3665449ed0a8f1641cd561bbbad9c733b262a1a08",
+        "udp-reader-v1-nginx-low-after-1.log": "328e4fe663e06f0ca1df4416f0fea0b98fa88705086fcd0b39bb2af02ddc5c3c",
+        "udp-reader-v1-nginx-low-after-1.client.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "udp-reader-v1-nginx-low-after-1.server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "scenario": "nginx-low",
+      "round": 1,
+      "variant": "before",
+      "result": "udp-reader-v1-nginx-low-before-1.json",
+      "files": {
+        "udp-reader-v1-nginx-low-before-1.json": "a9d7ecd564bfe7c31fde614a07c3e1190234975bc8c366c02c51e10bd1dfb2ff",
+        "udp-reader-v1-nginx-low-before-1.log": "6ba99ebe4b0a009b698568c8d24b18eab2e52a8b24f47b1f0b056f2a215db15f",
+        "udp-reader-v1-nginx-low-before-1.client.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "udp-reader-v1-nginx-low-before-1.server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "scenario": "direct-load",
+      "round": 1,
+      "variant": "after",
+      "result": "udp-reader-v1-direct-load-after-1.json",
+      "files": {
+        "udp-reader-v1-direct-load-after-1.json": "7d41dbbb21c0ab925af9eee8433c6b3e3686ed09bb034fb9082acc7e8c5fe1e3",
+        "udp-reader-v1-direct-load-after-1.log": "bd7eebb960065839327d1f3c6642011d78f5f8db4e1e692c1bbdb7379231dfc8",
+        "udp-reader-v1-direct-load-after-1.client.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "udp-reader-v1-direct-load-after-1.server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "scenario": "direct-load",
+      "round": 1,
+      "variant": "before",
+      "result": "udp-reader-v1-direct-load-before-1.json",
+      "files": {
+        "udp-reader-v1-direct-load-before-1.json": "6d31f3905a8ba324447e2b341dfffe118e71cd058717d1616c473368ed1d7863",
+        "udp-reader-v1-direct-load-before-1.log": "20d9328a780274866c2f4702bfdaa76705d47495694278596832b8d573aa7473",
+        "udp-reader-v1-direct-load-before-1.client.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "udp-reader-v1-direct-load-before-1.server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "scenario": "direct-low",
+      "round": 1,
+      "variant": "after",
+      "result": "udp-reader-v1-direct-low-after-1.json",
+      "files": {
+        "udp-reader-v1-direct-low-after-1.json": "d3960803b8ebc9aa5d3bc3c2a8d34abca9fb349da6ca0e089929d194c13ea351",
+        "udp-reader-v1-direct-low-after-1.log": "2317accd5e4ea1c284612e3738d0ef47da137ecd21538a27d6be5f6d07266bd9",
+        "udp-reader-v1-direct-low-after-1.client.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "udp-reader-v1-direct-low-after-1.server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "scenario": "direct-low",
+      "round": 1,
+      "variant": "before",
+      "result": "udp-reader-v1-direct-low-before-1.json",
+      "files": {
+        "udp-reader-v1-direct-low-before-1.json": "c30602f5bdd1a50da2100d6245d155033251c19d9d21176be46cea6952aa9578",
+        "udp-reader-v1-direct-low-before-1.log": "a7ca2227fc80e3b0cffaaa176b45261142beebdc9a224682cbb1182791cb95af",
+        "udp-reader-v1-direct-low-before-1.client.log": "096d88f14914b81553d4789a42bd45a49e9fc55c522c426f6e63cb48beb4770d",
+        "udp-reader-v1-direct-low-before-1.server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "scenario": "direct-low",
+      "round": 2,
+      "variant": "before",
+      "result": "udp-reader-v1-direct-low-before-2.json",
+      "files": {
+        "udp-reader-v1-direct-low-before-2.json": "be0b492de8dfd8dbec26371363203de76463a14202203e7a3ef8770b3e2093a9",
+        "udp-reader-v1-direct-low-before-2.log": "af049df2b7f7665c1a371ca359c4b3fc146273ed359aabfa9b0633d6a38af41a",
+        "udp-reader-v1-direct-low-before-2.client.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "udp-reader-v1-direct-low-before-2.server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "scenario": "direct-low",
+      "round": 2,
+      "variant": "after",
+      "result": "udp-reader-v1-direct-low-after-2.json",
+      "files": {
+        "udp-reader-v1-direct-low-after-2.json": "a8709fcb018b76db099275c12322f185c8f836c75d4840a82d491c636bb92fdf",
+        "udp-reader-v1-direct-low-after-2.log": "9fd126a03ae4bd940e8aa2a52a373520f6c1439d820e8001c10c3981bdbfb4d5",
+        "udp-reader-v1-direct-low-after-2.client.log": "3832df7c2cb1c7bbc39b8bfa030a33d4d81fa7d535426c1cb16478984bc41ba6",
+        "udp-reader-v1-direct-low-after-2.server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "scenario": "direct-load",
+      "round": 2,
+      "variant": "before",
+      "result": "udp-reader-v1-direct-load-before-2.json",
+      "files": {
+        "udp-reader-v1-direct-load-before-2.json": "48cee7c3b7490bc7667ac7bcba63a35e4405f6063421b35d9e054ca2ed6694c5",
+        "udp-reader-v1-direct-load-before-2.log": "2a2b4d8a58de67a967f7ee3f8f945957b40461add9a71e60c3797c769075018f",
+        "udp-reader-v1-direct-load-before-2.client.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "udp-reader-v1-direct-load-before-2.server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "scenario": "direct-load",
+      "round": 2,
+      "variant": "after",
+      "result": "udp-reader-v1-direct-load-after-2.json",
+      "files": {
+        "udp-reader-v1-direct-load-after-2.json": "ebb5aeddcf4aba463005dc0e70ab99fa52350212d40aa326c69abf6384ea5c61",
+        "udp-reader-v1-direct-load-after-2.log": "850231f43015a0698b81dc6fd85e73fedf3ef7f8a4a7a898c7bbc4081b43a205",
+        "udp-reader-v1-direct-load-after-2.client.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "udp-reader-v1-direct-load-after-2.server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "scenario": "nginx-low",
+      "round": 2,
+      "variant": "before",
+      "result": "udp-reader-v1-nginx-low-before-2.json",
+      "files": {
+        "udp-reader-v1-nginx-low-before-2.json": "ad526edc8422a750f5704f75fd35a1346b2cd58c20949abfa907a17557d37d92",
+        "udp-reader-v1-nginx-low-before-2.log": "a70a4ea37cd6b2e946d8fb741a2532522d6c03e8c79cb8fbb5898ef16d782df3",
+        "udp-reader-v1-nginx-low-before-2.client.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "udp-reader-v1-nginx-low-before-2.server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "scenario": "nginx-low",
+      "round": 2,
+      "variant": "after",
+      "result": "udp-reader-v1-nginx-low-after-2.json",
+      "files": {
+        "udp-reader-v1-nginx-low-after-2.json": "c6ff7cb0da9b03447abd2ee44dd9c713ee529c24affb905312877128bf81251d",
+        "udp-reader-v1-nginx-low-after-2.log": "56dc8d44657c80166f2f686125805d3cf6c6dd9ab79360f22acabfc027d9b480",
+        "udp-reader-v1-nginx-low-after-2.client.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "udp-reader-v1-nginx-low-after-2.server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "scenario": "nginx-load",
+      "round": 2,
+      "variant": "before",
+      "result": "udp-reader-v1-nginx-load-before-2.json",
+      "files": {
+        "udp-reader-v1-nginx-load-before-2.json": "cf49d51b49ad19e72fe74481760913419f36f8ed40ce4f6b19b548dbb58f0242",
+        "udp-reader-v1-nginx-load-before-2.log": "f14f9027434968242e6759ee11763b17998cae19ba27c3d4ba06f063612fe91f",
+        "udp-reader-v1-nginx-load-before-2.client.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "udp-reader-v1-nginx-load-before-2.server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "scenario": "nginx-load",
+      "round": 2,
+      "variant": "after",
+      "result": "udp-reader-v1-nginx-load-after-2.json",
+      "files": {
+        "udp-reader-v1-nginx-load-after-2.json": "6dbfc3d696393125dc38a56055f9792b71779cd614060fb6b1a7b80c127d067c",
+        "udp-reader-v1-nginx-load-after-2.log": "1ff9173f6e080c11c85f0977f63f1677e21e6f345f290825df7ae7989b1c1283",
+        "udp-reader-v1-nginx-load-after-2.client.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "udp-reader-v1-nginx-load-after-2.server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    }
+  ]
+}

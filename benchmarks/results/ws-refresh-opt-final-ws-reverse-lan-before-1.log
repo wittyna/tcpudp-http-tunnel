@@ -1,0 +1,10 @@
+Command: /Users/baixiyang/Desktop/bk/4.0/tcp-http-tunnel/target/release/examples/perf --unified --binary-dir /Users/baixiyang/Desktop/bk/4.0/tcp-http-tunnel/target/optimization-0.3.2-baseline/target/release --transport auto --nginx /Users/baixiyang/Desktop/bk/4.0/tcp-http-tunnel/benchmarks/tools/nginx-1.28.0/objs/nginx --modes https2 --workloads latency,upload,download,duplex,mixed,slowreader --duration-ms 3000 --samples 150 --repeats 1 --label ws-refresh-opt-final-ws-reverse-lan-before-1 --output /Users/baixiyang/Desktop/bk/4.0/tcp-http-tunnel/benchmarks/results/ws-refresh-opt-final-ws-reverse-lan-before-1.csv --reverse
+ws-refresh-opt-final-ws-reverse-lan-before-1 https2 rtt=0 rate=0 repeat=0 cold_ready: p50=2.116ms p95=2.116ms 0.0Mbps CPU=0.00 cores RSS=0.0MiB
+ws-refresh-opt-final-ws-reverse-lan-before-1 https2 rtt=0 rate=0 repeat=0 rtt_64b: p50=0.182ms p95=0.301ms 0.0Mbps CPU=0.00 cores RSS=0.0MiB
+ws-refresh-opt-final-ws-reverse-lan-before-1 https2 rtt=0 rate=0 repeat=0 rtt_16k: p50=0.329ms p95=0.427ms 0.0Mbps CPU=0.00 cores RSS=0.0MiB
+ws-refresh-opt-final-ws-reverse-lan-before-1 https2 rtt=0 rate=0 repeat=0 warm_ready: p50=2.557ms p95=2.818ms 0.0Mbps CPU=0.00 cores RSS=0.0MiB
+ws-refresh-opt-final-ws-reverse-lan-before-1 https2 rtt=0 rate=0 repeat=0 upload: p50=0.000ms p95=0.000ms 5751.0Mbps CPU=2.46 cores RSS=33.4MiB
+ws-refresh-opt-final-ws-reverse-lan-before-1 https2 rtt=0 rate=0 repeat=0 download: p50=0.000ms p95=0.000ms 4178.4Mbps CPU=2.31 cores RSS=34.4MiB
+ws-refresh-opt-final-ws-reverse-lan-before-1 https2 rtt=0 rate=0 repeat=0 duplex: p50=0.000ms p95=0.000ms 4793.1Mbps CPU=2.19 cores RSS=35.2MiB
+ws-refresh-opt-final-ws-reverse-lan-before-1 https2 rtt=0 rate=0 repeat=0 mixed: p50=210.227ms p95=276.686ms 4986.6Mbps CPU=2.09 cores RSS=42.5MiB
+ws-refresh-opt-final-ws-reverse-lan-before-1 https2 rtt=0 rate=0 repeat=0 slowreader: p50=0.238ms p95=0.337ms 0.0Mbps CPU=0.00 cores RSS=42.5MiB

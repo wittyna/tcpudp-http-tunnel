@@ -1,0 +1,82 @@
+# 完整参数示例：一个进程运行一对服务端/客户端，显式展示默认值。
+# 替换双方 auth_key。若改用文件，删除 auth_key 后启用 auth_key_file，不能并存。
+# 所有文件路径相对当前 YAML 的目录；保存密钥/配置/证书后都需手动 HUP/reload。
+# 基础模板省略默认项；此处的 TCP/UDP 目标服务需自行准备。
+instances:
+  server:
+    mode: server
+    auth_key: "REPLACE_WITH_SAME_RANDOM_SECRET_ON_BOTH_SIDES"
+    # auth_key_file: secrets/tunnel.key
+    listen: "127.0.0.1:18080"
+    path: /tunnel
+    tunnel_protocol: auto
+    connect_timeout: 10s
+    heartbeat_interval: 15s
+    peer_timeout: 90s
+    udp_idle_timeout: 60s
+    udp_queue_capacity: 32
+    max_connections: 1024
+    max_http_connections: 4096
+    # 服务端直接启用 TLS 时同时填写 cert/key，并将下方客户端 server 改为 https://。
+    # tls:
+    #   cert: certs/fullchain.pem
+    #   key: certs/privkey.pem
+    forwards:
+      - listen: "127.0.0.1:19000"
+        target: client-service
+        protocol: tcp
+      - listen: "127.0.0.1:19001"
+        target: client-udp
+        protocol: udp
+    targets:
+      server-ssh:
+        address: "127.0.0.1:22"
+        protocol: tcp
+      server-dns:
+        address: "127.0.0.1:53"
+        protocol: udp
+    tuning:
+      buffer_size: 65536
+      h2_stream_window: 16777216
+      h2_connection_window: 33554432
+      h2_max_frame_size: 65536
+      h2_adaptive_window: false
+  client:
+    mode: client
+    auth_key: "REPLACE_WITH_SAME_RANDOM_SECRET_ON_BOTH_SIDES"
+    # auth_key_file: secrets/tunnel.key
+    server: "http://127.0.0.1:18080/tunnel"
+    tunnel_protocol: auto
+    connect_timeout: 10s
+    heartbeat_interval: 15s
+    peer_timeout: 90s
+    udp_idle_timeout: 60s
+    udp_queue_capacity: 32
+    max_connections: 1024
+    h2_connections: 1
+    reconnect:
+      min_interval: 250ms
+      max_interval: 10s
+    # HTTPS/WSS 使用私有 CA 时填写；公有可信证书不需要配置 tls。
+    # tls:
+    #   ca_cert: certs/private-ca.pem
+    forwards:
+      - listen: "127.0.0.1:10022"
+        target: server-ssh
+        protocol: tcp
+      - listen: "127.0.0.1:15353"
+        target: server-dns
+        protocol: udp
+    targets:
+      client-service:
+        address: "127.0.0.1:9000"
+        protocol: tcp
+      client-udp:
+        address: "127.0.0.1:9001"
+        protocol: udp
+    tuning:
+      buffer_size: 65536
+      h2_stream_window: 16777216
+      h2_connection_window: 33554432
+      h2_max_frame_size: 65536
+      h2_adaptive_window: false

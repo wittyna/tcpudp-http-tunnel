@@ -1,0 +1,7 @@
+label,mode,rtt_ms,bandwidth_mbps,repeat,workload,connections,samples,p50_ms,p95_ms,p99_ms,upload_bytes,download_bytes,seconds,mbps,cpu_cores,rss_kib
+read-release-pilot-nginx-wss-before-0,https2,0,0,0,cold_ready,1,1,2.209292,2.209292,2.209292,0,0,0.000000,0.000,0.000,0
+read-release-pilot-nginx-wss-before-0,https2,0,0,0,rtt_64b,1,150,0.169167,0.233750,0.248916,0,0,0.000000,0.000,0.000,0
+read-release-pilot-nginx-wss-before-0,https2,0,0,0,rtt_16k,1,150,0.236708,0.306041,0.330083,0,0,0.000000,0.000,0.000,0
+read-release-pilot-nginx-wss-before-0,https2,0,0,0,warm_ready,1,10,2.446084,2.548375,2.548375,0,0,0.000000,0.000,0.000,0
+read-release-pilot-nginx-wss-before-0,https2,0,0,0,duplex,1,0,0.000000,0.000000,0.000000,1459224576,1448148992,3.013179,7719.086,2.685,35568
+read-release-pilot-nginx-wss-before-0,https2,0,0,0,mixed,8,21,158.222458,162.436667,169.920333,0,2913206272,3.071017,7588.903,2.589,42688

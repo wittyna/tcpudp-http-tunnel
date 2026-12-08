@@ -1,0 +1,17 @@
+/target/
+/certs/
+*.key
+/benchmarks/bin/
+/benchmarks/tools/
+__pycache__/
+/dist/
+.DS_Store
+.env
+.env.*
+!.env.example
+*.pem
+*.p12
+*.pfx
+/secrets/
+/config/secrets/
+/benchmarks/nginx-test.log

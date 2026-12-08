@@ -1,0 +1,8 @@
+ws-reuse-pilot-before-2 https2 rtt=0 rate=0 repeat=0 cold_ready: p50=2.219ms p95=2.219ms 0.0Mbps CPU=0.00 cores RSS=0.0MiB
+ws-reuse-pilot-before-2 https2 rtt=0 rate=0 repeat=0 rtt_64b: p50=0.147ms p95=0.178ms 0.0Mbps CPU=0.00 cores RSS=0.0MiB
+ws-reuse-pilot-before-2 https2 rtt=0 rate=0 repeat=0 rtt_16k: p50=0.208ms p95=0.270ms 0.0Mbps CPU=0.00 cores RSS=0.0MiB
+ws-reuse-pilot-before-2 https2 rtt=0 rate=0 repeat=0 warm_ready: p50=2.340ms p95=2.606ms 0.0Mbps CPU=0.00 cores RSS=0.0MiB
+ws-reuse-pilot-before-2 https2 rtt=0 rate=0 repeat=0 upload: p50=0.000ms p95=0.000ms 9125.0Mbps CPU=3.05 cores RSS=33.3MiB
+ws-reuse-pilot-before-2 https2 rtt=0 rate=0 repeat=0 download: p50=0.000ms p95=0.000ms 8469.7Mbps CPU=2.49 cores RSS=33.9MiB
+ws-reuse-pilot-before-2 https2 rtt=0 rate=0 repeat=0 duplex: p50=0.000ms p95=0.000ms 8590.7Mbps CPU=2.72 cores RSS=34.7MiB
+ws-reuse-pilot-before-2 https2 rtt=0 rate=0 repeat=0 mixed: p50=148.945ms p95=176.423ms 7763.1Mbps CPU=2.60 cores RSS=41.2MiB

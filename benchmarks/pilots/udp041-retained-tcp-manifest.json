@@ -1,0 +1,147 @@
+{
+  "date": "2026-12-08T11:27:35.863686+08:00",
+  "duration_ms": 3000,
+  "scenarios": [
+    "direct-wss",
+    "nginx-wss"
+  ],
+  "runs": [
+    {
+      "scenario": "direct-wss",
+      "round": 0,
+      "variant": "before",
+      "csv": "udp041-retained-tcp-direct-wss-before-0.csv",
+      "sha256": "05d6da8feeacc491bcebeb7d428b3ddcc58d54895cb39c92212551bb95b1aba6",
+      "log": "udp041-retained-tcp-direct-wss-before-0.log",
+      "log_sha256": "1443d2dd0cc94dbd82681ce3bbe8e8fbf20421c5685af39116fc63e5c17e99e4"
+    },
+    {
+      "scenario": "direct-wss",
+      "round": 0,
+      "variant": "after",
+      "csv": "udp041-retained-tcp-direct-wss-after-0.csv",
+      "sha256": "bc0c4977348e51cc9aaacf074e6b7a0d1306d94f1a9a8b935dc58535c21c7d52",
+      "log": "udp041-retained-tcp-direct-wss-after-0.log",
+      "log_sha256": "808b01e4d13b142663177162de73f9b2100c2f0dd5d5b3818d0d27ab1fadcec8"
+    },
+    {
+      "scenario": "direct-wss",
+      "round": 1,
+      "variant": "after",
+      "csv": "udp041-retained-tcp-direct-wss-after-1.csv",
+      "sha256": "f2d0fa01e4a259da00dd1ee2efe3e900146479a482a8d17f60bb6023b7c8d504",
+      "log": "udp041-retained-tcp-direct-wss-after-1.log",
+      "log_sha256": "73674654aae2d8f621fd9cbbfc3aca91da5a27887d4b781439438fb011e3f7f0"
+    },
+    {
+      "scenario": "direct-wss",
+      "round": 1,
+      "variant": "before",
+      "csv": "udp041-retained-tcp-direct-wss-before-1.csv",
+      "sha256": "d697f4459981d093099eea21d287f935c95cd73eb0443f4fb202a467a1bb5943",
+      "log": "udp041-retained-tcp-direct-wss-before-1.log",
+      "log_sha256": "1c9b710fb8ed6c49467b2697a05182d0e6956c353a280efc75daef1d1c605216"
+    },
+    {
+      "scenario": "direct-wss",
+      "round": 2,
+      "variant": "before",
+      "csv": "udp041-retained-tcp-direct-wss-before-2.csv",
+      "sha256": "9a62f70f0a8d5112c93ef0c02569b518f2428d7506bc4513ec59e7d36ce03e71",
+      "log": "udp041-retained-tcp-direct-wss-before-2.log",
+      "log_sha256": "20dcbf506fd9f65ab56b828181df75eb6c13ad16371ba719e237fa594ff087c8"
+    },
+    {
+      "scenario": "direct-wss",
+      "round": 2,
+      "variant": "after",
+      "csv": "udp041-retained-tcp-direct-wss-after-2.csv",
+      "sha256": "23c329866ab0b5a7ec6867fcd31f3e244359fc08b2c0bdc5a015a6dc6275c45b",
+      "log": "udp041-retained-tcp-direct-wss-after-2.log",
+      "log_sha256": "f1bef24406aaf0dc49b5713e961c700cfe7d40ef83fcd85dd815634ddef3b9f5"
+    },
+    {
+      "scenario": "nginx-wss",
+      "round": 0,
+      "variant": "before",
+      "csv": "udp041-retained-tcp-nginx-wss-before-0.csv",
+      "sha256": "c51e9b6393af5ec038fff158412d5bc22fcb4fbc6a147f34a8b6c658b4879863",
+      "log": "udp041-retained-tcp-nginx-wss-before-0.log",
+      "log_sha256": "8bdb1a74e8112a77c289173f1a79e3f11f3513d47f0c5a6fec8cf031614a7093"
+    },
+    {
+      "scenario": "nginx-wss",
+      "round": 0,
+      "variant": "after",
+      "csv": "udp041-retained-tcp-nginx-wss-after-0.csv",
+      "sha256": "3d5d1c6df21298c23411eeb83edfabc79ba17d394b06c0899c52a2f0ee07bbed",
+      "log": "udp041-retained-tcp-nginx-wss-after-0.log",
+      "log_sha256": "a660820dcf9f1bc90d90be4a74c597aee08c5ed8b4fe15ceb45be922d58df051"
+    },
+    {
+      "scenario": "nginx-wss",
+      "round": 1,
+      "variant": "after",
+      "csv": "udp041-retained-tcp-nginx-wss-after-1.csv",
+      "sha256": "ed1cf0127814d480ba4de7c378e02ef457a610a3a4fbeedf63ebf6d82e5e16a4",
+      "log": "udp041-retained-tcp-nginx-wss-after-1.log",
+      "log_sha256": "3b97ccf82d3acf4e56a63249bc0cb66c2f4a9bbc1b34101a9fad5e75af4a9813"
+    },
+    {
+      "scenario": "nginx-wss",
+      "round": 1,
+      "variant": "before",
+      "csv": "udp041-retained-tcp-nginx-wss-before-1.csv",
+      "sha256": "dfc624178cbcb4f6029886e6bd0dd06d51b507da7f073c9f12addb83c4faba64",
+      "log": "udp041-retained-tcp-nginx-wss-before-1.log",
+      "log_sha256": "02001090d6c816a3915ae0f54d32a8c7ee4aef480602273a2323d6d681454e55"
+    },
+    {
+      "scenario": "nginx-wss",
+      "round": 2,
+      "variant": "before",
+      "csv": "udp041-retained-tcp-nginx-wss-before-2.csv",
+      "sha256": "28bae764a73ebcb4248712724f8ab0f7117bcf4e40bd20ede1f15c50f9f1bea7",
+      "log": "udp041-retained-tcp-nginx-wss-before-2.log",
+      "log_sha256": "9879d29915db6283c424c556aae1cdb5a142836b980a88848c5577ef23261285"
+    },
+    {
+      "scenario": "nginx-wss",
+      "round": 2,
+      "variant": "after",
+      "csv": "udp041-retained-tcp-nginx-wss-after-2.csv",
+      "sha256": "51ce77f555d66a2b24875e810b972b29cd1c329b8cd1533fa2ea4e87f3cb7896",
+      "log": "udp041-retained-tcp-nginx-wss-after-2.log",
+      "log_sha256": "16db95ebbb0f3fd8e45bc4465aca533d33d5fa5f07dabf8c18588b36012f247c"
+    }
+  ],
+  "driver_sha256": "6ec91fe0430ce9a5e875d1efc339f9cde1af7eb3a52301a6a4666fd5fadfd12b",
+  "candidate_wire_sha256": "54d52859e34bd4d2381b8bae573e6cbeed71ea368a8848b52552564fdbd1d761",
+  "nginx_sha256": "0dcd9fc7cb00be1ba76a41f410f59311a20f46e33fd54872e08a4514d20fc468",
+  "candidate_sources": {
+    "src/runtime.rs": "6b7f309085ed97d304d7d3f3f5b9b262935e0ac83de2c4e1ef0ce26a0054c0e2",
+    "src/stream.rs": "3f35d564d837356186369369f801d0860df1f6d0e5d7c825f3a741f0e188a50d",
+    "src/client.rs": "3365cf5037425f16c85662286ccbb07f90d22a71d070c973f56a589a1c554adb",
+    "src/config.rs": "a8c1b0fafc2319fe7829bd511b722fbfa90bc7be3cdccfb699f22539a6390d1a",
+    "src/lib.rs": "294acb5b5b87b5b84f7585724a6fa921ebe9a99c929e03f2043dfec6b8adf6c0",
+    "src/server.rs": "117807f6f66647cafc90044bf88be941c7c213378ebc42f0fa23763e2daaf171",
+    "src/websocket.rs": "a9600a79387e282f5df8ead8dade4915bbce07c6acb61f79c0a2970d2e664ff9",
+    "src/tuning.rs": "ecc18e067597aa2191dba1b544460cdcb8dc3559466e2f971e31f767a192d50c",
+    "src/wire.rs": "54d52859e34bd4d2381b8bae573e6cbeed71ea368a8848b52552564fdbd1d761",
+    "src/tls.rs": "565ed9ed95642b1b71fdf9080d382f9fff2cc412b4db4fb4c8204a422521aa08",
+    "src/udp.rs": "527fee2f185bb51daf6a7d9cbba6916759f494381cdba6ced97dcd157a9838f8",
+    "src/bin/tunnel.rs": "df16f904ab5695f735d80cc3ada88bf9412e8d49a62097021b1d02c7bb7b9f01",
+    "src/bin/client.rs": "17250bea755bfb66f5b5231058456f0968f1f63a280c2d268a5b95bc18cd05d3",
+    "src/bin/server.rs": "b94784b3a0804538d89e6606c01a86ece3af085bd8bcf420bb299c61b0b12c2c"
+  },
+  "binaries": {
+    "before": {
+      "directory": "/Users/baixiyang/Desktop/bk/4.0/tcp-http-tunnel/target/udp-0.4.0-baseline",
+      "sha256": "97275c77b8960153df5703fe524d9425fbf6a9467d7877d8bb45759c98dffed3"
+    },
+    "after": {
+      "directory": "/Users/baixiyang/Desktop/bk/4.0/tcp-http-tunnel/target/release",
+      "sha256": "fdf351ab2d5dda65c1ebb7d25d3645602c5f72eec618c14fa6f47afa38c02ab8"
+    }
+  }
+}

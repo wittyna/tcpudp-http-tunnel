@@ -1,0 +1,1 @@
+Command: /Users/baixiyang/Desktop/bk/4.0/tcp-http-tunnel/target/release/examples/probe_burst --connections 32 --rejection-ms 2500 --connect-timeout-ms 1000

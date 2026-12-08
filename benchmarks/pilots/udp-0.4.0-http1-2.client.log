@@ -1,0 +1,1 @@
+2026-12-08T02:21:54.567506Z  WARN tcp_http_tunnel::runtime: control disconnected; reconnecting error=control heartbeat timed out: error reading a body from connection: unexpected EOF during chunk size line

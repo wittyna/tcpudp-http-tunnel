@@ -1,0 +1,9 @@
+label,mode,rtt_ms,bandwidth_mbps,repeat,workload,connections,samples,p50_ms,p95_ms,p99_ms,upload_bytes,download_bytes,seconds,mbps,cpu_cores,rss_kib
+ws-probe-opt-final-ws-wan40-before-2,https2,40,1000,0,cold_ready,1,1,183.825125,183.825125,183.825125,0,0,0.000000,0.000,0.000,0
+ws-probe-opt-final-ws-wan40-before-2,https2,40,1000,0,rtt_64b,1,20,45.211625,50.020750,50.020750,0,0,0.000000,0.000,0.000,0
+ws-probe-opt-final-ws-wan40-before-2,https2,40,1000,0,rtt_16k,1,20,45.703625,47.567917,47.567917,0,0,0.000000,0.000,0.000,0
+ws-probe-opt-final-ws-wan40-before-2,https2,40,1000,0,warm_ready,1,10,185.731167,203.948583,203.948583,0,0,0.000000,0.000,0.000,0
+ws-probe-opt-final-ws-wan40-before-2,https2,40,1000,0,upload,1,0,0.000000,0.000000,0.000000,396230656,0,3.220616,984.236,0.416,33840
+ws-probe-opt-final-ws-wan40-before-2,https2,40,1000,0,download,1,0,0.000000,0.000000,0.000000,0,411631616,3.346109,984.144,0.248,34368
+ws-probe-opt-final-ws-wan40-before-2,https2,40,1000,0,duplex,1,0,0.000000,0.000000,0.000000,395444224,413401088,3.359504,1926.107,0.646,35296
+ws-probe-opt-final-ws-wan40-before-2,https2,40,1000,0,mixed,8,32,93.801334,122.934458,145.211292,0,623443968,5.047759,988.073,0.333,43264

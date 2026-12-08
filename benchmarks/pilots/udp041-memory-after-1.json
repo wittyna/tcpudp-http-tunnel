@@ -1,0 +1,35 @@
+{
+  "associations": 128,
+  "mode": "ws",
+  "business_payload_bytes": [
+    13,
+    15
+  ],
+  "samples": [
+    {
+      "server_kib": 26224,
+      "client_kib": 26608,
+      "total_kib": 52832
+    },
+    {
+      "server_kib": 26224,
+      "client_kib": 26608,
+      "total_kib": 52832
+    },
+    {
+      "server_kib": 26224,
+      "client_kib": 26608,
+      "total_kib": 52832
+    },
+    {
+      "server_kib": 26224,
+      "client_kib": 26608,
+      "total_kib": 52832
+    },
+    {
+      "server_kib": 26224,
+      "client_kib": 26608,
+      "total_kib": 52832
+    }
+  ]
+}

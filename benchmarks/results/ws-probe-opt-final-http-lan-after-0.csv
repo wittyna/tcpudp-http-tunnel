@@ -1,0 +1,10 @@
+label,mode,rtt_ms,bandwidth_mbps,repeat,workload,connections,samples,p50_ms,p95_ms,p99_ms,upload_bytes,download_bytes,seconds,mbps,cpu_cores,rss_kib
+ws-probe-opt-final-http-lan-after-0,https2,0,0,0,cold_ready,1,1,2.159542,2.159542,2.159542,0,0,0.000000,0.000,0.000,0
+ws-probe-opt-final-http-lan-after-0,https2,0,0,0,rtt_64b,1,150,0.195084,0.266083,0.324167,0,0,0.000000,0.000,0.000,0
+ws-probe-opt-final-http-lan-after-0,https2,0,0,0,rtt_16k,1,150,0.262750,0.361458,0.378583,0,0,0.000000,0.000,0.000,0
+ws-probe-opt-final-http-lan-after-0,https2,0,0,0,warm_ready,1,10,2.443750,2.721542,2.721542,0,0,0.000000,0.000,0.000,0
+ws-probe-opt-final-http-lan-after-0,https2,0,0,0,upload,1,0,0.000000,0.000000,0.000000,3426091008,0,3.006364,9116.902,3.762,60432
+ws-probe-opt-final-http-lan-after-0,https2,0,0,0,download,1,0,0.000000,0.000000,0.000000,0,2678849536,3.021697,7092.304,2.525,63648
+ws-probe-opt-final-http-lan-after-0,https2,0,0,0,duplex,1,0,0.000000,0.000000,0.000000,1539506176,1792475136,3.033031,8788.519,3.096,65632
+ws-probe-opt-final-http-lan-after-0,https2,0,0,0,mixed,8,40,78.261459,84.328083,104.663750,0,2734555136,3.221532,6790.696,2.530,76544
+ws-probe-opt-final-http-lan-after-0,https2,0,0,0,slowreader,2,150,0.342166,1.355292,5.703709,0,0,0.000000,0.000,0.000,92368

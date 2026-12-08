@@ -1,0 +1,9 @@
+Command: /Users/baixiyang/Desktop/bk/4.0/tcp-http-tunnel/target/release/examples/perf --unified --binary-dir /Users/baixiyang/Desktop/bk/4.0/tcp-http-tunnel/target/release --transport ws --nginx /Users/baixiyang/Desktop/bk/4.0/tcp-http-tunnel/benchmarks/tools/nginx-1.28.0/objs/nginx --modes https2 --workloads latency,upload,download,duplex,mixed --duration-ms 3000 --samples 20 --repeats 1 --label ws-opt-final-ws-wan40-after-1 --output /Users/baixiyang/Desktop/bk/4.0/tcp-http-tunnel/benchmarks/results/ws-opt-final-ws-wan40-after-1.csv --rtt-ms 40 --bandwidth-mbps 1000
+ws-opt-final-ws-wan40-after-1 https2 rtt=40 rate=1000 repeat=0 cold_ready: p50=184.378ms p95=184.378ms 0.0Mbps CPU=0.00 cores RSS=0.0MiB
+ws-opt-final-ws-wan40-after-1 https2 rtt=40 rate=1000 repeat=0 rtt_64b: p50=45.377ms p95=49.277ms 0.0Mbps CPU=0.00 cores RSS=0.0MiB
+ws-opt-final-ws-wan40-after-1 https2 rtt=40 rate=1000 repeat=0 rtt_16k: p50=46.679ms p95=51.570ms 0.0Mbps CPU=0.00 cores RSS=0.0MiB
+ws-opt-final-ws-wan40-after-1 https2 rtt=40 rate=1000 repeat=0 warm_ready: p50=183.036ms p95=193.225ms 0.0Mbps CPU=0.00 cores RSS=0.0MiB
+ws-opt-final-ws-wan40-after-1 https2 rtt=40 rate=1000 repeat=0 upload: p50=0.000ms p95=0.000ms 982.9Mbps CPU=0.40 cores RSS=33.1MiB
+ws-opt-final-ws-wan40-after-1 https2 rtt=40 rate=1000 repeat=0 download: p50=0.000ms p95=0.000ms 984.4Mbps CPU=0.25 cores RSS=33.6MiB
+ws-opt-final-ws-wan40-after-1 https2 rtt=40 rate=1000 repeat=0 duplex: p50=0.000ms p95=0.000ms 1930.7Mbps CPU=0.66 cores RSS=34.5MiB
+ws-opt-final-ws-wan40-after-1 https2 rtt=40 rate=1000 repeat=0 mixed: p50=94.322ms p95=99.669ms 987.0Mbps CPU=0.31 cores RSS=34.0MiB

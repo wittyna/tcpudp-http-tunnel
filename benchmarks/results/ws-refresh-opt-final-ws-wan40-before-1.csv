@@ -1,0 +1,9 @@
+label,mode,rtt_ms,bandwidth_mbps,repeat,workload,connections,samples,p50_ms,p95_ms,p99_ms,upload_bytes,download_bytes,seconds,mbps,cpu_cores,rss_kib
+ws-refresh-opt-final-ws-wan40-before-1,https2,40,1000,0,cold_ready,1,1,182.576417,182.576417,182.576417,0,0,0.000000,0.000,0.000,0
+ws-refresh-opt-final-ws-wan40-before-1,https2,40,1000,0,rtt_64b,1,20,45.223041,51.228708,51.228708,0,0,0.000000,0.000,0.000,0
+ws-refresh-opt-final-ws-wan40-before-1,https2,40,1000,0,rtt_16k,1,20,46.329084,50.457208,50.457208,0,0,0.000000,0.000,0.000,0
+ws-refresh-opt-final-ws-wan40-before-1,https2,40,1000,0,warm_ready,1,10,183.648750,193.441916,193.441916,0,0,0.000000,0.000,0.000,0
+ws-refresh-opt-final-ws-wan40-before-1,https2,40,1000,0,upload,1,0,0.000000,0.000000,0.000000,396492800,0,3.224087,983.826,0.589,33408
+ws-refresh-opt-final-ws-wan40-before-1,https2,40,1000,0,download,1,0,0.000000,0.000000,0.000000,0,412811264,3.353799,984.701,0.343,34112
+ws-refresh-opt-final-ws-wan40-before-1,https2,40,1000,0,duplex,1,0,0.000000,0.000000,0.000000,396230656,412942336,3.360277,1926.443,0.699,34704
+ws-refresh-opt-final-ws-wan40-before-1,https2,40,1000,0,mixed,8,32,93.819083,98.058000,161.461625,0,620756992,5.029631,987.360,0.408,42752

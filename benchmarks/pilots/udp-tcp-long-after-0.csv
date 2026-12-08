@@ -1,0 +1,3 @@
+label,mode,rtt_ms,bandwidth_mbps,repeat,workload,connections,samples,p50_ms,p95_ms,p99_ms,upload_bytes,download_bytes,seconds,mbps,cpu_cores,rss_kib
+udp-tcp-long-after-0,https2,0,0,0,cold_ready,1,1,3.390833,3.390833,3.390833,0,0,0.000000,0.000,0.000,0
+udp-tcp-long-after-0,https2,0,0,0,duplex,1,0,0.000000,0.000000,0.000000,8651603968,5194579968,10.015749,11059.530,2.042,16480

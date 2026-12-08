@@ -1,0 +1,10 @@
+Command: /Users/baixiyang/Desktop/bk/4.0/tcp-http-tunnel/target/release/examples/perf --unified --binary-dir /Users/baixiyang/Desktop/bk/4.0/tcp-http-tunnel/target/optimization-0.3.1-baseline/target/release --transport auto --nginx /Users/baixiyang/Desktop/bk/4.0/tcp-http-tunnel/benchmarks/tools/nginx-1.28.0/objs/nginx --modes https2 --workloads latency,upload,download,duplex,mixed,slowreader --duration-ms 3000 --samples 150 --repeats 1 --label ws-probe-opt-final-ws-lan-before-2 --output /Users/baixiyang/Desktop/bk/4.0/tcp-http-tunnel/benchmarks/results/ws-probe-opt-final-ws-lan-before-2.csv
+ws-probe-opt-final-ws-lan-before-2 https2 rtt=0 rate=0 repeat=0 cold_ready: p50=2.155ms p95=2.155ms 0.0Mbps CPU=0.00 cores RSS=0.0MiB
+ws-probe-opt-final-ws-lan-before-2 https2 rtt=0 rate=0 repeat=0 rtt_64b: p50=0.177ms p95=0.261ms 0.0Mbps CPU=0.00 cores RSS=0.0MiB
+ws-probe-opt-final-ws-lan-before-2 https2 rtt=0 rate=0 repeat=0 rtt_16k: p50=0.245ms p95=0.338ms 0.0Mbps CPU=0.00 cores RSS=0.0MiB
+ws-probe-opt-final-ws-lan-before-2 https2 rtt=0 rate=0 repeat=0 warm_ready: p50=2.460ms p95=2.580ms 0.0Mbps CPU=0.00 cores RSS=0.0MiB
+ws-probe-opt-final-ws-lan-before-2 https2 rtt=0 rate=0 repeat=0 upload: p50=0.000ms p95=0.000ms 8843.3Mbps CPU=3.05 cores RSS=33.2MiB
+ws-probe-opt-final-ws-lan-before-2 https2 rtt=0 rate=0 repeat=0 download: p50=0.000ms p95=0.000ms 8429.3Mbps CPU=2.46 cores RSS=33.8MiB
+ws-probe-opt-final-ws-lan-before-2 https2 rtt=0 rate=0 repeat=0 duplex: p50=0.000ms p95=0.000ms 7752.4Mbps CPU=2.70 cores RSS=35.0MiB
+ws-probe-opt-final-ws-lan-before-2 https2 rtt=0 rate=0 repeat=0 mixed: p50=157.655ms p95=172.541ms 7519.9Mbps CPU=2.60 cores RSS=42.1MiB
+ws-probe-opt-final-ws-lan-before-2 https2 rtt=0 rate=0 repeat=0 slowreader: p50=0.211ms p95=0.510ms 0.0Mbps CPU=0.00 cores RSS=42.2MiB

@@ -1,0 +1,34 @@
+"""Build the same dual-role Rust executable once for each selected platform."""
+import argparse
+import os
+import subprocess
+
+from release_package import native_platform
+from release_support import ROOT, TARGET
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--platform', nargs='+', choices=('native', 'linux-amd64', 'macos-arm64'), default=['native'])
+    parser.add_argument('--tests', action='store_true', help='Also build test executables for platform verification')
+    args = parser.parse_args()
+    selected = list(dict.fromkeys(native_platform() if p == 'native' else p for p in args.platform))
+    env = os.environ.copy()
+    local_tools = ROOT / 'target/linux-build-tools/bin'
+    if local_tools.is_dir():
+        env['PATH'] = str(local_tools) + os.pathsep + env.get('PATH', '')
+    for platform_name in selected:
+        command = ['cargo', 'zigbuild' if platform_name == 'linux-amd64' else 'build',
+                   '--release', '--locked', '--bin', 'tcpudp-http-tunnel']
+        if platform_name == 'linux-amd64':
+            command += ['--target', TARGET]
+        elif native_platform() != 'macos-arm64':
+            raise SystemExit('macOS ARM64 builds require the configured macOS ARM64 build host')
+        if args.tests:
+            command += ['--tests']
+        print(f'Building {platform_name}: one tcpudp-http-tunnel for both roles', flush=True)
+        subprocess.run(command, cwd=ROOT, env=env, check=True)
+
+
+if __name__ == '__main__':
+    main()

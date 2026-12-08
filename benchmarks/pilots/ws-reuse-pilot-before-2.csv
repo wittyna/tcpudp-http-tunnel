@@ -1,0 +1,9 @@
+label,mode,rtt_ms,bandwidth_mbps,repeat,workload,connections,samples,p50_ms,p95_ms,p99_ms,upload_bytes,download_bytes,seconds,mbps,cpu_cores,rss_kib
+ws-reuse-pilot-before-2,https2,0,0,0,cold_ready,1,1,2.219250,2.219250,2.219250,0,0,0.000000,0.000,0.000,0
+ws-reuse-pilot-before-2,https2,0,0,0,rtt_64b,1,100,0.147292,0.177541,0.262000,0,0,0.000000,0.000,0.000,0
+ws-reuse-pilot-before-2,https2,0,0,0,rtt_16k,1,100,0.208250,0.270125,0.347750,0,0,0.000000,0.000,0.000,0
+ws-reuse-pilot-before-2,https2,0,0,0,warm_ready,1,10,2.339833,2.606250,2.606250,0,0,0.000000,0.000,0.000,0
+ws-reuse-pilot-before-2,https2,0,0,0,upload,1,0,0.000000,0.000000,0.000000,2857762816,0,2.505430,9125.020,3.049,34096
+ws-reuse-pilot-before-2,https2,0,0,0,download,1,0,0.000000,0.000000,0.000000,0,2656960512,2.509612,8469.708,2.486,34752
+ws-reuse-pilot-before-2,https2,0,0,0,duplex,1,0,0.000000,0.000000,0.000000,1356857344,1346699264,2.517656,8590.709,2.721,35488
+ws-reuse-pilot-before-2,https2,0,0,0,mixed,8,18,148.945417,176.423166,176.423166,0,2493841408,2.569932,7763.134,2.603,42208

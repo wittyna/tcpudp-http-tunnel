@@ -1,0 +1,2 @@
+version,connections,rejection_ms,probe_slots,ws_attempts,p50_ms,p95_ms,max_ms
+0.3.2,32,2500,32,1,2031.308,2032.503,2032.520

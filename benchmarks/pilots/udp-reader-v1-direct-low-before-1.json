@@ -1,0 +1,23 @@
+{
+  "delivered_mbps": 95.3904,
+  "delivered_pps": 9936.5,
+  "drain_ms": 350,
+  "duplicates": 0,
+  "duration_ms": 2000,
+  "idle_p50_ms": 0.167625,
+  "idle_p95_ms": 0.409167,
+  "loaded_p50_ms": 0.815208,
+  "loaded_p95_ms": 1.295,
+  "loaded_p99_ms": 2.616167,
+  "loss_pct": 0.555,
+  "mode": "wss",
+  "nginx": false,
+  "offered_rate": 10000,
+  "parallel": 1,
+  "received": 19889,
+  "received_in_window": 19873,
+  "reverse": false,
+  "sent": 20000,
+  "setup_ms": 309.790666,
+  "size": 1200
+}

@@ -1,0 +1,87 @@
+CLI smoke test
+tcp-http-tunnel 0.4.0
+configuration valid
+configuration valid
+configuration valid
+configuration valid
+2026-12-08T02:12:29.374980Z  INFO tcp_http_tunnel::server: tunnel server listening listen=127.0.0.1:18080 target= tls=false
+2026-12-08T02:12:30.393879Z  INFO tcp_http_tunnel::server: tunnel server listening listen=127.0.0.1:18080 target= tls=false
+2026-12-08T02:12:31.449550Z  INFO tcp_http_tunnel::server: tunnel server listening listen=127.0.0.1:18080 target= tls=false
+PASS: CLI version, key generation, both profile configs validated, placeholder rejection, server startup and SIGTERM shutdown (3 runs)
+
+Library tests
+
+running 31 tests
+test client::tests::cached_http_remains_available_while_one_ws_refresh_is_pending ... ok
+test client::tests::cancelled_refresh_releases_probe_and_preserves_cached_http ... ok
+test client::tests::endpoint_validation_and_ipv6 ... ok
+test client::tests::forced_ws_keeps_full_timeout_while_auto_reserves_fallback_time ... ok
+test client::tests::short_connect_timeout_leaves_waiters_time_to_use_http_fallback ... ok
+test client::tests::ws_discovery_coalesces_bursts_and_retries_after_cache_expiry ... ok
+test client::tests::ws_probe_cancellation_releases_waiters_and_close_wakes_them ... ok
+test client::tests::ws_probe_timeout_is_shared_but_auth_errors_are_never_cached_as_http ... ok
+test client::tests::ws_recovery_and_known_support_keep_handshakes_concurrent ... ok
+test config::tests::strict_config_and_redacted_errors ... ok
+test config::tests::udp_limits_and_same_port_different_protocols ... ok
+test config::tests::websocket_url_and_transport_validation ... ok
+test runtime::tests::requested_shutdown_succeeds_when_worker_has_already_stopped ... ok
+test runtime::tests::unrequested_worker_exit_is_still_an_error ... ok
+test tuning::tests::flushes_buffered_output_while_peer_waits_for_reply ... ok
+test tuning::tests::reject_invalid_buffer_and_http2_settings ... ok
+test udp::tests::full_source_queue_drops_without_blocking_another_source ... ok
+test websocket::tests::auto_prefers_ws_and_http_fallback_preserves_protocol_selection ... ok
+test websocket::tests::close_wakes_a_pending_websocket_reader ... ok
+test websocket::tests::full_application_frame_fits_in_one_websocket_message ... ok
+test websocket::tests::invalid_upgrade_proof_is_not_a_reason_to_fall_back ... ok
+test websocket::tests::oversized_websocket_messages_are_bounded ... ok
+test websocket::tests::ping_pong_does_not_enter_application_and_text_is_rejected ... ok
+test websocket::tests::required_ws_does_not_fall_back_and_auth_failure_never_opens_application ... ok
+test wire::liveness_tests::partial_progress_resets_idle_deadlines ... ok
+test wire::liveness_tests::silent_peer_times_out_and_does_not_inject_heartbeats_into_tcp ... ok
+test wire::tests::authentication_proof_cannot_be_replayed_with_a_fresh_nonce ... ok
+test wire::tests::client_rejects_server_without_key ... ok
+test wire::tests::datagrams_preserve_empty_and_maximum_boundaries ... ok
+test wire::tests::mutual_authentication_and_wrong_key ... ok
+test wire::tests::reject_malformed_frames_before_allocation ... ok
+
+test result: ok. 31 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 8.58s
+
+
+UDP regression tests
+
+running 8 tests
+test udp_all_transports_boundaries_sources_and_reverse ... ok
+test udp_idle_releases_shared_limit_despite_heartbeats ... ok
+test udp_ipv6_target_and_maximum_datagram ... FAILED
+test udp_lost_application_packet_does_not_block_following_packets ... ok
+test udp_nginx_two_hops_idle_and_http_fallback ... ignored, requires NGINX_BIN; two real proxies with TLS and path rewriting
+test udp_reconnect_new_association_no_replay ... ok
+test udp_tcp_same_port_and_multiple_target_replies ... ok
+test udp_wrong_key_unknown_route_and_protocol_mismatch_rejected ... ok
+
+failures:
+
+---- udp_ipv6_target_and_maximum_datagram stdout ----
+
+thread 'udp_ipv6_target_and_maximum_datagram' (25) panicked at tests/udp.rs:372:10:
+called `Result::unwrap()` on an `Err` value: Os { code: 99, kind: AddrNotAvailable, message: "Address not available" }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    udp_ipv6_target_and_maximum_datagram
+
+test result: FAILED. 6 passed; 1 failed; 1 ignored; 0 measured; 0 filtered out; finished in 11.90s
+
+
+Traceback (most recent call last):
+  File "/Users/baixiyang/Desktop/bk/4.0/tcp-http-tunnel/scripts/verify_linux_amd64.py", line 94, in <module>
+    main()
+    ~~~~^^
+  File "/Users/baixiyang/Desktop/bk/4.0/tcp-http-tunnel/scripts/verify_linux_amd64.py", line 84, in main
+    result.check_returncode()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/subprocess.py", line 509, in check_returncode
+    raise CalledProcessError(self.returncode, self.args, self.stdout,
+                             self.stderr)
+subprocess.CalledProcessError: Command '['docker', 'run', '--rm', '--platform', 'linux/amd64', '--network', 'none', '--user', '65534:65534', '--read-only', '--tmpfs', '/tmp:rw', '-v', '/Users/baixiyang/Desktop/bk/4.0/tcp-http-tunnel:/work:ro', '-w', '/work', 'm.daocloud.io/docker.io/library/alpine:3.22', '/work/target/x86_64-unknown-linux-musl/release/deps/udp-e513cbbb6be4a54b', '--test-threads=1']' returned non-zero exit status 101.

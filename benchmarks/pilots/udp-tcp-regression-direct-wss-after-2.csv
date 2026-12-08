@@ -1,0 +1,7 @@
+label,mode,rtt_ms,bandwidth_mbps,repeat,workload,connections,samples,p50_ms,p95_ms,p99_ms,upload_bytes,download_bytes,seconds,mbps,cpu_cores,rss_kib
+udp-tcp-regression-direct-wss-after-2,https2,0,0,0,cold_ready,1,1,3.211167,3.211167,3.211167,0,0,0.000000,0.000,0.000,0
+udp-tcp-regression-direct-wss-after-2,https2,0,0,0,rtt_64b,1,150,0.116250,0.140500,0.204583,0,0,0.000000,0.000,0.000,0
+udp-tcp-regression-direct-wss-after-2,https2,0,0,0,rtt_16k,1,150,0.167000,0.262708,0.314375,0,0,0.000000,0.000,0.000,0
+udp-tcp-regression-direct-wss-after-2,https2,0,0,0,warm_ready,1,10,3.160833,3.289417,3.289417,0,0,0.000000,0.000,0.000,0
+udp-tcp-regression-direct-wss-after-2,https2,0,0,0,duplex,1,0,0.000000,0.000000,0.000000,2556100608,1531248640,3.012480,10854.442,2.051,17472
+udp-tcp-regression-direct-wss-after-2,https2,0,0,0,mixed,8,32,100.209000,116.522500,118.794750,0,2892169216,3.033216,7627.995,2.242,25456

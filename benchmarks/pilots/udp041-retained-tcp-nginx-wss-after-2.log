@@ -1,0 +1,7 @@
+Command: /Users/baixiyang/Desktop/bk/4.0/tcp-http-tunnel/target/release/examples/perf --unified --binary-dir /Users/baixiyang/Desktop/bk/4.0/tcp-http-tunnel/target/release --transport auto --modes https2 --duration-ms 3000 --workloads latency,duplex,mixed --samples 150 --repeats 1 --label udp041-retained-tcp-nginx-wss-after-2 --output /Users/baixiyang/Desktop/bk/4.0/tcp-http-tunnel/benchmarks/pilots/udp041-retained-tcp-nginx-wss-after-2.csv --nginx /Users/baixiyang/Desktop/bk/4.0/tcp-http-tunnel/benchmarks/tools/nginx-1.28.0/objs/nginx
+udp041-retained-tcp-nginx-wss-after-2 https2 rtt=0 rate=0 repeat=0 cold_ready: p50=2.047ms p95=2.047ms 0.0Mbps CPU=0.00 cores RSS=0.0MiB
+udp041-retained-tcp-nginx-wss-after-2 https2 rtt=0 rate=0 repeat=0 rtt_64b: p50=0.190ms p95=0.303ms 0.0Mbps CPU=0.00 cores RSS=0.0MiB
+udp041-retained-tcp-nginx-wss-after-2 https2 rtt=0 rate=0 repeat=0 rtt_16k: p50=0.255ms p95=0.319ms 0.0Mbps CPU=0.00 cores RSS=0.0MiB
+udp041-retained-tcp-nginx-wss-after-2 https2 rtt=0 rate=0 repeat=0 warm_ready: p50=2.394ms p95=2.624ms 0.0Mbps CPU=0.00 cores RSS=0.0MiB
+udp041-retained-tcp-nginx-wss-after-2 https2 rtt=0 rate=0 repeat=0 duplex: p50=0.000ms p95=0.000ms 4667.0Mbps CPU=2.14 cores RSS=35.2MiB
+udp041-retained-tcp-nginx-wss-after-2 https2 rtt=0 rate=0 repeat=0 mixed: p50=172.791ms p95=230.197ms 5359.6Mbps CPU=2.09 cores RSS=42.5MiB

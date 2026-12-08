@@ -1,0 +1,12 @@
+fair-relay http1 rtt=0 rate=0 repeat=0 cold_ready: p50=2.082ms p95=2.082ms 0.0Mbps CPU=0.00 cores RSS=0.0MiB
+fair-relay http1 rtt=0 rate=0 repeat=0 upload: p50=0.000ms p95=0.000ms 11036.2Mbps CPU=1.59 cores RSS=8.8MiB
+fair-relay http1 rtt=0 rate=0 repeat=0 download: p50=0.000ms p95=0.000ms 6715.9Mbps CPU=1.11 cores RSS=8.9MiB
+fair-relay http1 rtt=0 rate=0 repeat=0 mixed: p50=109.620ms p95=146.547ms 6325.3Mbps CPU=1.21 cores RSS=10.1MiB
+fair-relay http2 rtt=0 rate=0 repeat=0 cold_ready: p50=1.170ms p95=1.170ms 0.0Mbps CPU=0.00 cores RSS=0.0MiB
+fair-relay http2 rtt=0 rate=0 repeat=0 upload: p50=0.000ms p95=0.000ms 8921.7Mbps CPU=2.19 cores RSS=16.0MiB
+fair-relay http2 rtt=0 rate=0 repeat=0 download: p50=0.000ms p95=0.000ms 6427.2Mbps CPU=1.64 cores RSS=25.0MiB
+fair-relay http2 rtt=0 rate=0 repeat=0 mixed: p50=11.510ms p95=12.917ms 9100.5Mbps CPU=1.98 cores RSS=32.0MiB
+fair-relay https2 rtt=0 rate=0 repeat=0 cold_ready: p50=3.350ms p95=3.350ms 0.0Mbps CPU=0.00 cores RSS=0.0MiB
+fair-relay https2 rtt=0 rate=0 repeat=0 upload: p50=0.000ms p95=0.000ms 11353.7Mbps CPU=2.68 cores RSS=22.1MiB
+fair-relay https2 rtt=0 rate=0 repeat=0 download: p50=0.000ms p95=0.000ms 7791.8Mbps CPU=2.13 cores RSS=30.4MiB
+fair-relay https2 rtt=0 rate=0 repeat=0 mixed: p50=11.701ms p95=12.909ms 8912.5Mbps CPU=2.68 cores RSS=33.5MiB

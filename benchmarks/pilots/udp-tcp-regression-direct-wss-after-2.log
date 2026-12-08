@@ -1,0 +1,7 @@
+Command: /Users/baixiyang/Desktop/bk/4.0/tcp-http-tunnel/target/release/examples/perf --unified --binary-dir /Users/baixiyang/Desktop/bk/4.0/tcp-http-tunnel/target/release --transport auto --modes https2 --duration-ms 3000 --workloads latency,duplex,mixed --samples 150 --repeats 1 --label udp-tcp-regression-direct-wss-after-2 --output /Users/baixiyang/Desktop/bk/4.0/tcp-http-tunnel/benchmarks/pilots/udp-tcp-regression-direct-wss-after-2.csv
+udp-tcp-regression-direct-wss-after-2 https2 rtt=0 rate=0 repeat=0 cold_ready: p50=3.211ms p95=3.211ms 0.0Mbps CPU=0.00 cores RSS=0.0MiB
+udp-tcp-regression-direct-wss-after-2 https2 rtt=0 rate=0 repeat=0 rtt_64b: p50=0.116ms p95=0.141ms 0.0Mbps CPU=0.00 cores RSS=0.0MiB
+udp-tcp-regression-direct-wss-after-2 https2 rtt=0 rate=0 repeat=0 rtt_16k: p50=0.167ms p95=0.263ms 0.0Mbps CPU=0.00 cores RSS=0.0MiB
+udp-tcp-regression-direct-wss-after-2 https2 rtt=0 rate=0 repeat=0 warm_ready: p50=3.161ms p95=3.289ms 0.0Mbps CPU=0.00 cores RSS=0.0MiB
+udp-tcp-regression-direct-wss-after-2 https2 rtt=0 rate=0 repeat=0 duplex: p50=0.000ms p95=0.000ms 10854.4Mbps CPU=2.05 cores RSS=17.1MiB
+udp-tcp-regression-direct-wss-after-2 https2 rtt=0 rate=0 repeat=0 mixed: p50=100.209ms p95=116.523ms 7628.0Mbps CPU=2.24 cores RSS=24.9MiB

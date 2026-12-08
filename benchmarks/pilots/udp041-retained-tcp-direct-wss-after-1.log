@@ -1,0 +1,7 @@
+Command: /Users/baixiyang/Desktop/bk/4.0/tcp-http-tunnel/target/release/examples/perf --unified --binary-dir /Users/baixiyang/Desktop/bk/4.0/tcp-http-tunnel/target/release --transport auto --modes https2 --duration-ms 3000 --workloads latency,duplex,mixed --samples 150 --repeats 1 --label udp041-retained-tcp-direct-wss-after-1 --output /Users/baixiyang/Desktop/bk/4.0/tcp-http-tunnel/benchmarks/pilots/udp041-retained-tcp-direct-wss-after-1.csv
+udp041-retained-tcp-direct-wss-after-1 https2 rtt=0 rate=0 repeat=0 cold_ready: p50=2.979ms p95=2.979ms 0.0Mbps CPU=0.00 cores RSS=0.0MiB
+udp041-retained-tcp-direct-wss-after-1 https2 rtt=0 rate=0 repeat=0 rtt_64b: p50=0.113ms p95=0.163ms 0.0Mbps CPU=0.00 cores RSS=0.0MiB
+udp041-retained-tcp-direct-wss-after-1 https2 rtt=0 rate=0 repeat=0 rtt_16k: p50=0.161ms p95=0.262ms 0.0Mbps CPU=0.00 cores RSS=0.0MiB
+udp041-retained-tcp-direct-wss-after-1 https2 rtt=0 rate=0 repeat=0 warm_ready: p50=3.142ms p95=3.435ms 0.0Mbps CPU=0.00 cores RSS=0.0MiB
+udp041-retained-tcp-direct-wss-after-1 https2 rtt=0 rate=0 repeat=0 duplex: p50=0.000ms p95=0.000ms 10837.5Mbps CPU=2.05 cores RSS=17.6MiB
+udp041-retained-tcp-direct-wss-after-1 https2 rtt=0 rate=0 repeat=0 mixed: p50=106.125ms p95=122.475ms 7306.1Mbps CPU=2.26 cores RSS=24.9MiB

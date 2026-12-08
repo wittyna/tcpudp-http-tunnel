@@ -1,0 +1,7 @@
+Command: /Users/baixiyang/Desktop/bk/4.0/tcp-http-tunnel/target/release/examples/perf --unified --binary-dir /Users/baixiyang/Desktop/bk/4.0/tcp-http-tunnel/target/release --transport auto --modes https2 --duration-ms 3000 --workloads latency,duplex,mixed --samples 150 --repeats 1 --label read-release-pilot-direct-wss-after-0 --output /Users/baixiyang/Desktop/bk/4.0/tcp-http-tunnel/benchmarks/pilots/read-release-pilot-direct-wss-after-0.csv
+read-release-pilot-direct-wss-after-0 https2 rtt=0 rate=0 repeat=0 cold_ready: p50=5.660ms p95=5.660ms 0.0Mbps CPU=0.00 cores RSS=0.0MiB
+read-release-pilot-direct-wss-after-0 https2 rtt=0 rate=0 repeat=0 rtt_64b: p50=0.175ms p95=0.411ms 0.0Mbps CPU=0.00 cores RSS=0.0MiB
+read-release-pilot-direct-wss-after-0 https2 rtt=0 rate=0 repeat=0 rtt_16k: p50=0.169ms p95=0.274ms 0.0Mbps CPU=0.00 cores RSS=0.0MiB
+read-release-pilot-direct-wss-after-0 https2 rtt=0 rate=0 repeat=0 warm_ready: p50=3.376ms p95=3.474ms 0.0Mbps CPU=0.00 cores RSS=0.0MiB
+read-release-pilot-direct-wss-after-0 https2 rtt=0 rate=0 repeat=0 duplex: p50=0.000ms p95=0.000ms 12129.6Mbps CPU=2.09 cores RSS=17.4MiB
+read-release-pilot-direct-wss-after-0 https2 rtt=0 rate=0 repeat=0 mixed: p50=6.825ms p95=88.515ms 9822.8Mbps CPU=2.69 cores RSS=27.6MiB

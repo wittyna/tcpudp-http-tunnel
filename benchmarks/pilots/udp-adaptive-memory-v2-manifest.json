@@ -1,0 +1,71 @@
+{
+  "date": "2026-12-08T10:59:54.825463+08:00",
+  "platform": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+  "binaries": {
+    "before": "97275c77b8960153df5703fe524d9425fbf6a9467d7877d8bb45759c98dffed3",
+    "after": "89d7ab260000d5b56964ac8a9011c3c86a2852c05223d451868461b1abab18cd"
+  },
+  "driver_sha256": "a3163d1dd197300dbc050553fc3cda57c74b849ed2178b4caa919f75c71ca58e",
+  "runs": [
+    {
+      "round": 0,
+      "variant": "before",
+      "result": "udp-adaptive-memory-v2-before-0.json",
+      "files": {
+        "udp-adaptive-memory-v2-before-0.json": "cc8c53ad17e543218c6bed369b2d78083bb611121a6607e59f07dd5f705720dd",
+        "udp-adaptive-memory-v2-before-0.client.log": "b0c9de936670571d84047d3229743afd9dafcc6de91f037cd562d19de62d4031",
+        "udp-adaptive-memory-v2-before-0.server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "round": 0,
+      "variant": "after",
+      "result": "udp-adaptive-memory-v2-after-0.json",
+      "files": {
+        "udp-adaptive-memory-v2-after-0.json": "fc8b5a6009c3ba4a592594e3e4706984f29661f09a4fc64413f78b09540789b8",
+        "udp-adaptive-memory-v2-after-0.client.log": "05543a5c5d4a5cb5582364a70258bdae4b7d8e43d545a47d251357483e0d552e",
+        "udp-adaptive-memory-v2-after-0.server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "round": 1,
+      "variant": "after",
+      "result": "udp-adaptive-memory-v2-after-1.json",
+      "files": {
+        "udp-adaptive-memory-v2-after-1.json": "120a3d68cc47753073f19d52cc0945e83b58e2149c5d21ab587852e009104ed5",
+        "udp-adaptive-memory-v2-after-1.server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "udp-adaptive-memory-v2-after-1.client.log": "f1a1ef6b8422347fa89c061eb24f06f2e0402b985b43782687c8072443c2a9e5"
+      }
+    },
+    {
+      "round": 1,
+      "variant": "before",
+      "result": "udp-adaptive-memory-v2-before-1.json",
+      "files": {
+        "udp-adaptive-memory-v2-before-1.json": "5bf17e3d44aa91577ce370a707009f73538f5c69c9a407dd77a897ec199b31cd",
+        "udp-adaptive-memory-v2-before-1.server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "udp-adaptive-memory-v2-before-1.client.log": "d974c6c4d198a2b19fc703f0c9eb56a2c33be65a1c4847577ce03d83d2fb612f"
+      }
+    },
+    {
+      "round": 2,
+      "variant": "before",
+      "result": "udp-adaptive-memory-v2-before-2.json",
+      "files": {
+        "udp-adaptive-memory-v2-before-2.json": "c35c03e8939b16d3eab278bf0e8a6d2aa243086ed6bdac3276246fddee9a2059",
+        "udp-adaptive-memory-v2-before-2.client.log": "f4bbca60f86bdc9e02b50ed5389b6c2b540b0ec0111a47a1e6cb278ee6266462",
+        "udp-adaptive-memory-v2-before-2.server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "round": 2,
+      "variant": "after",
+      "result": "udp-adaptive-memory-v2-after-2.json",
+      "files": {
+        "udp-adaptive-memory-v2-after-2.json": "a36e66cfa0c30cd515243ec038c1bc495a05aa93bedeae9706cd5bf7e0b38678",
+        "udp-adaptive-memory-v2-after-2.client.log": "532c714f2c3a1a82fd8fb6d04af99492e60c2d2adb5165321551898fb151abd1",
+        "udp-adaptive-memory-v2-after-2.server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    }
+  ]
+}

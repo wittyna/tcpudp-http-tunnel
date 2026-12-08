@@ -1,0 +1,38 @@
+# Community ingress-nginx annotations; other NGINX controller distributions
+# use different annotation names. Replace host, TLS secret, service and port.
+# No Kubernetes cluster was available for executing this manifest.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: tcpudp-http-tunnel
+  annotations:
+    nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+    nginx.ingress.kubernetes.io/proxy-http-version: "1.1"
+    nginx.ingress.kubernetes.io/proxy-request-buffering: "off"
+    nginx.ingress.kubernetes.io/proxy-buffering: "off"
+    nginx.ingress.kubernetes.io/proxy-body-size: "0"
+    nginx.ingress.kubernetes.io/client-body-buffer-size: "8m"
+    nginx.ingress.kubernetes.io/proxy-connect-timeout: "10"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "60"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "60"
+    nginx.ingress.kubernetes.io/proxy-next-upstream: "off"
+    nginx.ingress.kubernetes.io/rewrite-target: "/tunnel"
+    # Unified mode: pin control and ALL data POST pairs to one backend Pod.
+    # WS Upgrade GETs and HTTP POSTs use the same affinity key.
+    nginx.ingress.kubernetes.io/upstream-hash-by: "$http_x_tunnel_client"
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts: [tunnel.example.com]
+      secretName: tunnel-tls
+  rules:
+    - host: tunnel.example.com
+      http:
+        paths:
+          - path: /edge/tcp
+            pathType: Exact
+            backend:
+              service:
+                name: tcpudp-http-tunnel
+                port:
+                  number: 8080

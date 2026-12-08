@@ -1,0 +1,9 @@
+label,mode,rtt_ms,bandwidth_mbps,repeat,workload,connections,samples,p50_ms,p95_ms,p99_ms,upload_bytes,download_bytes,seconds,mbps,cpu_cores,rss_kib
+ws-opt-final-ws-wan40-after-2,https2,40,1000,0,cold_ready,1,1,180.684208,180.684208,180.684208,0,0,0.000000,0.000,0.000,0
+ws-opt-final-ws-wan40-after-2,https2,40,1000,0,rtt_64b,1,20,45.034458,53.246208,53.246208,0,0,0.000000,0.000,0.000,0
+ws-opt-final-ws-wan40-after-2,https2,40,1000,0,rtt_16k,1,20,45.397208,46.935709,46.935709,0,0,0.000000,0.000,0.000,0
+ws-opt-final-ws-wan40-after-2,https2,40,1000,0,warm_ready,1,10,181.862666,187.512708,187.512708,0,0,0.000000,0.000,0.000,0
+ws-opt-final-ws-wan40-after-2,https2,40,1000,0,upload,1,0,0.000000,0.000000,0.000000,396296192,0,3.221643,984.085,0.400,33856
+ws-opt-final-ws-wan40-after-2,https2,40,1000,0,download,1,0,0.000000,0.000000,0.000000,0,411107328,3.342160,984.052,0.290,34240
+ws-opt-final-ws-wan40-after-2,https2,40,1000,0,duplex,1,0,0.000000,0.000000,0.000000,396558336,413335552,3.356296,1930.447,0.611,34912
+ws-opt-final-ws-wan40-after-2,https2,40,1000,0,mixed,8,32,94.593792,100.055292,140.046459,0,617807872,5.003877,987.727,0.340,42816

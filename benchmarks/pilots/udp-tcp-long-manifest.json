@@ -1,0 +1,76 @@
+{
+  "duration_ms": 10000,
+  "workloads": [
+    "duplex"
+  ],
+  "binaries": {
+    "before": "d035960670cdf2bfba8e3da1bf48741b145660d3f0a4424dcc9bd6f9da5413ed",
+    "after": "97275c77b8960153df5703fe524d9425fbf6a9467d7877d8bb45759c98dffed3"
+  },
+  "runs": [
+    {
+      "variant": "before",
+      "round": 0,
+      "csv": "udp-tcp-long-before-0.csv",
+      "sha256": "c7cf80ccf730eab4f64eab1484502439fee9728b279012709f3a522b34682254",
+      "log": "udp-tcp-long-before-0.log",
+      "log_sha256": "a0e63de80166ba1ab3d2cb69784290b1e3cec8465e1528fbaf230c0fd66a2f0d"
+    },
+    {
+      "variant": "after",
+      "round": 0,
+      "csv": "udp-tcp-long-after-0.csv",
+      "sha256": "0ac6391e1daedae91328788af13449208d78897f5144cc52a81f72ffcc863b96",
+      "log": "udp-tcp-long-after-0.log",
+      "log_sha256": "0defc1fe8f75f4b983f4f89fcacbd909fbf9b9656067a19dd24dc4ee23d37bda"
+    },
+    {
+      "variant": "after",
+      "round": 1,
+      "csv": "udp-tcp-long-after-1.csv",
+      "sha256": "2b2f86a1cd8b8c1e16f5200af4c05259401b4897332b5ca462fb24a6e76886c7",
+      "log": "udp-tcp-long-after-1.log",
+      "log_sha256": "968fc93c0fa10ec93811c489a6511a2666a2f52b12773f1f585354be354a632b"
+    },
+    {
+      "variant": "before",
+      "round": 1,
+      "csv": "udp-tcp-long-before-1.csv",
+      "sha256": "8839ee85b6bb4ebfb7389ebc2d61209c4d467d95e0241969e8e7650e26796248",
+      "log": "udp-tcp-long-before-1.log",
+      "log_sha256": "ae93d5a27beac7131501a94e3fd4fea0232e864d8c8790b09535c00cb194d0c6"
+    },
+    {
+      "variant": "before",
+      "round": 2,
+      "csv": "udp-tcp-long-before-2.csv",
+      "sha256": "7382e7985cdbf540529e689aacfde3b3bd7f118e0508e07224a4be7955410579",
+      "log": "udp-tcp-long-before-2.log",
+      "log_sha256": "50a3bed6c4fd1de47e42284567b4c984272a02979f8cf5ede1504e889a4a1ae2"
+    },
+    {
+      "variant": "after",
+      "round": 2,
+      "csv": "udp-tcp-long-after-2.csv",
+      "sha256": "574ad251464efb9ac0d33ee137a39a9d0682bf21354453ae721ca3ac54aa070b",
+      "log": "udp-tcp-long-after-2.log",
+      "log_sha256": "11a46d539061ee13efbd36ded480bccca72da5af31686085c825d787ecff8146"
+    },
+    {
+      "variant": "after",
+      "round": 3,
+      "csv": "udp-tcp-long-after-3.csv",
+      "sha256": "c2661b01500822768775ab7725cf3fa4f4bbe09548481934dae99054a14103e8",
+      "log": "udp-tcp-long-after-3.log",
+      "log_sha256": "fda53fa49b07ebee1c4e9864d07219edf5b9bc4fced9af5630d7fadcce07d9fe"
+    },
+    {
+      "variant": "before",
+      "round": 3,
+      "csv": "udp-tcp-long-before-3.csv",
+      "sha256": "1dc7f42f0416656c5670a823dafae6d37e605ad282173f45c181ea03fc1b1564",
+      "log": "udp-tcp-long-before-3.log",
+      "log_sha256": "f1059a6e432212a23a3f564d23c98dbaf7b30b151ae42d5e996f1435052dfebf"
+    }
+  ]
+}

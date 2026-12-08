@@ -1,0 +1,7 @@
+label,mode,rtt_ms,bandwidth_mbps,repeat,workload,connections,samples,p50_ms,p95_ms,p99_ms,upload_bytes,download_bytes,seconds,mbps,cpu_cores,rss_kib
+fairness-yield-pilot-nginx-wss-before-2,https2,0,0,0,cold_ready,1,1,2.089584,2.089584,2.089584,0,0,0.000000,0.000,0.000,0
+fairness-yield-pilot-nginx-wss-before-2,https2,0,0,0,rtt_64b,1,150,0.133500,0.274125,0.314166,0,0,0.000000,0.000,0.000,0
+fairness-yield-pilot-nginx-wss-before-2,https2,0,0,0,rtt_16k,1,150,0.274625,0.372542,0.414750,0,0,0.000000,0.000,0.000,0
+fairness-yield-pilot-nginx-wss-before-2,https2,0,0,0,warm_ready,1,10,2.438000,2.764000,2.764000,0,0,0.000000,0.000,0.000,0
+fairness-yield-pilot-nginx-wss-before-2,https2,0,0,0,duplex,1,0,0.000000,0.000000,0.000000,1429667840,1417740288,3.019063,7545.143,2.673,35232
+fairness-yield-pilot-nginx-wss-before-2,https2,0,0,0,mixed,8,20,164.990375,181.468209,181.468209,0,2786328576,3.064865,7272.957,2.646,42752

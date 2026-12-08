@@ -1,0 +1,45 @@
+# 一个进程同时启动两个服务端和两个客户端；两组均通过本机地址连接。
+# 分别生成两份密钥：A组两个占位值填同一份，B组两个占位值填另一份。
+# 本机需有对应 SSH、DNS、3000 与 MySQL 服务；生产可改成独立远端地址。
+# 保存后手动执行 kill -HUP <PID> 或 sudo systemctl reload tcpudp-http-tunnel。
+instances:
+  local-server-a:
+    mode: server
+    auth_key: "REPLACE_WITH_SAME_RANDOM_SECRET_ON_BOTH_SIDES"
+    listen: "127.0.0.1:18080"
+    targets:
+      server-ssh:
+        address: "127.0.0.1:22"
+      server-dns:
+        address: "127.0.0.1:53"
+        protocol: udp
+  local-client-a:
+    mode: client
+    auth_key: "REPLACE_WITH_SAME_RANDOM_SECRET_ON_BOTH_SIDES"
+    server: "http://127.0.0.1:18080/tunnel"
+    forwards:
+      - listen: "127.0.0.1:10022"
+        target: server-ssh
+      - listen: "127.0.0.1:15353"
+        target: server-dns
+        protocol: udp
+  local-server-b:
+    mode: server
+    auth_key: "REPLACE_WITH_SAME_RANDOM_SECRET_ON_BOTH_SIDES"
+    listen: "127.0.0.1:18081"
+    tunnel_protocol: http2
+    targets:
+      server-app:
+        address: "127.0.0.1:3000"
+      server-mysql:
+        address: "127.0.0.1:3306"
+  local-client-b:
+    mode: client
+    auth_key: "REPLACE_WITH_SAME_RANDOM_SECRET_ON_BOTH_SIDES"
+    server: "http://127.0.0.1:18081/tunnel"
+    tunnel_protocol: http2
+    forwards:
+      - listen: "127.0.0.1:13000"
+        target: server-app
+      - listen: "127.0.0.1:13306"
+        target: server-mysql

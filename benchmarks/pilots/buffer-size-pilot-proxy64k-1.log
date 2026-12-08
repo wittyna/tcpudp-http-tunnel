@@ -1,0 +1,7 @@
+Command: /Users/baixiyang/Desktop/bk/4.0/tcp-http-tunnel/target/release/examples/perf --unified --binary-dir /Users/baixiyang/Desktop/bk/4.0/tcp-http-tunnel/target/optimization-0.3.3-baseline/target/release --transport auto --nginx /Users/baixiyang/Desktop/bk/4.0/tcp-http-tunnel/benchmarks/tools/nginx-1.28.0/objs/nginx --modes https2 --duration-ms 3000 --workloads latency,duplex,mixed --samples 150 --repeats 1 --label buffer-size-pilot-proxy64k-1 --output /Users/baixiyang/Desktop/bk/4.0/tcp-http-tunnel/benchmarks/pilots/buffer-size-pilot-proxy64k-1.csv --nginx-buffer-size 65536
+buffer-size-pilot-proxy64k-1 https2 rtt=0 rate=0 repeat=0 cold_ready: p50=2.389ms p95=2.389ms 0.0Mbps CPU=0.00 cores RSS=0.0MiB
+buffer-size-pilot-proxy64k-1 https2 rtt=0 rate=0 repeat=0 rtt_64b: p50=0.183ms p95=0.255ms 0.0Mbps CPU=0.00 cores RSS=0.0MiB
+buffer-size-pilot-proxy64k-1 https2 rtt=0 rate=0 repeat=0 rtt_16k: p50=0.234ms p95=0.319ms 0.0Mbps CPU=0.00 cores RSS=0.0MiB
+buffer-size-pilot-proxy64k-1 https2 rtt=0 rate=0 repeat=0 warm_ready: p50=2.362ms p95=2.641ms 0.0Mbps CPU=0.00 cores RSS=0.0MiB
+buffer-size-pilot-proxy64k-1 https2 rtt=0 rate=0 repeat=0 duplex: p50=0.000ms p95=0.000ms 8195.5Mbps CPU=2.50 cores RSS=35.3MiB
+buffer-size-pilot-proxy64k-1 https2 rtt=0 rate=0 repeat=0 mixed: p50=168.189ms p95=190.717ms 7237.7Mbps CPU=2.58 cores RSS=42.4MiB

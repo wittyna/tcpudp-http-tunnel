@@ -1,0 +1,7 @@
+Command: /Users/baixiyang/Desktop/bk/4.0/tcp-http-tunnel/target/release/examples/perf --unified --binary-dir /Users/baixiyang/Desktop/bk/4.0/tcp-http-tunnel/target/optimization-0.3.3-baseline/target/release --transport auto --nginx /Users/baixiyang/Desktop/bk/4.0/tcp-http-tunnel/benchmarks/tools/nginx-1.28.0/objs/nginx --modes https2 --duration-ms 3000 --workloads latency,duplex,mixed --samples 150 --repeats 1 --label buffer-size-pilot-both-1 --output /Users/baixiyang/Desktop/bk/4.0/tcp-http-tunnel/benchmarks/pilots/buffer-size-pilot-both-1.csv --buffer-size 16384 --nginx-buffer-size 65536
+buffer-size-pilot-both-1 https2 rtt=0 rate=0 repeat=0 cold_ready: p50=2.290ms p95=2.290ms 0.0Mbps CPU=0.00 cores RSS=0.0MiB
+buffer-size-pilot-both-1 https2 rtt=0 rate=0 repeat=0 rtt_64b: p50=0.189ms p95=0.281ms 0.0Mbps CPU=0.00 cores RSS=0.0MiB
+buffer-size-pilot-both-1 https2 rtt=0 rate=0 repeat=0 rtt_16k: p50=0.263ms p95=0.342ms 0.0Mbps CPU=0.00 cores RSS=0.0MiB
+buffer-size-pilot-both-1 https2 rtt=0 rate=0 repeat=0 warm_ready: p50=2.480ms p95=2.728ms 0.0Mbps CPU=0.00 cores RSS=0.0MiB
+buffer-size-pilot-both-1 https2 rtt=0 rate=0 repeat=0 duplex: p50=0.000ms p95=0.000ms 7205.4Mbps CPU=2.55 cores RSS=33.1MiB
+buffer-size-pilot-both-1 https2 rtt=0 rate=0 repeat=0 mixed: p50=130.346ms p95=193.802ms 6076.1Mbps CPU=2.30 cores RSS=39.0MiB

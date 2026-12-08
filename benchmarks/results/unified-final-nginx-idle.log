@@ -1,0 +1,12 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+     Running tests/runtime.rs (target/debug/deps/runtime-f28aacd0d32efdfe)
+
+running 1 test
+idle/restart: h2=false, tls=false
+idle/restart: h2=false, tls=true
+idle/restart: h2=true, tls=false
+idle/restart: h2=true, tls=true
+test nginx_idle_heartbeats_halfclose_and_restart ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 29.25s
+

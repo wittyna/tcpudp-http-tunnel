@@ -1,0 +1,7 @@
+label,mode,rtt_ms,bandwidth_mbps,repeat,workload,connections,samples,p50_ms,p95_ms,p99_ms,upload_bytes,download_bytes,seconds,mbps,cpu_cores,rss_kib
+fairness-yield-pilot-direct-wss-before-0,https2,0,0,0,cold_ready,1,1,3.966291,3.966291,3.966291,0,0,0.000000,0.000,0.000,0
+fairness-yield-pilot-direct-wss-before-0,https2,0,0,0,rtt_64b,1,150,0.145375,0.391959,0.443458,0,0,0.000000,0.000,0.000,0
+fairness-yield-pilot-direct-wss-before-0,https2,0,0,0,rtt_16k,1,150,0.150458,0.223250,0.257458,0,0,0.000000,0.000,0.000,0
+fairness-yield-pilot-direct-wss-before-0,https2,0,0,0,warm_ready,1,10,3.051041,3.368708,3.368708,0,0,0.000000,0.000,0.000,0
+fairness-yield-pilot-direct-wss-before-0,https2,0,0,0,duplex,1,0,0.000000,0.000000,0.000000,2526347264,2000420864,3.007435,12041.540,2.078,17552
+fairness-yield-pilot-direct-wss-before-0,https2,0,0,0,mixed,8,42,77.993125,81.740750,82.728291,0,3863478272,3.024415,10219.439,2.844,25408

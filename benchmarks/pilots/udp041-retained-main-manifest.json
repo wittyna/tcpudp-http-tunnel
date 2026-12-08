@@ -1,0 +1,536 @@
+{
+  "date": "2026-12-08T11:23:19.117620+08:00",
+  "platform": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+  "driver_sha256": "f869d94e76729634d9bfa4b579b40fbb39893bee89ffc935e101dd9e029f2da3",
+  "nginx_sha256": "0dcd9fc7cb00be1ba76a41f410f59311a20f46e33fd54872e08a4514d20fc468",
+  "binary_paths": {
+    "before": "target/udp-0.4.0-baseline/tcp-http-tunnel",
+    "after": "target/release/tcp-http-tunnel"
+  },
+  "binaries": {
+    "before": "97275c77b8960153df5703fe524d9425fbf6a9467d7877d8bb45759c98dffed3",
+    "after": "fdf351ab2d5dda65c1ebb7d25d3645602c5f72eec618c14fa6f47afa38c02ab8"
+  },
+  "sources": {
+    "src/runtime.rs": "6b7f309085ed97d304d7d3f3f5b9b262935e0ac83de2c4e1ef0ce26a0054c0e2",
+    "src/stream.rs": "3f35d564d837356186369369f801d0860df1f6d0e5d7c825f3a741f0e188a50d",
+    "src/client.rs": "3365cf5037425f16c85662286ccbb07f90d22a71d070c973f56a589a1c554adb",
+    "src/config.rs": "a8c1b0fafc2319fe7829bd511b722fbfa90bc7be3cdccfb699f22539a6390d1a",
+    "src/lib.rs": "294acb5b5b87b5b84f7585724a6fa921ebe9a99c929e03f2043dfec6b8adf6c0",
+    "src/server.rs": "117807f6f66647cafc90044bf88be941c7c213378ebc42f0fa23763e2daaf171",
+    "src/websocket.rs": "a9600a79387e282f5df8ead8dade4915bbce07c6acb61f79c0a2970d2e664ff9",
+    "src/tuning.rs": "ecc18e067597aa2191dba1b544460cdcb8dc3559466e2f971e31f767a192d50c",
+    "src/wire.rs": "54d52859e34bd4d2381b8bae573e6cbeed71ea368a8848b52552564fdbd1d761",
+    "src/tls.rs": "565ed9ed95642b1b71fdf9080d382f9fff2cc412b4db4fb4c8204a422521aa08",
+    "src/udp.rs": "527fee2f185bb51daf6a7d9cbba6916759f494381cdba6ced97dcd157a9838f8",
+    "src/bin/tunnel.rs": "df16f904ab5695f735d80cc3ada88bf9412e8d49a62097021b1d02c7bb7b9f01",
+    "src/bin/client.rs": "17250bea755bfb66f5b5231058456f0968f1f63a280c2d268a5b95bc18cd05d3",
+    "src/bin/server.rs": "b94784b3a0804538d89e6606c01a86ece3af085bd8bcf420bb299c61b0b12c2c"
+  },
+  "runs": [
+    {
+      "scenario": "direct-low",
+      "round": 0,
+      "variant": "before",
+      "result": "udp041-retained-main-direct-low-before-0.json",
+      "files": {
+        "udp041-retained-main-direct-low-before-0.json": "458683cb74b2e9a16dbf05492b12134013175028bea31df62985bae2e1f972fe",
+        "udp041-retained-main-direct-low-before-0.log": "92d3f9252bf30f4936e72e9888cd8250d22cdb6297e6005c0b3696c794398dbe",
+        "udp041-retained-main-direct-low-before-0.client.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "udp041-retained-main-direct-low-before-0.server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "scenario": "direct-low",
+      "round": 0,
+      "variant": "after",
+      "result": "udp041-retained-main-direct-low-after-0.json",
+      "files": {
+        "udp041-retained-main-direct-low-after-0.json": "070b797f1896eedbf3c52ba1e060f3f0b687143c8e7b954b28cdcc231ca77863",
+        "udp041-retained-main-direct-low-after-0.log": "17999aaad1c56cc678136f92cb6629b593f9005c3ac2bcd7e68ce554498c4c09",
+        "udp041-retained-main-direct-low-after-0.client.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "udp041-retained-main-direct-low-after-0.server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "scenario": "direct-load",
+      "round": 0,
+      "variant": "before",
+      "result": "udp041-retained-main-direct-load-before-0.json",
+      "files": {
+        "udp041-retained-main-direct-load-before-0.json": "8ccf2d308de919a4bd758a27477ed1d5f7b02aa8878a9e7b44def250a35be99a",
+        "udp041-retained-main-direct-load-before-0.log": "7349ffdb27fff19fedaef9f9af6d56a3a2a55e0d0e1dc52d2fcc8849ce727028",
+        "udp041-retained-main-direct-load-before-0.client.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "udp041-retained-main-direct-load-before-0.server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "scenario": "direct-load",
+      "round": 0,
+      "variant": "after",
+      "result": "udp041-retained-main-direct-load-after-0.json",
+      "files": {
+        "udp041-retained-main-direct-load-after-0.json": "6ebcb6df4ff2f704502b89ffdd3478d7c638dc260f8f915d5dafffccddfd62de",
+        "udp041-retained-main-direct-load-after-0.log": "10e6f7612031200e349d27dfa30810c7bbaac442bbd92ade616ba5e441a28139",
+        "udp041-retained-main-direct-load-after-0.client.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "udp041-retained-main-direct-load-after-0.server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "scenario": "nginx-low",
+      "round": 0,
+      "variant": "before",
+      "result": "udp041-retained-main-nginx-low-before-0.json",
+      "files": {
+        "udp041-retained-main-nginx-low-before-0.json": "000105721980e4827e6d6f75bd9ffbd3769a51308f8aec3c9fe5c7196b339575",
+        "udp041-retained-main-nginx-low-before-0.log": "eddf39e43ddb3ead643f81b728db566d7349596228375eb717184770bc727735",
+        "udp041-retained-main-nginx-low-before-0.client.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "udp041-retained-main-nginx-low-before-0.server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "scenario": "nginx-low",
+      "round": 0,
+      "variant": "after",
+      "result": "udp041-retained-main-nginx-low-after-0.json",
+      "files": {
+        "udp041-retained-main-nginx-low-after-0.json": "c4b8b21f1487a84a619110edb1200e2e987f9ac4f48fdf34a94ddd180e4b8fba",
+        "udp041-retained-main-nginx-low-after-0.log": "f17bc38ad88c9535e3e925a2324dec6667ff3bcc225a4a10854890cb16b088ac",
+        "udp041-retained-main-nginx-low-after-0.client.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "udp041-retained-main-nginx-low-after-0.server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "scenario": "nginx-load",
+      "round": 0,
+      "variant": "before",
+      "result": "udp041-retained-main-nginx-load-before-0.json",
+      "files": {
+        "udp041-retained-main-nginx-load-before-0.json": "6d15f2a794ddd621776fab4f4b2cb4245ae2744224009b6d5df8a8a7f5170067",
+        "udp041-retained-main-nginx-load-before-0.log": "a8f47ae8064bdda19b3bc269ec50d5d4a5e4e136860508362536a536ce0dd3b0",
+        "udp041-retained-main-nginx-load-before-0.client.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "udp041-retained-main-nginx-load-before-0.server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "scenario": "nginx-load",
+      "round": 0,
+      "variant": "after",
+      "result": "udp041-retained-main-nginx-load-after-0.json",
+      "files": {
+        "udp041-retained-main-nginx-load-after-0.json": "22450da07c554a6c9639569fbfaa2e1ed37b6933fb6e5cb415b5dc03f593938b",
+        "udp041-retained-main-nginx-load-after-0.log": "d591a51894fa3d6b2566ff4c6f9cf099076e7ef0d6eebdb3e87b04dfa9e6e393",
+        "udp041-retained-main-nginx-load-after-0.client.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "udp041-retained-main-nginx-load-after-0.server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "scenario": "http2-load",
+      "round": 0,
+      "variant": "before",
+      "result": "udp041-retained-main-http2-load-before-0.json",
+      "files": {
+        "udp041-retained-main-http2-load-before-0.json": "40f1016ade841d650cc3e84f1b8cfe3d7f632d25fd905b43586364d14f53faad",
+        "udp041-retained-main-http2-load-before-0.log": "1e9081b7feedb8212d46948fc5db8d72977a231da2e772ec2d4b2825e766de9c",
+        "udp041-retained-main-http2-load-before-0.client.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "udp041-retained-main-http2-load-before-0.server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "scenario": "http2-load",
+      "round": 0,
+      "variant": "after",
+      "result": "udp041-retained-main-http2-load-after-0.json",
+      "files": {
+        "udp041-retained-main-http2-load-after-0.json": "432f6e0ba0b9c9d5303381e7e52bde8f9ae29a0ef7d5a4a1960dd195e246a57c",
+        "udp041-retained-main-http2-load-after-0.log": "e1feb9ea9cc6a482cfb42db75f44ca08dd241524531caf52198837e52be625ad",
+        "udp041-retained-main-http2-load-after-0.client.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "udp041-retained-main-http2-load-after-0.server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "scenario": "http1-low",
+      "round": 0,
+      "variant": "before",
+      "result": "udp041-retained-main-http1-low-before-0.json",
+      "files": {
+        "udp041-retained-main-http1-low-before-0.json": "3843139ae6d9054765e759e33d16711247ce1ac2660726b9cbdbdf8c0a175a02",
+        "udp041-retained-main-http1-low-before-0.log": "d57dfa67561c17b75002ec0395228342ea8a6671e053b1630e03e547fa4c2627",
+        "udp041-retained-main-http1-low-before-0.client.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "udp041-retained-main-http1-low-before-0.server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "scenario": "http1-low",
+      "round": 0,
+      "variant": "after",
+      "result": "udp041-retained-main-http1-low-after-0.json",
+      "files": {
+        "udp041-retained-main-http1-low-after-0.json": "3f23f8064b82ddbf667b0042df445ee55ba929ccb146914a779194d652810047",
+        "udp041-retained-main-http1-low-after-0.log": "df9cb343e88ce2c134f7a1d3a34c79ca7cfe1cd276e3a33cfd17ce777741f6e6",
+        "udp041-retained-main-http1-low-after-0.client.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "udp041-retained-main-http1-low-after-0.server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "scenario": "reverse-load",
+      "round": 0,
+      "variant": "before",
+      "result": "udp041-retained-main-reverse-load-before-0.json",
+      "files": {
+        "udp041-retained-main-reverse-load-before-0.json": "f924fe2a8d1696cfdacefdd3a69c18cf396279d110d675338695cace286008c7",
+        "udp041-retained-main-reverse-load-before-0.log": "15a1ec2cc61be0376130ce94900f374aa5e75a99587d5a6250ff9dcc7eddf577",
+        "udp041-retained-main-reverse-load-before-0.client.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "udp041-retained-main-reverse-load-before-0.server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "scenario": "reverse-load",
+      "round": 0,
+      "variant": "after",
+      "result": "udp041-retained-main-reverse-load-after-0.json",
+      "files": {
+        "udp041-retained-main-reverse-load-after-0.json": "5fca1586c785f4e77032c3b8f84b8cab319b8b3e9f230f1cd5bfa5b238ebfa16",
+        "udp041-retained-main-reverse-load-after-0.log": "5482cc52c5314208760e1f0304fc9a41003285575041f2a9f5a27bb8ef1f5235",
+        "udp041-retained-main-reverse-load-after-0.client.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "udp041-retained-main-reverse-load-after-0.server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "scenario": "reverse-load",
+      "round": 1,
+      "variant": "after",
+      "result": "udp041-retained-main-reverse-load-after-1.json",
+      "files": {
+        "udp041-retained-main-reverse-load-after-1.json": "bb601db5ba3929ddc67a5c3baadcb7417fccb39d4a525454fb54d4c35e794e84",
+        "udp041-retained-main-reverse-load-after-1.log": "0ea3d77b474d46a8cd2bbe54a0085b1aa199207e868e13a98141dd025685a976",
+        "udp041-retained-main-reverse-load-after-1.client.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "udp041-retained-main-reverse-load-after-1.server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "scenario": "reverse-load",
+      "round": 1,
+      "variant": "before",
+      "result": "udp041-retained-main-reverse-load-before-1.json",
+      "files": {
+        "udp041-retained-main-reverse-load-before-1.json": "20c9a4eb79f16b30dc08cebac0a42db75e9735b66f6c80fa25af1b896a1eb5d8",
+        "udp041-retained-main-reverse-load-before-1.log": "a13975fd13d3eb73e4399ddbe3f3558719aa7d92c94da0114ca9fe0df70e1534",
+        "udp041-retained-main-reverse-load-before-1.client.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "udp041-retained-main-reverse-load-before-1.server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "scenario": "http1-low",
+      "round": 1,
+      "variant": "after",
+      "result": "udp041-retained-main-http1-low-after-1.json",
+      "files": {
+        "udp041-retained-main-http1-low-after-1.json": "74986c0ce1a96f0f7202a5a55f77525516ff8813c376292b299bd4a108c35f03",
+        "udp041-retained-main-http1-low-after-1.log": "8df5e6db2ef106448f6ffcf7de4fd5c0b2bec5f3d1e30d0efaa6e3bb018c9ad2",
+        "udp041-retained-main-http1-low-after-1.client.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "udp041-retained-main-http1-low-after-1.server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "scenario": "http1-low",
+      "round": 1,
+      "variant": "before",
+      "result": "udp041-retained-main-http1-low-before-1.json",
+      "files": {
+        "udp041-retained-main-http1-low-before-1.json": "30a1374ab31afa740c5e97676d28e1bfb1c5995db53a9b3afb0eb2c75df0d372",
+        "udp041-retained-main-http1-low-before-1.log": "5a5c15864fe4da0705b84bfc3e2e20a43568d44ad98b5a97585e67688d678849",
+        "udp041-retained-main-http1-low-before-1.client.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "udp041-retained-main-http1-low-before-1.server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "scenario": "http2-load",
+      "round": 1,
+      "variant": "after",
+      "result": "udp041-retained-main-http2-load-after-1.json",
+      "files": {
+        "udp041-retained-main-http2-load-after-1.json": "787577db982dee83c1397319ae52496688e1d2c19592919527cdb32cd690d80f",
+        "udp041-retained-main-http2-load-after-1.log": "46c6ff3c97094dab2966b56a1b2c4a75aeee75ad835dccc90a84d198a26802ba",
+        "udp041-retained-main-http2-load-after-1.client.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "udp041-retained-main-http2-load-after-1.server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "scenario": "http2-load",
+      "round": 1,
+      "variant": "before",
+      "result": "udp041-retained-main-http2-load-before-1.json",
+      "files": {
+        "udp041-retained-main-http2-load-before-1.json": "af0ebfb2d0c9169b2493c0c59f7d1d84a8dee16ae094c2cf69e3ad5003cd9597",
+        "udp041-retained-main-http2-load-before-1.log": "db65ab111ab7f8ba533f89c63e6106f6b3bd1b360371113ce20b504ae6787d65",
+        "udp041-retained-main-http2-load-before-1.client.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "udp041-retained-main-http2-load-before-1.server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "scenario": "nginx-load",
+      "round": 1,
+      "variant": "after",
+      "result": "udp041-retained-main-nginx-load-after-1.json",
+      "files": {
+        "udp041-retained-main-nginx-load-after-1.json": "d0fb10f206da9b3b9f9bf7edeec0a0385326fd447da1265eed00cd2a53a22321",
+        "udp041-retained-main-nginx-load-after-1.log": "939b664b11a87b4499c19e33dff11c3d4d62cb2de72763c38a7479e0f7dacf2c",
+        "udp041-retained-main-nginx-load-after-1.client.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "udp041-retained-main-nginx-load-after-1.server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "scenario": "nginx-load",
+      "round": 1,
+      "variant": "before",
+      "result": "udp041-retained-main-nginx-load-before-1.json",
+      "files": {
+        "udp041-retained-main-nginx-load-before-1.json": "2452496aa6f788b301d0cc408562cf95789a733e98bb697eb2e175b66d592833",
+        "udp041-retained-main-nginx-load-before-1.log": "db744296e055a37d01c39d3cf2af7b67920c94dbe47c2f806a15270f5876bd8a",
+        "udp041-retained-main-nginx-load-before-1.client.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "udp041-retained-main-nginx-load-before-1.server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "scenario": "nginx-low",
+      "round": 1,
+      "variant": "after",
+      "result": "udp041-retained-main-nginx-low-after-1.json",
+      "files": {
+        "udp041-retained-main-nginx-low-after-1.json": "ab9945f1fae32a12ea6265b5c71037316e02e92d66b29332097867cdc72d3043",
+        "udp041-retained-main-nginx-low-after-1.log": "ea256c113a2b7e7510dd49ccc84b029ec1fb9f8dd5d0a72c1eb15f5617e61e7f",
+        "udp041-retained-main-nginx-low-after-1.client.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "udp041-retained-main-nginx-low-after-1.server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "scenario": "nginx-low",
+      "round": 1,
+      "variant": "before",
+      "result": "udp041-retained-main-nginx-low-before-1.json",
+      "files": {
+        "udp041-retained-main-nginx-low-before-1.json": "2e2d01757523071dac712c2f8b969b906e7d10d3447a5abf7242ebd6071f793f",
+        "udp041-retained-main-nginx-low-before-1.log": "501540c00aab5da7497639ba6980a5c25be8d143e21d222b5d18c85eeaa1a99d",
+        "udp041-retained-main-nginx-low-before-1.client.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "udp041-retained-main-nginx-low-before-1.server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "scenario": "direct-load",
+      "round": 1,
+      "variant": "after",
+      "result": "udp041-retained-main-direct-load-after-1.json",
+      "files": {
+        "udp041-retained-main-direct-load-after-1.json": "270ac0da3db36fb396889b66815d0ac89d5714f64467087b30c5beb2028e90bf",
+        "udp041-retained-main-direct-load-after-1.log": "633ae4ce9811643deae276df4d7e95b40f6006b1ac7fb43f3edbf6c6c0541fd3",
+        "udp041-retained-main-direct-load-after-1.client.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "udp041-retained-main-direct-load-after-1.server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "scenario": "direct-load",
+      "round": 1,
+      "variant": "before",
+      "result": "udp041-retained-main-direct-load-before-1.json",
+      "files": {
+        "udp041-retained-main-direct-load-before-1.json": "8153210e40d2e36b727c4e5515acbd80bd62997d455d850e86feeba3e4aad1e4",
+        "udp041-retained-main-direct-load-before-1.log": "f6bc7ea9a4a7cda2d988e377c7a1da529e1544f3cbc5d5d5c0ae176823db7d76",
+        "udp041-retained-main-direct-load-before-1.client.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "udp041-retained-main-direct-load-before-1.server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "scenario": "direct-low",
+      "round": 1,
+      "variant": "after",
+      "result": "udp041-retained-main-direct-low-after-1.json",
+      "files": {
+        "udp041-retained-main-direct-low-after-1.json": "b2ad9ddca3a992364c8333c0c8cf50b96764a5ac8b94d0f8c33bcb320bdb8e53",
+        "udp041-retained-main-direct-low-after-1.log": "b09ae2dd68b7d6e08983b5de4f33d9a80eba23d2e9121fba5d265a17c0d6c9b9",
+        "udp041-retained-main-direct-low-after-1.client.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "udp041-retained-main-direct-low-after-1.server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "scenario": "direct-low",
+      "round": 1,
+      "variant": "before",
+      "result": "udp041-retained-main-direct-low-before-1.json",
+      "files": {
+        "udp041-retained-main-direct-low-before-1.json": "98e33cf5ddc45e62c9d20fd57171e9c66a09115933a1d9c52a859a067b48fcc8",
+        "udp041-retained-main-direct-low-before-1.log": "c0e92aed4e6cd4c88395c67a35d29992378e04755d81cca7ce7de057c77fdcec",
+        "udp041-retained-main-direct-low-before-1.client.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "udp041-retained-main-direct-low-before-1.server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "scenario": "direct-low",
+      "round": 2,
+      "variant": "before",
+      "result": "udp041-retained-main-direct-low-before-2.json",
+      "files": {
+        "udp041-retained-main-direct-low-before-2.json": "f15d2ca0f07922351732f555fdedaaae7fb2532e5f2d7569af124d15b3f57dd5",
+        "udp041-retained-main-direct-low-before-2.log": "cbccc3a42243e8265e88104a5a6372e0b33201e4729ad8ff813a235662c9b7c7",
+        "udp041-retained-main-direct-low-before-2.client.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "udp041-retained-main-direct-low-before-2.server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "scenario": "direct-low",
+      "round": 2,
+      "variant": "after",
+      "result": "udp041-retained-main-direct-low-after-2.json",
+      "files": {
+        "udp041-retained-main-direct-low-after-2.json": "a0432388f889eae9036fea561a0434d2dd514a2707ee25a4fc522c022b2636d4",
+        "udp041-retained-main-direct-low-after-2.log": "e33e0e918932c56c36a335ee075a1165c88f54ed3803a233d206368318c9b77e",
+        "udp041-retained-main-direct-low-after-2.client.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "udp041-retained-main-direct-low-after-2.server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "scenario": "direct-load",
+      "round": 2,
+      "variant": "before",
+      "result": "udp041-retained-main-direct-load-before-2.json",
+      "files": {
+        "udp041-retained-main-direct-load-before-2.json": "57f72032a4886090b094f32f93cf5b95b8997b5d5deb062d044a66822428a423",
+        "udp041-retained-main-direct-load-before-2.log": "75a6e7e98fdc88f91d9bda8820447e16fead954affbc833c8a95193ba1b30750",
+        "udp041-retained-main-direct-load-before-2.client.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "udp041-retained-main-direct-load-before-2.server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "scenario": "direct-load",
+      "round": 2,
+      "variant": "after",
+      "result": "udp041-retained-main-direct-load-after-2.json",
+      "files": {
+        "udp041-retained-main-direct-load-after-2.json": "530cf10617a934a018dd737047139b775ee46235787aad3b90b489a4f0a521c1",
+        "udp041-retained-main-direct-load-after-2.log": "22794a76ceac27f9ba3daaa4d60038ffa7dd3f3905e9dedbc298e8126448e403",
+        "udp041-retained-main-direct-load-after-2.client.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "udp041-retained-main-direct-load-after-2.server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "scenario": "nginx-low",
+      "round": 2,
+      "variant": "before",
+      "result": "udp041-retained-main-nginx-low-before-2.json",
+      "files": {
+        "udp041-retained-main-nginx-low-before-2.json": "682835891b54f15daa55d12d3685dede856eee2fec2c9fe387864a8bd8e3c6ba",
+        "udp041-retained-main-nginx-low-before-2.log": "b50c0caec4b24810d0ed9384f374cd8a5ce654676236e2d2089e319c3c34a85e",
+        "udp041-retained-main-nginx-low-before-2.client.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "udp041-retained-main-nginx-low-before-2.server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "scenario": "nginx-low",
+      "round": 2,
+      "variant": "after",
+      "result": "udp041-retained-main-nginx-low-after-2.json",
+      "files": {
+        "udp041-retained-main-nginx-low-after-2.json": "36c82f831d8a21e68d836c20aabe61fb285f068f1257fe3c41bcabb8f33c31a4",
+        "udp041-retained-main-nginx-low-after-2.log": "bd7ce259645b8fdb72c869af501a3efc670936fcd67ef097eb41192c72160c95",
+        "udp041-retained-main-nginx-low-after-2.client.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "udp041-retained-main-nginx-low-after-2.server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "scenario": "nginx-load",
+      "round": 2,
+      "variant": "before",
+      "result": "udp041-retained-main-nginx-load-before-2.json",
+      "files": {
+        "udp041-retained-main-nginx-load-before-2.json": "0bc51179e5dbb527288f43e1739a375ac68e5057445f352e2742268dca7dc802",
+        "udp041-retained-main-nginx-load-before-2.log": "f1b2edc7dea354d0195f056dcd9a46ae0c1f244377531d8e791f78ec3fdc2881",
+        "udp041-retained-main-nginx-load-before-2.client.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "udp041-retained-main-nginx-load-before-2.server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "scenario": "nginx-load",
+      "round": 2,
+      "variant": "after",
+      "result": "udp041-retained-main-nginx-load-after-2.json",
+      "files": {
+        "udp041-retained-main-nginx-load-after-2.json": "526d0ee83cc667b430511c48a036c8da8b2ccdc666fe93d6d57fc736d1f783cf",
+        "udp041-retained-main-nginx-load-after-2.log": "fd79d12a517f458c9a0279dde50e8c920b51f38073853bcd950292563dd6e4dc",
+        "udp041-retained-main-nginx-load-after-2.client.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "udp041-retained-main-nginx-load-after-2.server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "scenario": "http2-load",
+      "round": 2,
+      "variant": "before",
+      "result": "udp041-retained-main-http2-load-before-2.json",
+      "files": {
+        "udp041-retained-main-http2-load-before-2.json": "cca3967e8d77eaef0797743836039ec80840c69b592ab2bfa0bb5216746a0cb3",
+        "udp041-retained-main-http2-load-before-2.log": "2fd6a880cb0ad39a1f74063ba50675b14593d1dd2626d35d45c4556765e88eac",
+        "udp041-retained-main-http2-load-before-2.client.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "udp041-retained-main-http2-load-before-2.server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "scenario": "http2-load",
+      "round": 2,
+      "variant": "after",
+      "result": "udp041-retained-main-http2-load-after-2.json",
+      "files": {
+        "udp041-retained-main-http2-load-after-2.json": "9de6c7b33ada29703959b59dd4cd5ea4b4ecb632971f018b849ae05271fff4b7",
+        "udp041-retained-main-http2-load-after-2.log": "f0132d23816581b65f84de108db6ae46d4a7c8320e69c3139dbf601229a69237",
+        "udp041-retained-main-http2-load-after-2.client.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "udp041-retained-main-http2-load-after-2.server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "scenario": "http1-low",
+      "round": 2,
+      "variant": "before",
+      "result": "udp041-retained-main-http1-low-before-2.json",
+      "files": {
+        "udp041-retained-main-http1-low-before-2.json": "5ccfefe4faa7a6f5883653cd8eb156ec1ef61882f6a0b930f274f4e767bdff12",
+        "udp041-retained-main-http1-low-before-2.log": "a418947ed186723c18855b4851850e7ca80b76a330c7b0d496e2f9643364cc82",
+        "udp041-retained-main-http1-low-before-2.client.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "udp041-retained-main-http1-low-before-2.server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "scenario": "http1-low",
+      "round": 2,
+      "variant": "after",
+      "result": "udp041-retained-main-http1-low-after-2.json",
+      "files": {
+        "udp041-retained-main-http1-low-after-2.json": "86588d8a98babe8e69e72b5940bf8165120e6bd83383f2340ec4b9a54fcac230",
+        "udp041-retained-main-http1-low-after-2.log": "4fe2f225e5ccfedf8de32749980b9ce979b69400b32235d69c4a35214e6fb467",
+        "udp041-retained-main-http1-low-after-2.client.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "udp041-retained-main-http1-low-after-2.server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "scenario": "reverse-load",
+      "round": 2,
+      "variant": "before",
+      "result": "udp041-retained-main-reverse-load-before-2.json",
+      "files": {
+        "udp041-retained-main-reverse-load-before-2.json": "2458083e8aa7d57c33a31698a8069afb1b2517fcd6051ae93d6ed30c73167863",
+        "udp041-retained-main-reverse-load-before-2.log": "ce4c8ffa1356f3ca74268e457ac8f011980cbec77b9ffcb77768fd0d8217a671",
+        "udp041-retained-main-reverse-load-before-2.client.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "udp041-retained-main-reverse-load-before-2.server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "scenario": "reverse-load",
+      "round": 2,
+      "variant": "after",
+      "result": "udp041-retained-main-reverse-load-after-2.json",
+      "files": {
+        "udp041-retained-main-reverse-load-after-2.json": "b10dc239c78ff02778e6260ee5bfee0354d4cedac1aaab739dd958a7632223f1",
+        "udp041-retained-main-reverse-load-after-2.log": "6ff690f361851c0e808e8d151b39627ec638cb7ee58a70d95641edc99c30c13d",
+        "udp041-retained-main-reverse-load-after-2.client.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "udp041-retained-main-reverse-load-after-2.server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    }
+  ]
+}

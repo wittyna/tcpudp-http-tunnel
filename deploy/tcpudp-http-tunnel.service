@@ -1,0 +1,23 @@
+[Unit]
+Description=tcpudp-http-tunnel: TCP/UDP tunnels over WS(S) and HTTP(S)
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+User=tcpudp-http-tunnel
+Group=tcpudp-http-tunnel
+WorkingDirectory=/opt/tcpudp-http-tunnel
+ExecStart=/opt/tcpudp-http-tunnel/tcpudp-http-tunnel --config /etc/tcpudp-http-tunnel/config.yml
+ExecReload=/bin/kill -HUP $MAINPID
+Restart=on-failure
+RestartSec=3
+TimeoutStopSec=20
+LimitNOFILE=65536
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+
+[Install]
+WantedBy=multi-user.target

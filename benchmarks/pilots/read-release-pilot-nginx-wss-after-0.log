@@ -1,0 +1,7 @@
+Command: /Users/baixiyang/Desktop/bk/4.0/tcp-http-tunnel/target/release/examples/perf --unified --binary-dir /Users/baixiyang/Desktop/bk/4.0/tcp-http-tunnel/target/release --transport auto --modes https2 --duration-ms 3000 --workloads latency,duplex,mixed --samples 150 --repeats 1 --label read-release-pilot-nginx-wss-after-0 --output /Users/baixiyang/Desktop/bk/4.0/tcp-http-tunnel/benchmarks/pilots/read-release-pilot-nginx-wss-after-0.csv --nginx /Users/baixiyang/Desktop/bk/4.0/tcp-http-tunnel/benchmarks/tools/nginx-1.28.0/objs/nginx
+read-release-pilot-nginx-wss-after-0 https2 rtt=0 rate=0 repeat=0 cold_ready: p50=2.154ms p95=2.154ms 0.0Mbps CPU=0.00 cores RSS=0.0MiB
+read-release-pilot-nginx-wss-after-0 https2 rtt=0 rate=0 repeat=0 rtt_64b: p50=0.179ms p95=0.258ms 0.0Mbps CPU=0.00 cores RSS=0.0MiB
+read-release-pilot-nginx-wss-after-0 https2 rtt=0 rate=0 repeat=0 rtt_16k: p50=0.259ms p95=0.335ms 0.0Mbps CPU=0.00 cores RSS=0.0MiB
+read-release-pilot-nginx-wss-after-0 https2 rtt=0 rate=0 repeat=0 warm_ready: p50=2.432ms p95=2.676ms 0.0Mbps CPU=0.00 cores RSS=0.0MiB
+read-release-pilot-nginx-wss-after-0 https2 rtt=0 rate=0 repeat=0 duplex: p50=0.000ms p95=0.000ms 7597.9Mbps CPU=2.66 cores RSS=34.7MiB
+read-release-pilot-nginx-wss-after-0 https2 rtt=0 rate=0 repeat=0 mixed: p50=151.829ms p95=168.790ms 7691.0Mbps CPU=2.61 cores RSS=44.0MiB

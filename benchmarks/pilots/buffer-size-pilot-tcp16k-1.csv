@@ -1,0 +1,7 @@
+label,mode,rtt_ms,bandwidth_mbps,repeat,workload,connections,samples,p50_ms,p95_ms,p99_ms,upload_bytes,download_bytes,seconds,mbps,cpu_cores,rss_kib
+buffer-size-pilot-tcp16k-1,https2,0,0,0,cold_ready,1,1,2.125042,2.125042,2.125042,0,0,0.000000,0.000,0.000,0
+buffer-size-pilot-tcp16k-1,https2,0,0,0,rtt_64b,1,150,0.175500,0.242750,0.300833,0,0,0.000000,0.000,0.000,0
+buffer-size-pilot-tcp16k-1,https2,0,0,0,rtt_16k,1,150,0.248667,0.329875,0.362500,0,0,0.000000,0.000,0.000,0
+buffer-size-pilot-tcp16k-1,https2,0,0,0,warm_ready,1,10,2.406917,2.631542,2.631542,0,0,0.000000,0.000,0.000,0
+buffer-size-pilot-tcp16k-1,https2,0,0,0,duplex,1,0,0.000000,0.000000,0.000000,1174405120,1172570112,3.022606,6211.793,2.700,34304
+buffer-size-pilot-tcp16k-1,https2,0,0,0,mixed,8,28,110.682375,165.515375,276.231042,0,2252406784,3.085341,5840.280,2.454,39216

@@ -1,0 +1,72 @@
+{
+  "date": "2026-12-08T09:23:17.200240+08:00",
+  "duration_ms": 10000,
+  "workload": "duplex",
+  "repeats": 3,
+  "scenario": "ws-lan",
+  "transport": "auto",
+  "runs": [
+    {
+      "variant": "before",
+      "round": 0,
+      "csv": "refresh-duplex-diagnostic-before-0.csv",
+      "sha256": "a668932e2a937d6e32713aad084a19cd1c69e96b3c1de8ee755527e754e654b8",
+      "log": "refresh-duplex-diagnostic-before-0.log",
+      "log_sha256": "56bce4341d990273194e43cc1ccf994d00bde254c3b914ba60c472b8c0aaaa08"
+    },
+    {
+      "variant": "after",
+      "round": 0,
+      "csv": "refresh-duplex-diagnostic-after-0.csv",
+      "sha256": "9d392ed8478b727b0e9276d386af09f54805f1ef0384e1c50425fa878d2f2e66",
+      "log": "refresh-duplex-diagnostic-after-0.log",
+      "log_sha256": "fefdb6c1fa1d3b1852ba9e5798f6238c5520a2f5671d26b3fa15dafa8c11b403"
+    },
+    {
+      "variant": "after",
+      "round": 1,
+      "csv": "refresh-duplex-diagnostic-after-1.csv",
+      "sha256": "3b620e9e9c23c376cda188142a128959bbac7c9aae6aef94a7095fce185d4ba9",
+      "log": "refresh-duplex-diagnostic-after-1.log",
+      "log_sha256": "5e7a1d241a4bb5f30d78bffb7aa2cb30913d5a772039b8fb774d6184c8b8863f"
+    },
+    {
+      "variant": "before",
+      "round": 1,
+      "csv": "refresh-duplex-diagnostic-before-1.csv",
+      "sha256": "63b95e217376067dbffcee56bec2e5e336a4cb89315a80bd631e8d906789cdd5",
+      "log": "refresh-duplex-diagnostic-before-1.log",
+      "log_sha256": "03fab422a6e3bd8845962310ce6a836c35d702ca8bdf27ce24ec717eb1af2c80"
+    },
+    {
+      "variant": "before",
+      "round": 2,
+      "csv": "refresh-duplex-diagnostic-before-2.csv",
+      "sha256": "6ad9e4fb70fe0716a355ebd55e3de4552aa5a97b2889ba293fa1e83ca2ef6a90",
+      "log": "refresh-duplex-diagnostic-before-2.log",
+      "log_sha256": "aee188ef38f8a780525f0755c2426dc038f524060656569108a747c07b9477b5"
+    },
+    {
+      "variant": "after",
+      "round": 2,
+      "csv": "refresh-duplex-diagnostic-after-2.csv",
+      "sha256": "a7e2ef0f098bcbda1ba1f9588a18b370120d0f26ae7e95bc04fb7b73edd16e20",
+      "log": "refresh-duplex-diagnostic-after-2.log",
+      "log_sha256": "6956445f9e207904970f0cc2bf519a4828a661fd1c5e9ebc589eb1a7fda9716d"
+    }
+  ],
+  "driver_sha256": "4c94508dc76982c19acb9eb34a56da4d0e81655ace93b04557dca0353b9e885d",
+  "nginx_sha256": "0dcd9fc7cb00be1ba76a41f410f59311a20f46e33fd54872e08a4514d20fc468",
+  "binaries": {
+    "before": {
+      "directory": "/Users/baixiyang/Desktop/bk/4.0/tcp-http-tunnel/target/optimization-0.3.2-baseline/target/release",
+      "sha256": "b27ca14cf034409bba112da3700a3a0b05da4e03d75628551898a2475e2c1820",
+      "version": "tcp-http-tunnel 0.3.2"
+    },
+    "after": {
+      "directory": "/Users/baixiyang/Desktop/bk/4.0/tcp-http-tunnel/target/release",
+      "sha256": "ebea0a66597abe07f361c4316071d05569948cd3891a4dfce31355bb34e6c281",
+      "version": "tcp-http-tunnel 0.3.3"
+    }
+  }
+}

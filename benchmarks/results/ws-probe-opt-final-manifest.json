@@ -1,0 +1,209 @@
+{
+  "date": "2026-12-07T18:34:22.815493+08:00",
+  "duration_ms": 3000,
+  "repeats": 3,
+  "scenarios": {
+    "ws-lan": [
+      "auto",
+      false,
+      0
+    ],
+    "ws-wan40": [
+      "auto",
+      false,
+      40
+    ],
+    "ws-reverse-lan": [
+      "auto",
+      true,
+      0
+    ],
+    "http-lan": [
+      "http",
+      false,
+      0
+    ]
+  },
+  "runs": [
+    {
+      "scenario": "ws-lan",
+      "variant": "before",
+      "round": 0,
+      "csv": "ws-probe-opt-final-ws-lan-before-0.csv",
+      "sha256": "2d3a51812601c38ad68da4b90a55945910b06b714df616485a99dd038afc2c5a"
+    },
+    {
+      "scenario": "ws-lan",
+      "variant": "after",
+      "round": 0,
+      "csv": "ws-probe-opt-final-ws-lan-after-0.csv",
+      "sha256": "b538da4c88a8a387a74c1d1e61b7e2f7ca7b0ffaadb62b517b27878377f514a8"
+    },
+    {
+      "scenario": "ws-lan",
+      "variant": "after",
+      "round": 1,
+      "csv": "ws-probe-opt-final-ws-lan-after-1.csv",
+      "sha256": "df3b256ebc850648ee48d5e9cc3bbc625d16546441b5a5c6c6dfd5cd92e72500"
+    },
+    {
+      "scenario": "ws-lan",
+      "variant": "before",
+      "round": 1,
+      "csv": "ws-probe-opt-final-ws-lan-before-1.csv",
+      "sha256": "cc27a582402fa5dfc9f7cbe1c7aaf1b6786387dc62c05a9b5d11ec8072506a00"
+    },
+    {
+      "scenario": "ws-lan",
+      "variant": "before",
+      "round": 2,
+      "csv": "ws-probe-opt-final-ws-lan-before-2.csv",
+      "sha256": "16f5586c5795249cf05bbacf59cc8723e7aae49ca6043c09c908b99fbbd9249e"
+    },
+    {
+      "scenario": "ws-lan",
+      "variant": "after",
+      "round": 2,
+      "csv": "ws-probe-opt-final-ws-lan-after-2.csv",
+      "sha256": "4e3a6caa572d12a2c2dd222418d80c319d7f9510f6814eab65c09cf8bc1e5c5d"
+    },
+    {
+      "scenario": "ws-wan40",
+      "variant": "before",
+      "round": 0,
+      "csv": "ws-probe-opt-final-ws-wan40-before-0.csv",
+      "sha256": "5efe007d4068e6c74efba7a2eca910c06fccc261e21e219749e8e5a1c6d0e2dc"
+    },
+    {
+      "scenario": "ws-wan40",
+      "variant": "after",
+      "round": 0,
+      "csv": "ws-probe-opt-final-ws-wan40-after-0.csv",
+      "sha256": "b064a56037fc1e461289df4a6612cdf5ff98ccc2cb4ce385a8001da33c81db4b"
+    },
+    {
+      "scenario": "ws-wan40",
+      "variant": "after",
+      "round": 1,
+      "csv": "ws-probe-opt-final-ws-wan40-after-1.csv",
+      "sha256": "0bdd2ce741843cc09b53720cf2bfece83cb956a16ff80c82e7e077539f5bd758"
+    },
+    {
+      "scenario": "ws-wan40",
+      "variant": "before",
+      "round": 1,
+      "csv": "ws-probe-opt-final-ws-wan40-before-1.csv",
+      "sha256": "70271e1d46fdb3bdf8dee9a6f52a920a12fac14a73e927148bdc28b1a341a149"
+    },
+    {
+      "scenario": "ws-wan40",
+      "variant": "before",
+      "round": 2,
+      "csv": "ws-probe-opt-final-ws-wan40-before-2.csv",
+      "sha256": "cf568d60f06354e8ee9054a15e7e17c9a1904562e154b94cc3b3e62e3f14e8cd"
+    },
+    {
+      "scenario": "ws-wan40",
+      "variant": "after",
+      "round": 2,
+      "csv": "ws-probe-opt-final-ws-wan40-after-2.csv",
+      "sha256": "38ffa93e6abccc28a04739316b3f7d21d928d78a7ce05b0ae39e40818b924fc3"
+    },
+    {
+      "scenario": "ws-reverse-lan",
+      "variant": "before",
+      "round": 0,
+      "csv": "ws-probe-opt-final-ws-reverse-lan-before-0.csv",
+      "sha256": "f4f2812d4cbd685f72ca12c2a2e5c7c17ee76c600a59ee6ee1e4b7cc6d2eabc8"
+    },
+    {
+      "scenario": "ws-reverse-lan",
+      "variant": "after",
+      "round": 0,
+      "csv": "ws-probe-opt-final-ws-reverse-lan-after-0.csv",
+      "sha256": "f12eafdb776fc3236ddd8296c4b48a04f546c98c6de88a281f917de164dcc64a"
+    },
+    {
+      "scenario": "ws-reverse-lan",
+      "variant": "after",
+      "round": 1,
+      "csv": "ws-probe-opt-final-ws-reverse-lan-after-1.csv",
+      "sha256": "5c2a16c2931fc2b129aec2fc939d428c1bee5080ca2485322857a1afb2d3910d"
+    },
+    {
+      "scenario": "ws-reverse-lan",
+      "variant": "before",
+      "round": 1,
+      "csv": "ws-probe-opt-final-ws-reverse-lan-before-1.csv",
+      "sha256": "ece27c2d8724ea52c96e4c2faff8bb8361a7aee1d39faf8de268bfb2cb9df20b"
+    },
+    {
+      "scenario": "ws-reverse-lan",
+      "variant": "before",
+      "round": 2,
+      "csv": "ws-probe-opt-final-ws-reverse-lan-before-2.csv",
+      "sha256": "ee50f7546b13cf496d9c60ee89e9858be671efd11e68b6c3d17059cf8c095c87"
+    },
+    {
+      "scenario": "ws-reverse-lan",
+      "variant": "after",
+      "round": 2,
+      "csv": "ws-probe-opt-final-ws-reverse-lan-after-2.csv",
+      "sha256": "2bdfbe7fb90d832401157f3724016db8b63b49a3d8fba825ff5def332b1b079f"
+    },
+    {
+      "scenario": "http-lan",
+      "variant": "before",
+      "round": 0,
+      "csv": "ws-probe-opt-final-http-lan-before-0.csv",
+      "sha256": "007bdbc85b9b0f237c0615454808f94b30ffd15cf9ef3a7950e24198fc118ab2"
+    },
+    {
+      "scenario": "http-lan",
+      "variant": "after",
+      "round": 0,
+      "csv": "ws-probe-opt-final-http-lan-after-0.csv",
+      "sha256": "dd671fe91792ed902979dabc332e2e925c65e77ae658ccf34b3b8cf5d7bc7875"
+    },
+    {
+      "scenario": "http-lan",
+      "variant": "after",
+      "round": 1,
+      "csv": "ws-probe-opt-final-http-lan-after-1.csv",
+      "sha256": "d2b19b3d86198f1e782be6ed0826f043e64d27555f310e8f29bc7f8dff5e3608"
+    },
+    {
+      "scenario": "http-lan",
+      "variant": "before",
+      "round": 1,
+      "csv": "ws-probe-opt-final-http-lan-before-1.csv",
+      "sha256": "071bac9ad2c9eec83c4197089fd78530ba0866b46a16d76b73e390d7958b5ec8"
+    },
+    {
+      "scenario": "http-lan",
+      "variant": "before",
+      "round": 2,
+      "csv": "ws-probe-opt-final-http-lan-before-2.csv",
+      "sha256": "b12e7d3adb0bd3dab75bc4e8a173e97f08c7ecfc3d30189b290b34664bafbcc7"
+    },
+    {
+      "scenario": "http-lan",
+      "variant": "after",
+      "round": 2,
+      "csv": "ws-probe-opt-final-http-lan-after-2.csv",
+      "sha256": "e336a840ac69faa06f1ff5f35824269cd459a63b503ab3e609a338912773e6fe"
+    }
+  ],
+  "binaries": {
+    "before": {
+      "directory": "/Users/baixiyang/Desktop/bk/4.0/tcp-http-tunnel/target/optimization-0.3.1-baseline/target/release",
+      "version": "tcp-http-tunnel 0.3.1",
+      "sha256": "15d8c03ddb8fe382b949509a3861811d4b6641352c2b0d277f022e94bafb5723"
+    },
+    "after": {
+      "directory": "/Users/baixiyang/Desktop/bk/4.0/tcp-http-tunnel/target/release",
+      "version": "tcp-http-tunnel 0.3.2",
+      "sha256": "b27ca14cf034409bba112da3700a3a0b05da4e03d75628551898a2475e2c1820"
+    }
+  }
+}

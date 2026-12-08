@@ -1,0 +1,122 @@
+{
+  "date": "2026-12-08T09:34:16.381228+08:00",
+  "cases": {
+    "baseline": [],
+    "tcp16k": [
+      "--buffer-size",
+      "16384"
+    ],
+    "proxy64k": [
+      "--nginx-buffer-size",
+      "65536"
+    ],
+    "both": [
+      "--buffer-size",
+      "16384",
+      "--nginx-buffer-size",
+      "65536"
+    ]
+  },
+  "driver_sha256": "540f301ed76f7731e07cb51e2a1de72cd6a469deee923ca749630af615fc70b3",
+  "binary_sha256": "ebea0a66597abe07f361c4316071d05569948cd3891a4dfce31355bb34e6c281",
+  "nginx_sha256": "0dcd9fc7cb00be1ba76a41f410f59311a20f46e33fd54872e08a4514d20fc468",
+  "runs": [
+    {
+      "case": "baseline",
+      "round": 0,
+      "csv": "buffer-size-pilot-baseline-0.csv",
+      "sha256": "80c1592b3913b7e90ab6d75e2db8ccdd6c90021973e4352712758053b3293ef6",
+      "log": "buffer-size-pilot-baseline-0.log",
+      "log_sha256": "c0e6de317e3e215ef43f68322fa32bd69fc281a2e27a351ef8c9457b2d1aa86c"
+    },
+    {
+      "case": "tcp16k",
+      "round": 0,
+      "csv": "buffer-size-pilot-tcp16k-0.csv",
+      "sha256": "fb6b0765550fcf58da6df659a56a117faa6eb9deee36d46e8c321f9232567251",
+      "log": "buffer-size-pilot-tcp16k-0.log",
+      "log_sha256": "1a1e764b472139ba1413da3ed8019657607626db8e794df413b6d385e1c61152"
+    },
+    {
+      "case": "proxy64k",
+      "round": 0,
+      "csv": "buffer-size-pilot-proxy64k-0.csv",
+      "sha256": "33bd737935d78f893d75bf94b809baee6569a10c8edee97738f8f5f7560eb3d2",
+      "log": "buffer-size-pilot-proxy64k-0.log",
+      "log_sha256": "f75f9eac866ae18b9ede519d3cf87b716000821bd24561605bcac2328838839e"
+    },
+    {
+      "case": "both",
+      "round": 0,
+      "csv": "buffer-size-pilot-both-0.csv",
+      "sha256": "6676f88932688eac4faed0644de692ebb65342b88cc56968315b61eb507d50fc",
+      "log": "buffer-size-pilot-both-0.log",
+      "log_sha256": "6253a791d5925634e87f41eb77fad6ed5e10d7568dd7c4adccbe230b23e30bd2"
+    },
+    {
+      "case": "both",
+      "round": 1,
+      "csv": "buffer-size-pilot-both-1.csv",
+      "sha256": "e230beabf67db348c766f17d6eeee5975ce35200c25efdabd43148ab01aeaf02",
+      "log": "buffer-size-pilot-both-1.log",
+      "log_sha256": "78849c6d571e9356c8a6c5fe47b886a26afa35b90b51e99ff1e94d7289f60d65"
+    },
+    {
+      "case": "proxy64k",
+      "round": 1,
+      "csv": "buffer-size-pilot-proxy64k-1.csv",
+      "sha256": "b14f15a3b4706d816654fc26671c1e71138a40cfbff639f8cd2a255c0c20d795",
+      "log": "buffer-size-pilot-proxy64k-1.log",
+      "log_sha256": "3c6665d9536eeeae39820080d2338d10c33f1e5aacc8396c063f30c10529b588"
+    },
+    {
+      "case": "tcp16k",
+      "round": 1,
+      "csv": "buffer-size-pilot-tcp16k-1.csv",
+      "sha256": "d84529a7b4740a37d2a581ae9ccb7f83b4335fd55ae726faac04e930851125bc",
+      "log": "buffer-size-pilot-tcp16k-1.log",
+      "log_sha256": "90ef7236ecc33fbcdba46b55e98c7747af484e2c5ddff7991dafbc7d0f92e218"
+    },
+    {
+      "case": "baseline",
+      "round": 1,
+      "csv": "buffer-size-pilot-baseline-1.csv",
+      "sha256": "2c09c7a1b030aedadd0e0dc8c47cbb291bd483814339276ae70501f4c750ae9c",
+      "log": "buffer-size-pilot-baseline-1.log",
+      "log_sha256": "e2e6706e9969bf0352f4b4479820eb14f8705fd8034885748eeca143dd27242d"
+    },
+    {
+      "case": "tcp16k",
+      "round": 2,
+      "csv": "buffer-size-pilot-tcp16k-2.csv",
+      "sha256": "08cf87e8392c048663c7d768d354db8cd89dff212c81fc2c5fd560e5ff7e623c",
+      "log": "buffer-size-pilot-tcp16k-2.log",
+      "log_sha256": "c4061f72f84f34cd8d4d512fbc104f84a49752f2c08dd57a8999bd2d94351884"
+    },
+    {
+      "case": "proxy64k",
+      "round": 2,
+      "csv": "buffer-size-pilot-proxy64k-2.csv",
+      "sha256": "edcc64e6c670c4e04f30dac641bf6b70ac2b0f842f16fb8f2af239734ba04f04",
+      "log": "buffer-size-pilot-proxy64k-2.log",
+      "log_sha256": "9e0e6bd4634caf7410d3e8389e9b62d78d52a4c6cf3fcf559b048c5c659d93f3"
+    },
+    {
+      "case": "baseline",
+      "round": 2,
+      "csv": "buffer-size-pilot-baseline-2.csv",
+      "sha256": "2f6a9591d1f4b21639a5d3db42add0b88b07ef0ae7733834d9473a050dd315e7",
+      "log": "buffer-size-pilot-baseline-2.log",
+      "log_sha256": "1671b15ed30a03699f8955c15718b868d5fb6f940aaec5f67cf7161dcf98f68b"
+    },
+    {
+      "case": "both",
+      "round": 2,
+      "csv": "buffer-size-pilot-both-2.csv",
+      "sha256": "3b77f01a7ee63a377099747fa70d00417a21c29d45546b574d68f426f4220239",
+      "log": "buffer-size-pilot-both-2.log",
+      "log_sha256": "237079fc6a0a3bb3942e4d9c8ccaafa35fecfc2831437eca5c6aaa6f6bd96f25"
+    }
+  ],
+  "duration_ms": 3000
+}

@@ -1,0 +1,22 @@
+   Compiling tcp-http-tunnel v0.3.3 (/Users/baixiyang/Desktop/bk/4.0/tcp-http-tunnel)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.31s
+     Running unittests src/lib.rs (target/debug/deps/tcp_http_tunnel-ffb162928c375aa6)
+
+running 1 test
+test websocket::tests::consumed_message_releases_storage_before_the_next_read ... FAILED
+
+failures:
+
+---- websocket::tests::consumed_message_releases_storage_before_the_next_read stdout ----
+
+thread 'websocket::tests::consumed_message_releases_storage_before_the_next_read' (1248990) panicked at src/websocket.rs:176:9:
+consumed payload must release its storage before another frame arrives
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    websocket::tests::consumed_message_releases_storage_before_the_next_read
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 28 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--lib`

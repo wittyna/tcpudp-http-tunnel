@@ -1,0 +1,71 @@
+{
+  "date": "2026-12-08T11:27:26.258778+08:00",
+  "platform": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+  "binaries": {
+    "before": "97275c77b8960153df5703fe524d9425fbf6a9467d7877d8bb45759c98dffed3",
+    "after": "fdf351ab2d5dda65c1ebb7d25d3645602c5f72eec618c14fa6f47afa38c02ab8"
+  },
+  "driver_sha256": "a3163d1dd197300dbc050553fc3cda57c74b849ed2178b4caa919f75c71ca58e",
+  "runs": [
+    {
+      "round": 0,
+      "variant": "before",
+      "result": "udp041-retained-memory-before-0.json",
+      "files": {
+        "udp041-retained-memory-before-0.json": "0b03ce0b185de04e971788eac64d042b3f2ed3a1200d56cf2c00f3a3e377a7a2",
+        "udp041-retained-memory-before-0.client.log": "bb4805ce87c288238a06705cc336c65975c9e09f7f587da70af9fed089e48d24",
+        "udp041-retained-memory-before-0.server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "round": 0,
+      "variant": "after",
+      "result": "udp041-retained-memory-after-0.json",
+      "files": {
+        "udp041-retained-memory-after-0.json": "8011da732f8892fb7e2239e600d97f461783ab0cf1840bccf468d5a2fba4fbed",
+        "udp041-retained-memory-after-0.server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "udp041-retained-memory-after-0.client.log": "1b696a80e1f99a4e95f40e3c1787942baaf8a0a9c3cca5489f9ba8beadaf91e0"
+      }
+    },
+    {
+      "round": 1,
+      "variant": "after",
+      "result": "udp041-retained-memory-after-1.json",
+      "files": {
+        "udp041-retained-memory-after-1.json": "fc8b5a6009c3ba4a592594e3e4706984f29661f09a4fc64413f78b09540789b8",
+        "udp041-retained-memory-after-1.client.log": "d11b24ca5803ccfbc26efc8c00fbae2a2b2eb42be1d9980e1bd418b2411bb6ea",
+        "udp041-retained-memory-after-1.server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "round": 1,
+      "variant": "before",
+      "result": "udp041-retained-memory-before-1.json",
+      "files": {
+        "udp041-retained-memory-before-1.json": "a290135e2a14175de749950e896d1ef8d958328a00e99ee3177ff4fb9be25e38",
+        "udp041-retained-memory-before-1.server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "udp041-retained-memory-before-1.client.log": "bd8f11820ef6ffa4dd3cf0a0dda74aa26c72ab0295d17d956595129733bb861d"
+      }
+    },
+    {
+      "round": 2,
+      "variant": "before",
+      "result": "udp041-retained-memory-before-2.json",
+      "files": {
+        "udp041-retained-memory-before-2.json": "9dea5934784550408555ddb0b76159ad30016115e66018c862e7adbd032d7112",
+        "udp041-retained-memory-before-2.client.log": "cbc3a6bf136724082e725e746f89d4afd0551a85663378de96ae819a3a4dac28",
+        "udp041-retained-memory-before-2.server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "round": 2,
+      "variant": "after",
+      "result": "udp041-retained-memory-after-2.json",
+      "files": {
+        "udp041-retained-memory-after-2.json": "8910e9b5fe3686676ae9154dda7d103cdea4e8525ea7d6322c8c015fad46f7bb",
+        "udp041-retained-memory-after-2.server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "udp041-retained-memory-after-2.client.log": "8e608360675260ae106c31319025a8354b0ef5bc5bf3f8cd3507d64ca316fa8b"
+      }
+    }
+  ]
+}

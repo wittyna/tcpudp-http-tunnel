@@ -1,0 +1,128 @@
+{
+  "date": "2026-12-08T11:20:40.452220+08:00",
+  "platform": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+  "driver_sha256": "f869d94e76729634d9bfa4b579b40fbb39893bee89ffc935e101dd9e029f2da3",
+  "nginx_sha256": "0dcd9fc7cb00be1ba76a41f410f59311a20f46e33fd54872e08a4514d20fc468",
+  "binary_paths": {
+    "before": "target/udp-0.4.0-baseline/tcp-http-tunnel",
+    "after": "target/release/tcp-http-tunnel"
+  },
+  "binaries": {
+    "before": "97275c77b8960153df5703fe524d9425fbf6a9467d7877d8bb45759c98dffed3",
+    "after": "fdf351ab2d5dda65c1ebb7d25d3645602c5f72eec618c14fa6f47afa38c02ab8"
+  },
+  "sources": {
+    "src/runtime.rs": "6b7f309085ed97d304d7d3f3f5b9b262935e0ac83de2c4e1ef0ce26a0054c0e2",
+    "src/stream.rs": "3f35d564d837356186369369f801d0860df1f6d0e5d7c825f3a741f0e188a50d",
+    "src/client.rs": "3365cf5037425f16c85662286ccbb07f90d22a71d070c973f56a589a1c554adb",
+    "src/config.rs": "a8c1b0fafc2319fe7829bd511b722fbfa90bc7be3cdccfb699f22539a6390d1a",
+    "src/lib.rs": "294acb5b5b87b5b84f7585724a6fa921ebe9a99c929e03f2043dfec6b8adf6c0",
+    "src/server.rs": "117807f6f66647cafc90044bf88be941c7c213378ebc42f0fa23763e2daaf171",
+    "src/websocket.rs": "a9600a79387e282f5df8ead8dade4915bbce07c6acb61f79c0a2970d2e664ff9",
+    "src/tuning.rs": "ecc18e067597aa2191dba1b544460cdcb8dc3559466e2f971e31f767a192d50c",
+    "src/wire.rs": "54d52859e34bd4d2381b8bae573e6cbeed71ea368a8848b52552564fdbd1d761",
+    "src/tls.rs": "565ed9ed95642b1b71fdf9080d382f9fff2cc412b4db4fb4c8204a422521aa08",
+    "src/udp.rs": "527fee2f185bb51daf6a7d9cbba6916759f494381cdba6ced97dcd157a9838f8",
+    "src/bin/tunnel.rs": "df16f904ab5695f735d80cc3ada88bf9412e8d49a62097021b1d02c7bb7b9f01",
+    "src/bin/client.rs": "17250bea755bfb66f5b5231058456f0968f1f63a280c2d268a5b95bc18cd05d3",
+    "src/bin/server.rs": "b94784b3a0804538d89e6606c01a86ece3af085bd8bcf420bb299c61b0b12c2c"
+  },
+  "runs": [
+    {
+      "scenario": "small-load",
+      "round": 0,
+      "variant": "before",
+      "result": "udp041-retained-small-small-load-before-0.json",
+      "files": {
+        "udp041-retained-small-small-load-before-0.json": "0f2b43efb4f70ad0b598572a2e8efe4abb4939810030de707508b48b69a97ce4",
+        "udp041-retained-small-small-load-before-0.log": "3eefe10194a50dce2d7dd8d5bf0248c6548b679cb0d59035e39fcf5fdf0f2c08",
+        "udp041-retained-small-small-load-before-0.client.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "udp041-retained-small-small-load-before-0.server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "scenario": "small-load",
+      "round": 0,
+      "variant": "after",
+      "result": "udp041-retained-small-small-load-after-0.json",
+      "files": {
+        "udp041-retained-small-small-load-after-0.json": "beae95e6974251cae00dd0625e826124b49325e801ae3e7f9d0014cda7b6828f",
+        "udp041-retained-small-small-load-after-0.log": "fe22d67569d7231f237f8b46745d2d3a6acec71bb611e4c46e2fbc62be8b0b1f",
+        "udp041-retained-small-small-load-after-0.client.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "udp041-retained-small-small-load-after-0.server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "scenario": "small-load",
+      "round": 1,
+      "variant": "after",
+      "result": "udp041-retained-small-small-load-after-1.json",
+      "files": {
+        "udp041-retained-small-small-load-after-1.json": "ee5059d913a9edb3584fc548e2dffbeac07b08a631e8e67b7749e03ab0bcd122",
+        "udp041-retained-small-small-load-after-1.log": "66833adb0117bda814c4918be48d83bb5572f463ebf61451d1a157aa4c00c609",
+        "udp041-retained-small-small-load-after-1.client.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "udp041-retained-small-small-load-after-1.server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "scenario": "small-load",
+      "round": 1,
+      "variant": "before",
+      "result": "udp041-retained-small-small-load-before-1.json",
+      "files": {
+        "udp041-retained-small-small-load-before-1.json": "87f525e00cfacc59a00e0aa7e68b5c74d85d56f79837e7de10957273c21a984a",
+        "udp041-retained-small-small-load-before-1.log": "a9ab35e8d311571627c0f31c125cc691609236e18b796f32db1e5dc4eef45a9a",
+        "udp041-retained-small-small-load-before-1.client.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "udp041-retained-small-small-load-before-1.server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "scenario": "small-load",
+      "round": 2,
+      "variant": "before",
+      "result": "udp041-retained-small-small-load-before-2.json",
+      "files": {
+        "udp041-retained-small-small-load-before-2.json": "6e5e02ffb08515979e2101b5585ff4d4414ce268b2c29eb3311ce98eb3a029a0",
+        "udp041-retained-small-small-load-before-2.log": "6765d0132f5c81634a144574c843d850f6c481185132e1592bdc3bc88de03951",
+        "udp041-retained-small-small-load-before-2.client.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "udp041-retained-small-small-load-before-2.server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "scenario": "small-load",
+      "round": 2,
+      "variant": "after",
+      "result": "udp041-retained-small-small-load-after-2.json",
+      "files": {
+        "udp041-retained-small-small-load-after-2.json": "39fc70e88ec36cded83952308c3e83366600841c6169fcf006b8714a4c4e97ea",
+        "udp041-retained-small-small-load-after-2.log": "1740b2abe543d26cb43ac2554c1f299428da1b8b3f84c89bcd890895d4628e4d",
+        "udp041-retained-small-small-load-after-2.client.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "udp041-retained-small-small-load-after-2.server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "scenario": "small-load",
+      "round": 3,
+      "variant": "after",
+      "result": "udp041-retained-small-small-load-after-3.json",
+      "files": {
+        "udp041-retained-small-small-load-after-3.json": "931a31e112459f683219d3742be16caa98ecbaaa8bef0045fae7c0b03ad75099",
+        "udp041-retained-small-small-load-after-3.log": "786e323e605d52fb8148cdf07d713a2df549ba890570c25c9d29a155a701f212",
+        "udp041-retained-small-small-load-after-3.client.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "udp041-retained-small-small-load-after-3.server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "scenario": "small-load",
+      "round": 3,
+      "variant": "before",
+      "result": "udp041-retained-small-small-load-before-3.json",
+      "files": {
+        "udp041-retained-small-small-load-before-3.json": "29a737a3a18545f67fbccb714f4df459600dd3d79420e6353d3df0e54ad94f4f",
+        "udp041-retained-small-small-load-before-3.log": "7c53aac18ca72c7966c9b300e4a9614d401bbf9cf18f5f8c65c2b825d9e2ea8f",
+        "udp041-retained-small-small-load-before-3.client.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "udp041-retained-small-small-load-before-3.server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+Command: /Users/baixiyang/Desktop/bk/4.0/tcp-http-tunnel/target/release/examples/perf --unified --transport ws --nginx /Users/baixiyang/Desktop/bk/4.0/tcp-http-tunnel/benchmarks/tools/nginx-1.28.0/objs/nginx --modes https2 --workloads latency,upload,download,duplex,mixed --duration-ms 1500 --samples 20 --repeats 3 --label ws-final-wan40-ws --output /Users/baixiyang/Desktop/bk/4.0/tcp-http-tunnel/benchmarks/results/ws-final-wan40-ws.csv --rtt-ms 40 --bandwidth-mbps 1000
+ws-final-wan40-ws https2 rtt=40 rate=1000 repeat=0 cold_ready: p50=181.444ms p95=181.444ms 0.0Mbps CPU=0.00 cores RSS=0.0MiB
+ws-final-wan40-ws https2 rtt=40 rate=1000 repeat=0 rtt_64b: p50=45.006ms p95=48.547ms 0.0Mbps CPU=0.00 cores RSS=0.0MiB
+ws-final-wan40-ws https2 rtt=40 rate=1000 repeat=0 rtt_16k: p50=46.021ms p95=51.756ms 0.0Mbps CPU=0.00 cores RSS=0.0MiB
+ws-final-wan40-ws https2 rtt=40 rate=1000 repeat=0 warm_ready: p50=190.480ms p95=192.416ms 0.0Mbps CPU=0.00 cores RSS=0.0MiB
+ws-final-wan40-ws https2 rtt=40 rate=1000 repeat=0 upload: p50=0.000ms p95=0.000ms 972.3Mbps CPU=0.40 cores RSS=33.4MiB
+ws-final-wan40-ws https2 rtt=40 rate=1000 repeat=0 download: p50=0.000ms p95=0.000ms 973.8Mbps CPU=0.27 cores RSS=33.9MiB
+ws-final-wan40-ws https2 rtt=40 rate=1000 repeat=0 duplex: p50=0.000ms p95=0.000ms 1874.8Mbps CPU=0.65 cores RSS=34.5MiB
+ws-final-wan40-ws https2 rtt=40 rate=1000 repeat=0 mixed: p50=93.455ms p95=147.641ms 983.7Mbps CPU=0.32 cores RSS=42.9MiB
+ws-final-wan40-ws https2 rtt=40 rate=1000 repeat=1 cold_ready: p50=180.945ms p95=180.945ms 0.0Mbps CPU=0.00 cores RSS=0.0MiB
+ws-final-wan40-ws https2 rtt=40 rate=1000 repeat=1 rtt_64b: p50=45.184ms p95=50.815ms 0.0Mbps CPU=0.00 cores RSS=0.0MiB
+ws-final-wan40-ws https2 rtt=40 rate=1000 repeat=1 rtt_16k: p50=45.964ms p95=48.550ms 0.0Mbps CPU=0.00 cores RSS=0.0MiB
+ws-final-wan40-ws https2 rtt=40 rate=1000 repeat=1 warm_ready: p50=182.541ms p95=186.893ms 0.0Mbps CPU=0.00 cores RSS=0.0MiB
+ws-final-wan40-ws https2 rtt=40 rate=1000 repeat=1 upload: p50=0.000ms p95=0.000ms 967.7Mbps CPU=0.40 cores RSS=33.2MiB
+ws-final-wan40-ws https2 rtt=40 rate=1000 repeat=1 download: p50=0.000ms p95=0.000ms 974.1Mbps CPU=0.27 cores RSS=34.1MiB
+ws-final-wan40-ws https2 rtt=40 rate=1000 repeat=1 duplex: p50=0.000ms p95=0.000ms 1857.0Mbps CPU=0.66 cores RSS=34.7MiB
+ws-final-wan40-ws https2 rtt=40 rate=1000 repeat=1 mixed: p50=93.013ms p95=152.125ms 982.8Mbps CPU=0.35 cores RSS=44.5MiB
+ws-final-wan40-ws https2 rtt=40 rate=1000 repeat=2 cold_ready: p50=181.403ms p95=181.403ms 0.0Mbps CPU=0.00 cores RSS=0.0MiB
+ws-final-wan40-ws https2 rtt=40 rate=1000 repeat=2 rtt_64b: p50=45.073ms p95=50.705ms 0.0Mbps CPU=0.00 cores RSS=0.0MiB
+ws-final-wan40-ws https2 rtt=40 rate=1000 repeat=2 rtt_16k: p50=45.380ms p95=55.553ms 0.0Mbps CPU=0.00 cores RSS=0.0MiB
+ws-final-wan40-ws https2 rtt=40 rate=1000 repeat=2 warm_ready: p50=185.137ms p95=194.066ms 0.0Mbps CPU=0.00 cores RSS=0.0MiB
+ws-final-wan40-ws https2 rtt=40 rate=1000 repeat=2 upload: p50=0.000ms p95=0.000ms 972.1Mbps CPU=0.42 cores RSS=33.4MiB
+ws-final-wan40-ws https2 rtt=40 rate=1000 repeat=2 download: p50=0.000ms p95=0.000ms 974.2Mbps CPU=0.28 cores RSS=34.1MiB
+ws-final-wan40-ws https2 rtt=40 rate=1000 repeat=2 duplex: p50=0.000ms p95=0.000ms 1870.6Mbps CPU=0.66 cores RSS=34.7MiB
+ws-final-wan40-ws https2 rtt=40 rate=1000 repeat=2 mixed: p50=93.792ms p95=151.764ms 983.5Mbps CPU=0.36 cores RSS=44.6MiB

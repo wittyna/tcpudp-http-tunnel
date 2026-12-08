@@ -1,0 +1,194 @@
+{
+  "date": "2026-12-08T09:12:14.632691+08:00",
+  "description": "Shared Client API, simulated localhost proxy, 32 connections, WS reply delayed 2500 ms, 4 KiB echo; warm case waits real 61 seconds",
+  "scenarios": {
+    "cold-1s": [
+      1000,
+      false
+    ],
+    "cold-2s": [
+      2000,
+      false
+    ],
+    "expired-http2": [
+      10000,
+      true
+    ]
+  },
+  "runs": [
+    {
+      "scenario": "cold-1s",
+      "variant": "before",
+      "round": 0,
+      "csv": "refresh-opt-final-cold-1s-before-0.csv",
+      "sha256": "edcad9bc8bbea2c815c48c8f43f893ab16f0c9e71830b4ee568cedcb0be0f40b",
+      "log": "refresh-opt-final-cold-1s-before-0.log",
+      "log_sha256": "f6ffb3f008760271bdea34839ca44a0a33cb1ac003a2aa0ec022fcce2a9812c4"
+    },
+    {
+      "scenario": "cold-1s",
+      "variant": "after",
+      "round": 0,
+      "csv": "refresh-opt-final-cold-1s-after-0.csv",
+      "sha256": "eb3734a06c2dc64723add0eaba9e552cb72da4c55f6e92b8b3392d8cfffdf8d8",
+      "log": "refresh-opt-final-cold-1s-after-0.log",
+      "log_sha256": "e4dd3a508f1d32a478516866bdbb12594682235e5ed8d336918b53a7ce8fba3c"
+    },
+    {
+      "scenario": "cold-1s",
+      "variant": "after",
+      "round": 1,
+      "csv": "refresh-opt-final-cold-1s-after-1.csv",
+      "sha256": "7ccc79fe29d89c997757251586909243ae88593fc95d5d654b138ead323ea549",
+      "log": "refresh-opt-final-cold-1s-after-1.log",
+      "log_sha256": "e4dd3a508f1d32a478516866bdbb12594682235e5ed8d336918b53a7ce8fba3c"
+    },
+    {
+      "scenario": "cold-1s",
+      "variant": "before",
+      "round": 1,
+      "csv": "refresh-opt-final-cold-1s-before-1.csv",
+      "sha256": "d217b732d3f9ff24da6d21e3ab2f223674735c3b9411f688b622bd051533eeac",
+      "log": "refresh-opt-final-cold-1s-before-1.log",
+      "log_sha256": "f6ffb3f008760271bdea34839ca44a0a33cb1ac003a2aa0ec022fcce2a9812c4"
+    },
+    {
+      "scenario": "cold-1s",
+      "variant": "before",
+      "round": 2,
+      "csv": "refresh-opt-final-cold-1s-before-2.csv",
+      "sha256": "e81c98823a4da3b2b4c72b13d42fe86ec1a51e077aebce1cad08439e0728d4bb",
+      "log": "refresh-opt-final-cold-1s-before-2.log",
+      "log_sha256": "f6ffb3f008760271bdea34839ca44a0a33cb1ac003a2aa0ec022fcce2a9812c4"
+    },
+    {
+      "scenario": "cold-1s",
+      "variant": "after",
+      "round": 2,
+      "csv": "refresh-opt-final-cold-1s-after-2.csv",
+      "sha256": "0dd992a7919aa6d45840d08c813151c3bcbe20fcf8c7481b6812371f6aa41516",
+      "log": "refresh-opt-final-cold-1s-after-2.log",
+      "log_sha256": "e4dd3a508f1d32a478516866bdbb12594682235e5ed8d336918b53a7ce8fba3c"
+    },
+    {
+      "scenario": "cold-2s",
+      "variant": "before",
+      "round": 0,
+      "csv": "refresh-opt-final-cold-2s-before-0.csv",
+      "sha256": "d98d28572a2005cbf3836def894f3635f34ad7da73fffd514b48fe1088464b14",
+      "log": "refresh-opt-final-cold-2s-before-0.log",
+      "log_sha256": "da0d158f7079c0db7271649892ec3778be223651313d8d73e6cf62495ce4c702"
+    },
+    {
+      "scenario": "cold-2s",
+      "variant": "after",
+      "round": 0,
+      "csv": "refresh-opt-final-cold-2s-after-0.csv",
+      "sha256": "ee228cda7adc3582f20a9e6e2a92c66d8724bbb3ae46cd60b117918a9e2f3c7c",
+      "log": "refresh-opt-final-cold-2s-after-0.log",
+      "log_sha256": "00f92d3cfe36587d3d7d3d4df4cd32d8b54450c8cf90b01ab3cf8b54bc484167"
+    },
+    {
+      "scenario": "cold-2s",
+      "variant": "after",
+      "round": 1,
+      "csv": "refresh-opt-final-cold-2s-after-1.csv",
+      "sha256": "6a39c0a3d048862b9f71cb559726d69af2ce8bea79773f0d8f5811f7377b0f52",
+      "log": "refresh-opt-final-cold-2s-after-1.log",
+      "log_sha256": "00f92d3cfe36587d3d7d3d4df4cd32d8b54450c8cf90b01ab3cf8b54bc484167"
+    },
+    {
+      "scenario": "cold-2s",
+      "variant": "before",
+      "round": 1,
+      "csv": "refresh-opt-final-cold-2s-before-1.csv",
+      "sha256": "593cd8e59e45613fd00ce2ba85bfd314ed179db9bfed5456d81fc6e6e9cf96e6",
+      "log": "refresh-opt-final-cold-2s-before-1.log",
+      "log_sha256": "da0d158f7079c0db7271649892ec3778be223651313d8d73e6cf62495ce4c702"
+    },
+    {
+      "scenario": "cold-2s",
+      "variant": "before",
+      "round": 2,
+      "csv": "refresh-opt-final-cold-2s-before-2.csv",
+      "sha256": "23e2ca195f71d2105593ca982c5d53700346fb6f57446893c1b72e72196d5309",
+      "log": "refresh-opt-final-cold-2s-before-2.log",
+      "log_sha256": "da0d158f7079c0db7271649892ec3778be223651313d8d73e6cf62495ce4c702"
+    },
+    {
+      "scenario": "cold-2s",
+      "variant": "after",
+      "round": 2,
+      "csv": "refresh-opt-final-cold-2s-after-2.csv",
+      "sha256": "31f04e07e97f0ba76cf6b2f2e76c12af814f678cd9e800a17d1efe8c2d91c2fa",
+      "log": "refresh-opt-final-cold-2s-after-2.log",
+      "log_sha256": "00f92d3cfe36587d3d7d3d4df4cd32d8b54450c8cf90b01ab3cf8b54bc484167"
+    },
+    {
+      "scenario": "expired-http2",
+      "variant": "before",
+      "round": 0,
+      "csv": "refresh-opt-final-expired-http2-before-0.csv",
+      "sha256": "17885297feae15b417154784589214f7b11e4ffcaeec8b13e39fa0a256d0111b",
+      "log": "refresh-opt-final-expired-http2-before-0.log",
+      "log_sha256": "0252389f96d296b46887c812d8d578ac3e8a957785123fbbe57f7606534dc722"
+    },
+    {
+      "scenario": "expired-http2",
+      "variant": "after",
+      "round": 0,
+      "csv": "refresh-opt-final-expired-http2-after-0.csv",
+      "sha256": "8db5328191fa20c8f7e3a250c3f8feeef4f7ef40e600127218e62d03d191f1f2",
+      "log": "refresh-opt-final-expired-http2-after-0.log",
+      "log_sha256": "4b365dd266517435edbbbc11dbf1559133edf3629ec0c391c821b46609715dc0"
+    },
+    {
+      "scenario": "expired-http2",
+      "variant": "after",
+      "round": 1,
+      "csv": "refresh-opt-final-expired-http2-after-1.csv",
+      "sha256": "7888cf8fb2b5d18efe077aed65ccc8442e7f3bde125dd47b5f5bf0b389d2272a",
+      "log": "refresh-opt-final-expired-http2-after-1.log",
+      "log_sha256": "fa7ce2f8c0af7652efb663bb49a9af384bd4c2c9179e1afad3806735da773986"
+    },
+    {
+      "scenario": "expired-http2",
+      "variant": "before",
+      "round": 1,
+      "csv": "refresh-opt-final-expired-http2-before-1.csv",
+      "sha256": "44b38b828d4bad3475acbc9e42c2de7768d5651750d4614b6d6e20cd6290e79b",
+      "log": "refresh-opt-final-expired-http2-before-1.log",
+      "log_sha256": "2bee272a96222ed9387e4f452570ecd73322461ea269a5abe7a6bdae84edc674"
+    },
+    {
+      "scenario": "expired-http2",
+      "variant": "before",
+      "round": 2,
+      "csv": "refresh-opt-final-expired-http2-before-2.csv",
+      "sha256": "47bf80645a132a9f2fec566906021c37157b657bfbb21e2456307688cbcacf83",
+      "log": "refresh-opt-final-expired-http2-before-2.log",
+      "log_sha256": "731c2435036c1233e2fededc73bda1e9a9961ade26315c3d76e313abd0b3e1eb"
+    },
+    {
+      "scenario": "expired-http2",
+      "variant": "after",
+      "round": 2,
+      "csv": "refresh-opt-final-expired-http2-after-2.csv",
+      "sha256": "e12383d7549cf6c50a5690c4a70fd15d061f76f35e9a144166f88700137fe612",
+      "log": "refresh-opt-final-expired-http2-after-2.log",
+      "log_sha256": "e21360fc447ea8563b9d17bcaa13a07e7d177496df82abf2de95277dd7e7908c"
+    }
+  ],
+  "warmup": "Old/new warm up concurrently and idle; their measured bursts execute serially",
+  "source_sha256": "27b948389c13747f411d283b6b4d751f45cf4ff599ecb79559996c990cb16bbe",
+  "binaries": {
+    "before": {
+      "path": "/Users/baixiyang/Desktop/bk/4.0/tcp-http-tunnel/target/optimization-0.3.2-baseline/target/release/examples/probe_burst",
+      "sha256": "d318658d1e845851b524b0c4ef2f72550f2caf063b66f295eb265aa05950c389"
+    },
+    "after": {
+      "path": "/Users/baixiyang/Desktop/bk/4.0/tcp-http-tunnel/target/release/examples/probe_burst",
+      "sha256": "ce145e63ef4d4bf7e8372e8c1db4239b77b21e6234d69ad7765490db4acc6634"
+    }
+  }
+}

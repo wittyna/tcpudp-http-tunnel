@@ -1,0 +1,16 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.09s
+     Running tests/nginx.rs (target/debug/deps/nginx-558b02d177170c36)
+
+running 1 test
+nginx matrix: tls=false, h2=false, server_first=false
+nginx matrix: tls=false, h2=false, server_first=true
+nginx matrix: tls=false, h2=true, server_first=false
+nginx matrix: tls=false, h2=true, server_first=true
+nginx matrix: tls=true, h2=false, server_first=false
+nginx matrix: tls=true, h2=false, server_first=true
+nginx matrix: tls=true, h2=true, server_first=false
+nginx matrix: tls=true, h2=true, server_first=true
+test two_nginx_hops_rewrite_paths_and_preserve_streams ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.14s
+

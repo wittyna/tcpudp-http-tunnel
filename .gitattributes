@@ -1,0 +1,5 @@
+# Preserve captured benchmark inputs and results byte for byte.
+/benchmarks/results/** -text
+/benchmarks/pilots/** -text
+/benchmarks/*.csv -text
+/benchmarks/*.tar.gz -text

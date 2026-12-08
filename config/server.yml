@@ -1,0 +1,18 @@
+# 双方使用同一认证密钥；先执行 ./tcpudp-http-tunnel --generate-key 并替换占位值。
+# 保存不会自动生效：kill -HUP <PID> 或 sudo systemctl reload tcpudp-http-tunnel。
+# 省略参数使用默认值；完整参数与密钥文件/TLS示例见 config/full.yml。
+instances:
+  server:
+    mode: server
+    auth_key: "REPLACE_WITH_SAME_RANDOM_SECRET_ON_BOTH_SIDES"
+    listen: "0.0.0.0:8080"
+    targets:
+      server-ssh:
+        address: "127.0.0.1:22"
+      server-web:
+        address: "127.0.0.1:8000"
+    forwards:
+      - listen: "127.0.0.1:19000"
+        target: client-service
+      - listen: "127.0.0.1:19001"
+        target: client-ssh

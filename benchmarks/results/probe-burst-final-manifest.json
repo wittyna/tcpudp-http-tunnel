@@ -1,0 +1,157 @@
+{
+  "date": "2026-12-07T18:34:04.545766+08:00",
+  "description": "Synthetic localhost proxy; shared Client API; no TLS or Nginx",
+  "scenarios": {
+    "parallel-rejection": [
+      100,
+      32
+    ],
+    "limited-proxy": [
+      40,
+      1
+    ],
+    "silent-proxy": [
+      2500,
+      32
+    ]
+  },
+  "runs": [
+    {
+      "scenario": "parallel-rejection",
+      "variant": "before",
+      "round": 0,
+      "csv": "probe-burst-final-parallel-rejection-before-0.csv",
+      "sha256": "6302f454b8b04292a2c646c4e820b99fb2878985af6f4eb15178eeb459206b65"
+    },
+    {
+      "scenario": "parallel-rejection",
+      "variant": "after",
+      "round": 0,
+      "csv": "probe-burst-final-parallel-rejection-after-0.csv",
+      "sha256": "f6bd91f2cddfb8ec810ab91571b3717b3bc84b233532a15e28c08c221d2ae821"
+    },
+    {
+      "scenario": "parallel-rejection",
+      "variant": "after",
+      "round": 1,
+      "csv": "probe-burst-final-parallel-rejection-after-1.csv",
+      "sha256": "72cce4dbeb3a8254ef2ec0f8cfafd67a5cf7c93c1ed01d6b3009ca0e48c90918"
+    },
+    {
+      "scenario": "parallel-rejection",
+      "variant": "before",
+      "round": 1,
+      "csv": "probe-burst-final-parallel-rejection-before-1.csv",
+      "sha256": "9b6fcfdd760907d30d5bdd37b4a2d38eec19f3eb9dc6f775eabaef2ee2be0043"
+    },
+    {
+      "scenario": "parallel-rejection",
+      "variant": "before",
+      "round": 2,
+      "csv": "probe-burst-final-parallel-rejection-before-2.csv",
+      "sha256": "ea676ec585f31cda16118228b7a4faaf2a7abb8d628ae1ff7802e1e5798d6351"
+    },
+    {
+      "scenario": "parallel-rejection",
+      "variant": "after",
+      "round": 2,
+      "csv": "probe-burst-final-parallel-rejection-after-2.csv",
+      "sha256": "2031046d7fd2cfff1512ccaa5426eb4c4be60dc2a9622c09e84b08b0b069dcaa"
+    },
+    {
+      "scenario": "limited-proxy",
+      "variant": "before",
+      "round": 0,
+      "csv": "probe-burst-final-limited-proxy-before-0.csv",
+      "sha256": "611023c8a7a35e7d10d5a8ffc99123d0c520c484ce39180603ed6d3bb12d8ba2"
+    },
+    {
+      "scenario": "limited-proxy",
+      "variant": "after",
+      "round": 0,
+      "csv": "probe-burst-final-limited-proxy-after-0.csv",
+      "sha256": "20d960283940c76cf4a79ea009f5e989de5c0dc77365d942d172761e5cf8fb6f"
+    },
+    {
+      "scenario": "limited-proxy",
+      "variant": "after",
+      "round": 1,
+      "csv": "probe-burst-final-limited-proxy-after-1.csv",
+      "sha256": "d1806960f8a1c0bfe705e8f1637927fff791987ff7e971d2403c041abf622168"
+    },
+    {
+      "scenario": "limited-proxy",
+      "variant": "before",
+      "round": 1,
+      "csv": "probe-burst-final-limited-proxy-before-1.csv",
+      "sha256": "2ce7c0e35130549533b27ba7ff2a8561721e743f5b52f92c649d53f31b5f6e04"
+    },
+    {
+      "scenario": "limited-proxy",
+      "variant": "before",
+      "round": 2,
+      "csv": "probe-burst-final-limited-proxy-before-2.csv",
+      "sha256": "9e929ebf8bffb60ca5d8172b8e518ef098918e4c0b3d058a319ad17c53a068c6"
+    },
+    {
+      "scenario": "limited-proxy",
+      "variant": "after",
+      "round": 2,
+      "csv": "probe-burst-final-limited-proxy-after-2.csv",
+      "sha256": "5bb8229541550076c12678fcab0e10f0c725fd4c9c62830b2499d01c9a0cba00"
+    },
+    {
+      "scenario": "silent-proxy",
+      "variant": "before",
+      "round": 0,
+      "csv": "probe-burst-final-silent-proxy-before-0.csv",
+      "sha256": "56d7855349617b3c29613c423789bf341a0d5f979391eb046997aab811dc8524"
+    },
+    {
+      "scenario": "silent-proxy",
+      "variant": "after",
+      "round": 0,
+      "csv": "probe-burst-final-silent-proxy-after-0.csv",
+      "sha256": "52c47b5c52cfe0f202c9b142dd75115d1946a7da2ca993d5483fe4f5ddce2fb1"
+    },
+    {
+      "scenario": "silent-proxy",
+      "variant": "after",
+      "round": 1,
+      "csv": "probe-burst-final-silent-proxy-after-1.csv",
+      "sha256": "f86b9a16d19093e8a0926059f9e99531b5aa967726a0f0aba0dee0f2653b93e0"
+    },
+    {
+      "scenario": "silent-proxy",
+      "variant": "before",
+      "round": 1,
+      "csv": "probe-burst-final-silent-proxy-before-1.csv",
+      "sha256": "31a2109c2851f537f811cbe8a8dc3c07048e5cb72b7702ac2b4121bc4234c98f"
+    },
+    {
+      "scenario": "silent-proxy",
+      "variant": "before",
+      "round": 2,
+      "csv": "probe-burst-final-silent-proxy-before-2.csv",
+      "sha256": "06a0374f01a36112fc40554ce453fa6b5efb6a022959a66d8e942bb73a25668f"
+    },
+    {
+      "scenario": "silent-proxy",
+      "variant": "after",
+      "round": 2,
+      "csv": "probe-burst-final-silent-proxy-after-2.csv",
+      "sha256": "6e66ed1c6bbae273ebc7d270762a944eed27201190286ccdcc99811368134113"
+    }
+  ],
+  "driver_source_sha256": "feb32951f4f915ff0f8f786552fa39a386d073ac9937790589a9f40bc95d1eeb",
+  "binaries": {
+    "before": {
+      "path": "/Users/baixiyang/Desktop/bk/4.0/tcp-http-tunnel/target/optimization-0.3.1-baseline/target/release/examples/probe_burst",
+      "sha256": "f036772052f74669ce275218096cf292395cfd25c99c1f1a66bce6ecd254efe7"
+    },
+    "after": {
+      "path": "/Users/baixiyang/Desktop/bk/4.0/tcp-http-tunnel/target/release/examples/probe_burst",
+      "sha256": "08ef414bb06595c3b25c49a2e8ef2bd3071204ec75491d716acb1468a3c1fc02"
+    }
+  }
+}

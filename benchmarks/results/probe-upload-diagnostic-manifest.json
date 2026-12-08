@@ -1,0 +1,47 @@
+{
+  "date": "2026-12-07T18:41:31.413445+08:00",
+  "purpose": "Fixed three alternating pairs, ten-second upload, to check the 3-second WSS upload decrease; no adaptive stopping",
+  "duration_ms": 10000,
+  "runs": [
+    {
+      "round": 0,
+      "variant": "before",
+      "csv": "probe-upload-diagnostic-before-0.csv",
+      "sha256": "449c546d04a906fe54728f1566d7d1459e78ec52e9009cb17d7c53c41e383c64"
+    },
+    {
+      "round": 0,
+      "variant": "after",
+      "csv": "probe-upload-diagnostic-after-0.csv",
+      "sha256": "bc945c6dd451c731fa70a64c68af7e8dbfb6318520fc20c06fc6166df4e1bec8"
+    },
+    {
+      "round": 1,
+      "variant": "after",
+      "csv": "probe-upload-diagnostic-after-1.csv",
+      "sha256": "8c74dfcadef60b51bf6a2d950aa0461edfba05e99fc766ced878bf47097e3b23"
+    },
+    {
+      "round": 1,
+      "variant": "before",
+      "csv": "probe-upload-diagnostic-before-1.csv",
+      "sha256": "bc0af460a1bbd670387bc6beb2dbe34714e0a12a046efbf440702d29bfaf23c8"
+    },
+    {
+      "round": 2,
+      "variant": "before",
+      "csv": "probe-upload-diagnostic-before-2.csv",
+      "sha256": "105c448e80d8a8b60a5433a34f3e1d04d088e0573a67b77a661814462b5522ce"
+    },
+    {
+      "round": 2,
+      "variant": "after",
+      "csv": "probe-upload-diagnostic-after-2.csv",
+      "sha256": "3991af708363a61373d98b6215857d0e00573b3eded4e7ca052e9d48fca976f5"
+    }
+  ],
+  "binaries": {
+    "before": "15d8c03ddb8fe382b949509a3861811d4b6641352c2b0d277f022e94bafb5723",
+    "after": "b27ca14cf034409bba112da3700a3a0b05da4e03d75628551898a2475e2c1820"
+  }
+}

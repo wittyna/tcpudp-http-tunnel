@@ -1,0 +1,3 @@
+label,mode,rtt_ms,bandwidth_mbps,repeat,workload,connections,samples,p50_ms,p95_ms,p99_ms,upload_bytes,download_bytes,seconds,mbps,cpu_cores,rss_kib
+refresh-duplex-diagnostic-before-2,https2,0,0,0,cold_ready,1,1,2.097583,2.097583,2.097583,0,0,0.000000,0.000,0.000,0
+refresh-duplex-diagnostic-before-2,https2,0,0,0,duplex,1,0,0.000000,0.000000,0.000000,3070099456,3059613696,10.028078,4890.040,2.176,35536

@@ -1,0 +1,43 @@
+[package]
+name = "tcpudp-http-tunnel"
+version = "0.6.1"
+edition = "2024"
+autobins = false
+description = "Authenticated bidirectional multi-port TCP/UDP tunnels over WS/WSS, HTTP/2 or HTTP/1.1"
+default-run = "tcpudp-http-tunnel"
+license = "MIT"
+
+[dependencies]
+futures-util = { version = "0.3", features = ["sink"] }
+tokio-tungstenite = { version = "0.30", default-features = false, features = ["handshake"] }
+anyhow = "1"
+bytes = "1"
+ring = "0.17"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+serde_yaml_ng = "0.10"
+clap = { version = "4", features = ["derive", "env"] }
+http-body-util = "0.1"
+hyper = { version = "1", features = ["client", "server", "http1", "http2"] }
+hyper-util = { version = "0.1", features = ["tokio", "server-auto"] }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+rustls-pemfile = "2"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "io-util", "signal", "sync", "time"] }
+tokio-rustls = { version = "0.26", default-features = false, features = ["ring", "tls12"] }
+tokio-util = { version = "0.7", features = ["rt"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+url = "2"
+webpki-roots = "1"
+
+[dev-dependencies]
+rcgen = "0.14"
+tempfile = "3"
+
+[profile.release]
+lto = "thin"
+strip = true
+
+[[bin]]
+name = "tcpudp-http-tunnel"
+path = "src/bin/tunnel.rs"

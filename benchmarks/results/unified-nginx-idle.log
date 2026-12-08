@@ -1,0 +1,104 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.08s
+     Running tests/runtime.rs (target/debug/deps/runtime-b0de4244502b5cc9)
+
+running 1 test
+idle/restart: h2=false, tls=false
+inner log: 2026/12/04 15:53:35 [notice] 54772#0: using the "kqueue" event method
+2026/12/04 15:53:35 [notice] 54772#0: nginx/1.28.0
+2026/12/04 15:53:35 [notice] 54772#0: built by clang 21.0.0 (clang-2100.4.1.1)
+2026/12/04 15:53:35 [notice] 54772#0: OS: Darwin 27.0.0
+2026/12/04 15:53:35 [notice] 54772#0: hw.ncpu: 10
+2026/12/04 15:53:35 [notice] 54772#0: net.inet.tcp.sendspace: 131072
+2026/12/04 15:53:35 [notice] 54772#0: kern.ipc.somaxconn: 128
+2026/12/04 15:53:35 [notice] 54772#0: hw.cachelinesize: 128
+2026/12/04 15:53:35 [notice] 54772#0: getrlimit(RLIMIT_NOFILE): 1048575:9223372036854775807
+2026/12/04 15:53:35 [info] 54772#0: *1 client closed connection while waiting for request, client: 127.0.0.1, server: 127.0.0.1:58557
+
+outer log: 2026/12/04 15:53:35 [notice] 54773#0: using the "kqueue" event method
+2026/12/04 15:53:35 [notice] 54773#0: nginx/1.28.0
+2026/12/04 15:53:35 [notice] 54773#0: built by clang 21.0.0 (clang-2100.4.1.1)
+2026/12/04 15:53:35 [notice] 54773#0: OS: Darwin 27.0.0
+2026/12/04 15:53:35 [notice] 54773#0: hw.ncpu: 10
+2026/12/04 15:53:35 [notice] 54773#0: net.inet.tcp.sendspace: 131072
+2026/12/04 15:53:35 [notice] 54773#0: kern.ipc.somaxconn: 128
+2026/12/04 15:53:35 [notice] 54773#0: hw.cachelinesize: 128
+2026/12/04 15:53:35 [notice] 54773#0: getrlimit(RLIMIT_NOFILE): 1048575:9223372036854775807
+2026/12/04 15:53:35 [info] 54773#0: *1 client closed connection while waiting for request, client: 127.0.0.1, server: 127.0.0.1:58563
+2026/12/04 15:53:35 [info] 54773#0: *2 client sent invalid request while reading client request line, client: 127.0.0.1, server: , request: "PRI * HTTP/2.0"
+2026/12/04 15:53:35 [info] 54773#0: *5 client sent invalid request while reading client request line, client: 127.0.0.1, server: , request: "PRI * HTTP/2.0"
+
+idle/restart: h2=false, tls=true
+inner log: 2026/12/04 15:53:43 [notice] 54792#0: using the "kqueue" event method
+2026/12/04 15:53:43 [notice] 54792#0: nginx/1.28.0
+2026/12/04 15:53:43 [notice] 54792#0: built by clang 21.0.0 (clang-2100.4.1.1)
+2026/12/04 15:53:43 [notice] 54792#0: OS: Darwin 27.0.0
+2026/12/04 15:53:43 [notice] 54792#0: hw.ncpu: 10
+2026/12/04 15:53:43 [notice] 54792#0: net.inet.tcp.sendspace: 131072
+2026/12/04 15:53:43 [notice] 54792#0: kern.ipc.somaxconn: 128
+2026/12/04 15:53:43 [notice] 54792#0: hw.cachelinesize: 128
+2026/12/04 15:53:43 [notice] 54792#0: getrlimit(RLIMIT_NOFILE): 1048575:9223372036854775807
+2026/12/04 15:53:43 [info] 54792#0: *1 client closed connection while waiting for request, client: 127.0.0.1, server: 127.0.0.1:58682
+
+outer log: 2026/12/04 15:53:43 [notice] 54793#0: using the "kqueue" event method
+2026/12/04 15:53:43 [notice] 54793#0: nginx/1.28.0
+2026/12/04 15:53:43 [notice] 54793#0: built by clang 21.0.0 (clang-2100.4.1.1)
+2026/12/04 15:53:43 [notice] 54793#0: OS: Darwin 27.0.0
+2026/12/04 15:53:43 [notice] 54793#0: hw.ncpu: 10
+2026/12/04 15:53:43 [notice] 54793#0: net.inet.tcp.sendspace: 131072
+2026/12/04 15:53:43 [notice] 54793#0: kern.ipc.somaxconn: 128
+2026/12/04 15:53:43 [notice] 54793#0: hw.cachelinesize: 128
+2026/12/04 15:53:43 [notice] 54793#0: getrlimit(RLIMIT_NOFILE): 1048575:9223372036854775807
+2026/12/04 15:53:43 [info] 54793#0: *1 client closed connection while SSL handshaking, client: 127.0.0.1, server: 127.0.0.1:58687
+
+idle/restart: h2=true, tls=false
+inner log: 2026/12/04 15:53:50 [notice] 55963#0: using the "kqueue" event method
+2026/12/04 15:53:50 [notice] 55963#0: nginx/1.28.0
+2026/12/04 15:53:50 [notice] 55963#0: built by clang 21.0.0 (clang-2100.4.1.1)
+2026/12/04 15:53:50 [notice] 55963#0: OS: Darwin 27.0.0
+2026/12/04 15:53:50 [notice] 55963#0: hw.ncpu: 10
+2026/12/04 15:53:50 [notice] 55963#0: net.inet.tcp.sendspace: 131072
+2026/12/04 15:53:50 [notice] 55963#0: kern.ipc.somaxconn: 128
+2026/12/04 15:53:50 [notice] 55963#0: hw.cachelinesize: 128
+2026/12/04 15:53:50 [notice] 55963#0: getrlimit(RLIMIT_NOFILE): 1048575:9223372036854775807
+2026/12/04 15:53:50 [info] 55963#0: *1 client closed connection while waiting for request, client: 127.0.0.1, server: 127.0.0.1:58809
+2026/12/04 15:53:50 [info] 55963#0: *2 kevent() reported that client 127.0.0.1 closed keepalive connection
+2026/12/04 15:53:50 [info] 55963#0: *6 kevent() reported that client 127.0.0.1 closed keepalive connection
+
+outer log: 2026/12/04 15:53:50 [notice] 55964#0: using the "kqueue" event method
+2026/12/04 15:53:50 [notice] 55964#0: nginx/1.28.0
+2026/12/04 15:53:50 [notice] 55964#0: built by clang 21.0.0 (clang-2100.4.1.1)
+2026/12/04 15:53:50 [notice] 55964#0: OS: Darwin 27.0.0
+2026/12/04 15:53:50 [notice] 55964#0: hw.ncpu: 10
+2026/12/04 15:53:50 [notice] 55964#0: net.inet.tcp.sendspace: 131072
+2026/12/04 15:53:50 [notice] 55964#0: kern.ipc.somaxconn: 128
+2026/12/04 15:53:50 [notice] 55964#0: hw.cachelinesize: 128
+2026/12/04 15:53:50 [notice] 55964#0: getrlimit(RLIMIT_NOFILE): 1048575:9223372036854775807
+2026/12/04 15:53:50 [info] 55964#0: *1 client closed connection while waiting for request, client: 127.0.0.1, server: 127.0.0.1:58812
+
+idle/restart: h2=true, tls=true
+inner log: 2026/12/04 15:53:57 [notice] 55988#0: using the "kqueue" event method
+2026/12/04 15:53:57 [notice] 55988#0: nginx/1.28.0
+2026/12/04 15:53:57 [notice] 55988#0: built by clang 21.0.0 (clang-2100.4.1.1)
+2026/12/04 15:53:57 [notice] 55988#0: OS: Darwin 27.0.0
+2026/12/04 15:53:57 [notice] 55988#0: hw.ncpu: 10
+2026/12/04 15:53:57 [notice] 55988#0: net.inet.tcp.sendspace: 131072
+2026/12/04 15:53:57 [notice] 55988#0: kern.ipc.somaxconn: 128
+2026/12/04 15:53:57 [notice] 55988#0: hw.cachelinesize: 128
+2026/12/04 15:53:57 [notice] 55988#0: getrlimit(RLIMIT_NOFILE): 1048575:9223372036854775807
+2026/12/04 15:53:57 [info] 55988#0: *1 client closed connection while waiting for request, client: 127.0.0.1, server: 127.0.0.1:58926
+
+outer log: 2026/12/04 15:53:57 [notice] 55989#0: using the "kqueue" event method
+2026/12/04 15:53:57 [notice] 55989#0: nginx/1.28.0
+2026/12/04 15:53:57 [notice] 55989#0: built by clang 21.0.0 (clang-2100.4.1.1)
+2026/12/04 15:53:57 [notice] 55989#0: OS: Darwin 27.0.0
+2026/12/04 15:53:57 [notice] 55989#0: hw.ncpu: 10
+2026/12/04 15:53:57 [notice] 55989#0: net.inet.tcp.sendspace: 131072
+2026/12/04 15:53:57 [notice] 55989#0: kern.ipc.somaxconn: 128
+2026/12/04 15:53:57 [notice] 55989#0: hw.cachelinesize: 128
+2026/12/04 15:53:57 [notice] 55989#0: getrlimit(RLIMIT_NOFILE): 1048575:9223372036854775807
+2026/12/04 15:53:57 [info] 55989#0: *1 client closed connection while SSL handshaking, client: 127.0.0.1, server: 127.0.0.1:58929
+
+test nginx_idle_heartbeats_halfclose_and_restart ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 29.33s
+

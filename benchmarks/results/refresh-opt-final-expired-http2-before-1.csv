@@ -1,0 +1,2 @@
+version,connections,rejection_ms,probe_slots,ws_attempts,p50_ms,p95_ms,max_ms,warm_cache,connect_timeout_ms,http2
+0.3.2,32,2500,32,2,2009.101,2010.505,2011.232,true,10000,true

@@ -1,0 +1,45 @@
+{
+  "experiment": "reusable BytesMut WebSocket payload buffer + coalesced capability probe",
+  "runs": [
+    {
+      "variant": "before",
+      "round": 0,
+      "csv": "ws-reuse-pilot-before-0.csv",
+      "sha256": "bea505f82d6135b16194d6cd6bfa9bdf204898a204ba6afc73b5539394a2213e"
+    },
+    {
+      "variant": "after",
+      "round": 0,
+      "csv": "ws-reuse-pilot-after-0.csv",
+      "sha256": "d3854b857af5ab569d0bb1d16804b241b55f1bf6b1175c98771a629c700ca5a6"
+    },
+    {
+      "variant": "after",
+      "round": 1,
+      "csv": "ws-reuse-pilot-after-1.csv",
+      "sha256": "0cd2f4fd64282016afcb6b965f4ad9692bce071b5c87c6b7ae2356a8c5da0181"
+    },
+    {
+      "variant": "before",
+      "round": 1,
+      "csv": "ws-reuse-pilot-before-1.csv",
+      "sha256": "35d106d4814c3d3944cc3b14e0eaae91168654cc912365598e9605332ed8d770"
+    },
+    {
+      "variant": "before",
+      "round": 2,
+      "csv": "ws-reuse-pilot-before-2.csv",
+      "sha256": "a1415806602c2e9737399ed8d840815634e44a6a050650b293e7921d3d10e7e4"
+    },
+    {
+      "variant": "after",
+      "round": 2,
+      "csv": "ws-reuse-pilot-after-2.csv",
+      "sha256": "2402c0961c0ead218058357c8fffacc9055f9145c623fe06cf444e248c9a9c60"
+    }
+  ],
+  "binaries": {
+    "before": "15d8c03ddb8fe382b949509a3861811d4b6641352c2b0d277f022e94bafb5723",
+    "after": "089619de1c7048de6cd457008f2721bee97897f659e1411d837f499bc856878d"
+  }
+}

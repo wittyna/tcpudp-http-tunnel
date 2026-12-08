@@ -1,0 +1,131 @@
+{
+  "date": "2026-12-08T09:30:11.966059+08:00",
+  "duration_ms": 3000,
+  "scenarios": [
+    "direct-wss",
+    "nginx-wss"
+  ],
+  "runs": [
+    {
+      "scenario": "direct-wss",
+      "round": 0,
+      "variant": "before",
+      "csv": "fairness-yield-pilot-direct-wss-before-0.csv",
+      "sha256": "f07381affe4095c75b7bd3c42266468d27d00e6e9aa16daaec566b5511605da8",
+      "log": "fairness-yield-pilot-direct-wss-before-0.log",
+      "log_sha256": "e3196853f2ad42543b586f2acb8108a081d3a99ec8bcb6b401f0a1b1693e1d3f"
+    },
+    {
+      "scenario": "direct-wss",
+      "round": 0,
+      "variant": "after",
+      "csv": "fairness-yield-pilot-direct-wss-after-0.csv",
+      "sha256": "17759bcd5ed9db231db7c39fe71d60424d265dfb666d497a71c6b6bd2d930fa7",
+      "log": "fairness-yield-pilot-direct-wss-after-0.log",
+      "log_sha256": "742a850b1981cf2d20a9f53c4c755c925637dfcfc6c0dd426133bf6a80db9de1"
+    },
+    {
+      "scenario": "direct-wss",
+      "round": 1,
+      "variant": "after",
+      "csv": "fairness-yield-pilot-direct-wss-after-1.csv",
+      "sha256": "67b4d977b0770039c2b1641121682f96837c0c0a991678b0b825efcca5e78008",
+      "log": "fairness-yield-pilot-direct-wss-after-1.log",
+      "log_sha256": "1aef4fc54901077de781d6094a6b973a847393333c854970050899b829b574af"
+    },
+    {
+      "scenario": "direct-wss",
+      "round": 1,
+      "variant": "before",
+      "csv": "fairness-yield-pilot-direct-wss-before-1.csv",
+      "sha256": "0f6496c36223bc14d69c4e1e9b25bea4a6aaec1363cb3699294a11c465d394f8",
+      "log": "fairness-yield-pilot-direct-wss-before-1.log",
+      "log_sha256": "39f5fd2b239549529efc3e304d3ecb0452bc3284b9daf143d7f5aabc63af6c3c"
+    },
+    {
+      "scenario": "direct-wss",
+      "round": 2,
+      "variant": "before",
+      "csv": "fairness-yield-pilot-direct-wss-before-2.csv",
+      "sha256": "130bf1cfcbe7980911d6a5a00e9e38b5eea6bb65025ba41a27c8718c55f0825a",
+      "log": "fairness-yield-pilot-direct-wss-before-2.log",
+      "log_sha256": "604f12da80abd187f7a5d2d571bc67581b18d5c5c980e557bae78765b88f0a46"
+    },
+    {
+      "scenario": "direct-wss",
+      "round": 2,
+      "variant": "after",
+      "csv": "fairness-yield-pilot-direct-wss-after-2.csv",
+      "sha256": "328996b680f416d6d03168e1c3e735baa83569ee0d4ce21b06d59ac8be47e401",
+      "log": "fairness-yield-pilot-direct-wss-after-2.log",
+      "log_sha256": "03e0b81a8264a6e464bf521f07ebd2f995af34499da73ffeea88ff867ffc43e0"
+    },
+    {
+      "scenario": "nginx-wss",
+      "round": 0,
+      "variant": "before",
+      "csv": "fairness-yield-pilot-nginx-wss-before-0.csv",
+      "sha256": "93107c877f84630ff87a3389886108b5506740076efeec2664be8bd23cfeaa03",
+      "log": "fairness-yield-pilot-nginx-wss-before-0.log",
+      "log_sha256": "5cfc5a1513037b93f0be8ff0ff89cb555176b549996187a32eb5563e0d7200a5"
+    },
+    {
+      "scenario": "nginx-wss",
+      "round": 0,
+      "variant": "after",
+      "csv": "fairness-yield-pilot-nginx-wss-after-0.csv",
+      "sha256": "98635e1bfdd47bdc190bef5f54eebde60f0993832a571e8c9d4b4d90a03d41cc",
+      "log": "fairness-yield-pilot-nginx-wss-after-0.log",
+      "log_sha256": "ce7083cd8e5fb8389b0ad64031ae89d9d5f5317fda62b6b692ebea893e292ee6"
+    },
+    {
+      "scenario": "nginx-wss",
+      "round": 1,
+      "variant": "after",
+      "csv": "fairness-yield-pilot-nginx-wss-after-1.csv",
+      "sha256": "0a4d72d512d1ce3d22e912ff96bff7e86998c8b9a1b8a324fafcfdf8956ee29e",
+      "log": "fairness-yield-pilot-nginx-wss-after-1.log",
+      "log_sha256": "ce68cdf711cebc050f3d471435000e8472d79f7208299ed90f3c44ae8bc7a093"
+    },
+    {
+      "scenario": "nginx-wss",
+      "round": 1,
+      "variant": "before",
+      "csv": "fairness-yield-pilot-nginx-wss-before-1.csv",
+      "sha256": "d6cbe74dc2fde7567269e2bf8058f81d59f0efc67072f48d7ebe5d5673b6354d",
+      "log": "fairness-yield-pilot-nginx-wss-before-1.log",
+      "log_sha256": "1db316d13463392a1b2e102563ca81e83970b15ff3616840aa22c2be7da0aa43"
+    },
+    {
+      "scenario": "nginx-wss",
+      "round": 2,
+      "variant": "before",
+      "csv": "fairness-yield-pilot-nginx-wss-before-2.csv",
+      "sha256": "4ae6f971b1519cd75f1284b439642d8ebd0340b0ef079e4b53b26f2485fb366a",
+      "log": "fairness-yield-pilot-nginx-wss-before-2.log",
+      "log_sha256": "763f3710b87b26ad2da728f566bc5c56f8474b31b802b986bcfaca4deb59bae2"
+    },
+    {
+      "scenario": "nginx-wss",
+      "round": 2,
+      "variant": "after",
+      "csv": "fairness-yield-pilot-nginx-wss-after-2.csv",
+      "sha256": "642db5b27f89b8737461f5e2a2cbacadc509e2a5a6ffc5f42704c60c803a1877",
+      "log": "fairness-yield-pilot-nginx-wss-after-2.log",
+      "log_sha256": "6805c631c86f59b02e85dc4eabe7c418351489c7d037f70e2459d0c84463b6cc"
+    }
+  ],
+  "driver_sha256": "4c94508dc76982c19acb9eb34a56da4d0e81655ace93b04557dca0353b9e885d",
+  "candidate_wire_sha256": "f5bfff00be54649412fa28e2820a5d9c0c75e7be3864952c959d6d76eee9c9c6",
+  "nginx_sha256": "0dcd9fc7cb00be1ba76a41f410f59311a20f46e33fd54872e08a4514d20fc468",
+  "binaries": {
+    "before": {
+      "directory": "/Users/baixiyang/Desktop/bk/4.0/tcp-http-tunnel/target/optimization-0.3.3-baseline/target/release",
+      "sha256": "ebea0a66597abe07f361c4316071d05569948cd3891a4dfce31355bb34e6c281"
+    },
+    "after": {
+      "directory": "/Users/baixiyang/Desktop/bk/4.0/tcp-http-tunnel/target/release",
+      "sha256": "46c505e5ab062ecafb53b02ae522be109df8d414bdcbdb564f8b341ff9646b5b"
+    }
+  }
+}

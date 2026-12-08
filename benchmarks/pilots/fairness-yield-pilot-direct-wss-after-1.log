@@ -1,0 +1,7 @@
+Command: /Users/baixiyang/Desktop/bk/4.0/tcp-http-tunnel/target/release/examples/perf --unified --binary-dir /Users/baixiyang/Desktop/bk/4.0/tcp-http-tunnel/target/release --transport auto --modes https2 --duration-ms 3000 --workloads latency,duplex,mixed --samples 150 --repeats 1 --label fairness-yield-pilot-direct-wss-after-1 --output /Users/baixiyang/Desktop/bk/4.0/tcp-http-tunnel/benchmarks/pilots/fairness-yield-pilot-direct-wss-after-1.csv
+fairness-yield-pilot-direct-wss-after-1 https2 rtt=0 rate=0 repeat=0 cold_ready: p50=3.042ms p95=3.042ms 0.0Mbps CPU=0.00 cores RSS=0.0MiB
+fairness-yield-pilot-direct-wss-after-1 https2 rtt=0 rate=0 repeat=0 rtt_64b: p50=0.106ms p95=0.134ms 0.0Mbps CPU=0.00 cores RSS=0.0MiB
+fairness-yield-pilot-direct-wss-after-1 https2 rtt=0 rate=0 repeat=0 rtt_16k: p50=0.146ms p95=0.191ms 0.0Mbps CPU=0.00 cores RSS=0.0MiB
+fairness-yield-pilot-direct-wss-after-1 https2 rtt=0 rate=0 repeat=0 warm_ready: p50=3.066ms p95=3.278ms 0.0Mbps CPU=0.00 cores RSS=0.0MiB
+fairness-yield-pilot-direct-wss-after-1 https2 rtt=0 rate=0 repeat=0 duplex: p50=0.000ms p95=0.000ms 12248.9Mbps CPU=2.20 cores RSS=17.1MiB
+fairness-yield-pilot-direct-wss-after-1 https2 rtt=0 rate=0 repeat=0 mixed: p50=88.048ms p95=101.905ms 8872.9Mbps CPU=2.85 cores RSS=25.1MiB

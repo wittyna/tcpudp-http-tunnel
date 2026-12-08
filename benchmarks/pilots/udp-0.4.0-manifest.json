@@ -1,0 +1,433 @@
+{
+  "date": "2026-12-08T10:19:59.098374+08:00",
+  "platform": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+  "driver_sha256": "f869d94e76729634d9bfa4b579b40fbb39893bee89ffc935e101dd9e029f2da3",
+  "binary_sha256": "97275c77b8960153df5703fe524d9425fbf6a9467d7877d8bb45759c98dffed3",
+  "nginx_sha256": "0dcd9fc7cb00be1ba76a41f410f59311a20f46e33fd54872e08a4514d20fc468",
+  "sources": {
+    "src/runtime.rs": "6b7f309085ed97d304d7d3f3f5b9b262935e0ac83de2c4e1ef0ce26a0054c0e2",
+    "src/stream.rs": "3f35d564d837356186369369f801d0860df1f6d0e5d7c825f3a741f0e188a50d",
+    "src/client.rs": "3365cf5037425f16c85662286ccbb07f90d22a71d070c973f56a589a1c554adb",
+    "src/config.rs": "a8c1b0fafc2319fe7829bd511b722fbfa90bc7be3cdccfb699f22539a6390d1a",
+    "src/lib.rs": "294acb5b5b87b5b84f7585724a6fa921ebe9a99c929e03f2043dfec6b8adf6c0",
+    "src/server.rs": "117807f6f66647cafc90044bf88be941c7c213378ebc42f0fa23763e2daaf171",
+    "src/websocket.rs": "a9600a79387e282f5df8ead8dade4915bbce07c6acb61f79c0a2970d2e664ff9",
+    "src/tuning.rs": "ecc18e067597aa2191dba1b544460cdcb8dc3559466e2f971e31f767a192d50c",
+    "src/wire.rs": "54d52859e34bd4d2381b8bae573e6cbeed71ea368a8848b52552564fdbd1d761",
+    "src/tls.rs": "565ed9ed95642b1b71fdf9080d382f9fff2cc412b4db4fb4c8204a422521aa08",
+    "src/udp.rs": "d7d403b3fe36fee5019afaf7538f78dfc8e32e1c578155f5de9bda7ace8b930b",
+    "src/bin/tunnel.rs": "df16f904ab5695f735d80cc3ada88bf9412e8d49a62097021b1d02c7bb7b9f01",
+    "src/bin/client.rs": "17250bea755bfb66f5b5231058456f0968f1f63a280c2d268a5b95bc18cd05d3",
+    "src/bin/server.rs": "b94784b3a0804538d89e6606c01a86ece3af085bd8bcf420bb299c61b0b12c2c"
+  },
+  "runs": [
+    {
+      "scenario": "direct-64",
+      "round": 0,
+      "result": "udp-0.4.0-direct-64-0.json",
+      "sha256": "45c7bf246e15b62692fab5919690a73c2e5fb1c635464bee20761c6b4390e6f5",
+      "log": "udp-0.4.0-direct-64-0.log",
+      "log_sha256": "d33b03a84393a78b2d4d5ee8d349f72d26c12c3d1657e4b28a4ad6e9dd05eb94"
+    },
+    {
+      "scenario": "direct-1200",
+      "round": 0,
+      "result": "udp-0.4.0-direct-1200-0.json",
+      "sha256": "e7eb54f01f4dba3d8ce18649e8432a3ebb8f24abd3e83cc6bcb5e62cbab3e8f7",
+      "log": "udp-0.4.0-direct-1200-0.log",
+      "log_sha256": "109384588670ac2cbbdbdd8e44a836aabdd190f9a156f7a06396740cfb18dcfb"
+    },
+    {
+      "scenario": "direct-load",
+      "round": 0,
+      "result": "udp-0.4.0-direct-load-0.json",
+      "sha256": "c5fd0a78abe06cf68be3f3a4bd646ff4b460457c012f1baa09f35396d1699267",
+      "log": "udp-0.4.0-direct-load-0.log",
+      "log_sha256": "6a910bc81e88b1a86df8c3947316f86f16397bb76377a65bd96f3afb8572b7fe"
+    },
+    {
+      "scenario": "ws",
+      "round": 0,
+      "result": "udp-0.4.0-ws-0.json",
+      "sha256": "e5e93fc495701e2f0d296edc62c67eb47cc66255b4539a489ff936fbb721e7aa",
+      "log": "udp-0.4.0-ws-0.log",
+      "log_sha256": "49371c2b4a7ca4a9862667ce56ddb4d036431446391c45a483d5421d1a95361d"
+    },
+    {
+      "scenario": "wss-64",
+      "round": 0,
+      "result": "udp-0.4.0-wss-64-0.json",
+      "sha256": "b571011af7aa83189428aa21ef3a0295ff71cef706f8512a1fc7caef5dff146f",
+      "log": "udp-0.4.0-wss-64-0.log",
+      "log_sha256": "a3cfec51d8af15d86302bdc42e837a5fe168e20da83294c03fe99a83d462e5ba"
+    },
+    {
+      "scenario": "wss",
+      "round": 0,
+      "result": "udp-0.4.0-wss-0.json",
+      "sha256": "95a18a9fb596b27e74de43a8208afdcee5f889642a87468e0f4b99af7815e103",
+      "log": "udp-0.4.0-wss-0.log",
+      "log_sha256": "cff1a4dd2659cd38188d119d7fb41f0307579342dc5e17a4cb5398d879a25842"
+    },
+    {
+      "scenario": "http1",
+      "round": 0,
+      "result": "udp-0.4.0-http1-0.json",
+      "sha256": "7d1643d8706f837b4d337bf62f94a9ae311ed0349d223bf161991923eed87090",
+      "log": "udp-0.4.0-http1-0.log",
+      "log_sha256": "6a2aebb12986d43086064c57ae993a183cdf49603e672184f9d37effd2cc261e"
+    },
+    {
+      "scenario": "http2",
+      "round": 0,
+      "result": "udp-0.4.0-http2-0.json",
+      "sha256": "026a2459042139d9e9f13cb53fa9bf6ae23550d78a38069fa2a33750a785550a",
+      "log": "udp-0.4.0-http2-0.log",
+      "log_sha256": "5c28b4df43fa4d74f370564dee0d0ae2fba3f149b2bffa0fd72020b61b81625c"
+    },
+    {
+      "scenario": "https1",
+      "round": 0,
+      "result": "udp-0.4.0-https1-0.json",
+      "sha256": "21162a1e779a4bc5d164687483bdf3472aca28f9359d7a55a8abf3ef0abbf683",
+      "log": "udp-0.4.0-https1-0.log",
+      "log_sha256": "06dc53d203e1e6b448a3ad2d2479f83d3370f8fc6f34ebb733e41d4ba7493437"
+    },
+    {
+      "scenario": "https2",
+      "round": 0,
+      "result": "udp-0.4.0-https2-0.json",
+      "sha256": "ed4858a7b270514ca9101a7c3ebff9473a6e54a218bb37182e0ee2c929d46921",
+      "log": "udp-0.4.0-https2-0.log",
+      "log_sha256": "0fc7a0f77b4d0f5caf5ac133e9c6dd031b8b831e77d76a4ec0635a8400f2c18c"
+    },
+    {
+      "scenario": "nginx-wss",
+      "round": 0,
+      "result": "udp-0.4.0-nginx-wss-0.json",
+      "sha256": "f92a2e299d310975c8b63784295e76fa027939bb0afcf7b6e1f1a62970ef373a",
+      "log": "udp-0.4.0-nginx-wss-0.log",
+      "log_sha256": "b79c7b310777db3e7a3193b06c7334809aaa3369431a5b4b7298a653443552b9"
+    },
+    {
+      "scenario": "nginx-https1",
+      "round": 0,
+      "result": "udp-0.4.0-nginx-https1-0.json",
+      "sha256": "f58cbe1b0fd46a4cd038bf1aa1ac8dccabb2f2191b682199d88c7b821fa365c5",
+      "log": "udp-0.4.0-nginx-https1-0.log",
+      "log_sha256": "4d8fb01aed11333f75c73a67dc90e987a1c35b4242b3884512828b1995d32ea8"
+    },
+    {
+      "scenario": "nginx-https2",
+      "round": 0,
+      "result": "udp-0.4.0-nginx-https2-0.json",
+      "sha256": "3cde5bb7ad98e088a01a71e8fad675f606c7e1e1493a7cc05f53ae69a9edf5d5",
+      "log": "udp-0.4.0-nginx-https2-0.log",
+      "log_sha256": "c36b72435132e0fa631f10033187e1dc62fda92781ea3c4f806d99bdcb9d73ea"
+    },
+    {
+      "scenario": "reverse-wss",
+      "round": 0,
+      "result": "udp-0.4.0-reverse-wss-0.json",
+      "sha256": "055cd4dc7c0037a625844b48c244683dd7a811c9a9c1a8fc587bfc2f69378514",
+      "log": "udp-0.4.0-reverse-wss-0.log",
+      "log_sha256": "6de08428a670cd4009f106da917fcf4751b17bb428c74d01153a054d2b6da0af"
+    },
+    {
+      "scenario": "nginx-reverse-wss",
+      "round": 0,
+      "result": "udp-0.4.0-nginx-reverse-wss-0.json",
+      "sha256": "d9c6ca701a956697a4f1ed32e30226621e1282db6c7a69f829a61c83c54ed737",
+      "log": "udp-0.4.0-nginx-reverse-wss-0.log",
+      "log_sha256": "390796dc2f82cddb4b5971d5b0a19b697d5aad31df623b5df0db017d3ef93daa"
+    },
+    {
+      "scenario": "wss-load",
+      "round": 0,
+      "result": "udp-0.4.0-wss-load-0.json",
+      "sha256": "916ea3d5fa0dd9cf788ac3be1ed3d49ad2e1a4c56891435ed85e5504c11dab52",
+      "log": "udp-0.4.0-wss-load-0.log",
+      "log_sha256": "024f797074d1eb13e27aebe668d15e24081f6fa3c8daf965d759be1777b9de24"
+    },
+    {
+      "scenario": "nginx-wss-load",
+      "round": 0,
+      "result": "udp-0.4.0-nginx-wss-load-0.json",
+      "sha256": "4ac601957b937a5b999769957915ed9b29a1c706cebd669c76a655d77589012c",
+      "log": "udp-0.4.0-nginx-wss-load-0.log",
+      "log_sha256": "48328c0e8d94830b155b56a4fb3c8346b3f75bf3a61757f404e0a9fb0f586a86"
+    },
+    {
+      "scenario": "nginx-wss-load",
+      "round": 1,
+      "result": "udp-0.4.0-nginx-wss-load-1.json",
+      "sha256": "626f3762f0a0fa5b6aeabc4357ba462e7d88881a9f86f443375dbbc317a937df",
+      "log": "udp-0.4.0-nginx-wss-load-1.log",
+      "log_sha256": "897f7c7a58fa67122bde4ad5b196b6fb8041ed32432120f0bd3c0b87a4ba065a"
+    },
+    {
+      "scenario": "wss-load",
+      "round": 1,
+      "result": "udp-0.4.0-wss-load-1.json",
+      "sha256": "fe190b39b65091975991d38e57786b975810057415ffb699db8c46dde8ced0d1",
+      "log": "udp-0.4.0-wss-load-1.log",
+      "log_sha256": "47e3cbfa305ddcd47082585f79d51ea37406da95fdd76721b398d94c6ad0b516"
+    },
+    {
+      "scenario": "nginx-reverse-wss",
+      "round": 1,
+      "result": "udp-0.4.0-nginx-reverse-wss-1.json",
+      "sha256": "59c84fd5a20e548146681b8fa0e0437f0e614b36b5793f93e2abc2c3b3ef1d51",
+      "log": "udp-0.4.0-nginx-reverse-wss-1.log",
+      "log_sha256": "5759f7e8b904c579bbbb2d95d29a8221b7ae11672b96bd1fab5257d34f6adfb7"
+    },
+    {
+      "scenario": "reverse-wss",
+      "round": 1,
+      "result": "udp-0.4.0-reverse-wss-1.json",
+      "sha256": "ac69a1758f956ebfd6779b7765d8cb6d410761020f3e03a6f1847bb554a6fce7",
+      "log": "udp-0.4.0-reverse-wss-1.log",
+      "log_sha256": "0268ca52ca5718624cc83ac511d9041d56069ce19f03ba37c1de6342be4b1360"
+    },
+    {
+      "scenario": "nginx-https2",
+      "round": 1,
+      "result": "udp-0.4.0-nginx-https2-1.json",
+      "sha256": "48323f2c0e5cf1e81ebd6332350984c21e499ffc8c91c0d3868aa9c209455211",
+      "log": "udp-0.4.0-nginx-https2-1.log",
+      "log_sha256": "c26bc227d4cf66bf86d6c4b3d19af9e1b8568d1f26f61bdd5d6c0854acc14d78"
+    },
+    {
+      "scenario": "nginx-https1",
+      "round": 1,
+      "result": "udp-0.4.0-nginx-https1-1.json",
+      "sha256": "3780573aa3d818a042bcab880b2a9c044ea853767791b5eb38dd060d70daf492",
+      "log": "udp-0.4.0-nginx-https1-1.log",
+      "log_sha256": "f2a2499d0728067ebd40b1adb256e55ce831a10847e55b13a1ef1dfb6ad4377a"
+    },
+    {
+      "scenario": "nginx-wss",
+      "round": 1,
+      "result": "udp-0.4.0-nginx-wss-1.json",
+      "sha256": "3110e688e583522ef24fa6ac497172d948673efad477208b12d8197a42072838",
+      "log": "udp-0.4.0-nginx-wss-1.log",
+      "log_sha256": "08e1983c75712c7288bc98e6988bd95e825c42bfbe995f47ce733a101899e4d3"
+    },
+    {
+      "scenario": "https2",
+      "round": 1,
+      "result": "udp-0.4.0-https2-1.json",
+      "sha256": "24c9c77c7d695cca6d9254e67c7568ef57fbfe8b3c5ed4e356a037686f523999",
+      "log": "udp-0.4.0-https2-1.log",
+      "log_sha256": "7ccb91090930718a3c0062b614e34dc3277f431fe031cb9862daeee7d499a19a"
+    },
+    {
+      "scenario": "https1",
+      "round": 1,
+      "result": "udp-0.4.0-https1-1.json",
+      "sha256": "e29bfbb1a8c6e69cf751dcea36999f80648be45907e2dd111ef04e905a3f67f0",
+      "log": "udp-0.4.0-https1-1.log",
+      "log_sha256": "a36e88e794fed22903a28324cdba84112753cc7d20f868310a4154d9c8c0ee02"
+    },
+    {
+      "scenario": "http2",
+      "round": 1,
+      "result": "udp-0.4.0-http2-1.json",
+      "sha256": "146b8aeeba62bf2de8c8be89e143024c11967efcc545f75249c3d7485f06b006",
+      "log": "udp-0.4.0-http2-1.log",
+      "log_sha256": "f4a97f561cd1d2ee9ab513e67e7a8f45e0d08d8aa202510fb0c4a95385318c6c"
+    },
+    {
+      "scenario": "http1",
+      "round": 1,
+      "result": "udp-0.4.0-http1-1.json",
+      "sha256": "86711de8383847d3a8a1ab620609226f4c1041af2536a9acb64e68fd17032e3e",
+      "log": "udp-0.4.0-http1-1.log",
+      "log_sha256": "f2db0fdebc5aaaa819b602cb1a5cc55fad3c951524ba97d2e046ce007e92412a"
+    },
+    {
+      "scenario": "wss",
+      "round": 1,
+      "result": "udp-0.4.0-wss-1.json",
+      "sha256": "b0b9ba49a2b4896c8fad41cc324a5cdb06ce3a8900c8d6a84ac2b82393ce3229",
+      "log": "udp-0.4.0-wss-1.log",
+      "log_sha256": "c3ddb3c6697aec9a74f84faa0f433e07509cca9ede41f38a21fd27113c840f6d"
+    },
+    {
+      "scenario": "wss-64",
+      "round": 1,
+      "result": "udp-0.4.0-wss-64-1.json",
+      "sha256": "d06436a089e365a3ebfc299f9d2b212c95565d5ec5a23be0d4a2425f4a4c63cb",
+      "log": "udp-0.4.0-wss-64-1.log",
+      "log_sha256": "13b2e4ccc1cf3a9b6e8cf19814269487d5680e51032164d08affad0228f0de07"
+    },
+    {
+      "scenario": "ws",
+      "round": 1,
+      "result": "udp-0.4.0-ws-1.json",
+      "sha256": "9b8262c849a34de572028540ee19e471ec9cf6d854bfb3ad4b4d795fc9d902f6",
+      "log": "udp-0.4.0-ws-1.log",
+      "log_sha256": "2309197508e33dbec25c244ab4839bd7b2d070c5f852e178d8ffed3b6e6fe6b1"
+    },
+    {
+      "scenario": "direct-load",
+      "round": 1,
+      "result": "udp-0.4.0-direct-load-1.json",
+      "sha256": "472ce7bdaf314de5133f8b269bae71e6031a6b642422c0ceaa9dc87a495e35ec",
+      "log": "udp-0.4.0-direct-load-1.log",
+      "log_sha256": "bbb5a3076523eb2c57d59960b2d44e50c4585a6a10291d2d44f48bfddd0e4a6e"
+    },
+    {
+      "scenario": "direct-1200",
+      "round": 1,
+      "result": "udp-0.4.0-direct-1200-1.json",
+      "sha256": "cb5a1087476f393579a6ef0bb6d864088a6dfb1e4b14b24ae4664683f86ba341",
+      "log": "udp-0.4.0-direct-1200-1.log",
+      "log_sha256": "a0e6af1a6eea6b6d423744f95c97e6a3d5577575c7e2ce1f4c097bce0e286cbb"
+    },
+    {
+      "scenario": "direct-64",
+      "round": 1,
+      "result": "udp-0.4.0-direct-64-1.json",
+      "sha256": "c161c374e0cd5abbd13d3f89722867fad0b9298c3747823532ffad51875aca7e",
+      "log": "udp-0.4.0-direct-64-1.log",
+      "log_sha256": "034066903373137c0e29a551adfc4e487beadb25a98e6bf1f1fd80c1fd6e3736"
+    },
+    {
+      "scenario": "direct-64",
+      "round": 2,
+      "result": "udp-0.4.0-direct-64-2.json",
+      "sha256": "bb8d0f69d1b6d7a83e979df301b1896c14b5e46eedd4e3f3ab181534c5e3d600",
+      "log": "udp-0.4.0-direct-64-2.log",
+      "log_sha256": "e30eb341626ef2247c7ecf08df62c7c2eae08ccb02436cbfdf92eece5545a25a"
+    },
+    {
+      "scenario": "direct-1200",
+      "round": 2,
+      "result": "udp-0.4.0-direct-1200-2.json",
+      "sha256": "07ed6bffe35917eb487964d93793c655c2275243f4973d2f9311a2a7243c59bd",
+      "log": "udp-0.4.0-direct-1200-2.log",
+      "log_sha256": "d1ed070cb2ba6ad473f9e15778e3a02f459d95d4a476ff0ce64d0d196978f7c7"
+    },
+    {
+      "scenario": "direct-load",
+      "round": 2,
+      "result": "udp-0.4.0-direct-load-2.json",
+      "sha256": "45c3e2f98a8621e1dd2624e4d7fc6114bdc2c469a72298c137c9c15ca3f8fb74",
+      "log": "udp-0.4.0-direct-load-2.log",
+      "log_sha256": "dd8a05b04ad55b1576cb7eadc3ac1d3b9d934372cffcbc46e710606d64ad7928"
+    },
+    {
+      "scenario": "ws",
+      "round": 2,
+      "result": "udp-0.4.0-ws-2.json",
+      "sha256": "ea7c6232a784e65f7b809c3894f9c7bf0031181375a90c814b325be68fb22fa4",
+      "log": "udp-0.4.0-ws-2.log",
+      "log_sha256": "cbce7730fec1e3f1d13e785a0c3bb0e86f385bf39c8ff9965ca8e3db97b7928e"
+    },
+    {
+      "scenario": "wss-64",
+      "round": 2,
+      "result": "udp-0.4.0-wss-64-2.json",
+      "sha256": "bffc0d3ef8ac3e1b04cf5f7f4cbd37bd2c540aef10ae1e7806cf1dcaf2c073cd",
+      "log": "udp-0.4.0-wss-64-2.log",
+      "log_sha256": "f7fe75e0d457627f0c06d5755144361dac4e7b259355d910c5bc29046e6b6f1b"
+    },
+    {
+      "scenario": "wss",
+      "round": 2,
+      "result": "udp-0.4.0-wss-2.json",
+      "sha256": "bc5bbb02941a038932457a62447807eec9c02fa0fd22425bb8eef05a49aff86e",
+      "log": "udp-0.4.0-wss-2.log",
+      "log_sha256": "2e5c6d7903e8125841da91bad68dd2d9795e5a0183865ad31e39453ad0f58f7c"
+    },
+    {
+      "scenario": "http1",
+      "round": 2,
+      "result": "udp-0.4.0-http1-2.json",
+      "sha256": "42c95e986e81ab4de0f7a1a1cec814c5a1ed5f84a3345638410fa3a7c1791d52",
+      "log": "udp-0.4.0-http1-2.log",
+      "log_sha256": "2a3ca8db7ab1d405ec66ad81d10a5d0de39e7d0561cd6808130b0450b28e172f"
+    },
+    {
+      "scenario": "http2",
+      "round": 2,
+      "result": "udp-0.4.0-http2-2.json",
+      "sha256": "d4aaacdc6e0e88c238a5a390c8ff934a7f8a7b3831dc6d7513314a2895610a0c",
+      "log": "udp-0.4.0-http2-2.log",
+      "log_sha256": "d78c1e02cf2c304baa0b29281af9b1ef5482e767e2b0ab3a8181d83111eef008"
+    },
+    {
+      "scenario": "https1",
+      "round": 2,
+      "result": "udp-0.4.0-https1-2.json",
+      "sha256": "54c6a282e19cbd00d7a28a63ec0cdb72b6defec93da54a5d1bb0d78243f90585",
+      "log": "udp-0.4.0-https1-2.log",
+      "log_sha256": "ba755b1263f7057bfa24c59813534b4f27990027156b51b2263d55af0a72ed4b"
+    },
+    {
+      "scenario": "https2",
+      "round": 2,
+      "result": "udp-0.4.0-https2-2.json",
+      "sha256": "e3c7f87e3730ba957952ad2ed5f01c15b51c26d3e570ae8f8bf4c2e051121a64",
+      "log": "udp-0.4.0-https2-2.log",
+      "log_sha256": "31622c1d0b62fd4ea7320ab0824cfe0a02ad192d847ccd4f026831f67eb7ab69"
+    },
+    {
+      "scenario": "nginx-wss",
+      "round": 2,
+      "result": "udp-0.4.0-nginx-wss-2.json",
+      "sha256": "63c9b6c4581f67ccd33276344c588ba857a823457684503a37a53d04198a82dc",
+      "log": "udp-0.4.0-nginx-wss-2.log",
+      "log_sha256": "c3a8238cf4bbd6fe1bce54ac709cd7b379ca762bd9629ea18b78afd6e5c70086"
+    },
+    {
+      "scenario": "nginx-https1",
+      "round": 2,
+      "result": "udp-0.4.0-nginx-https1-2.json",
+      "sha256": "8cc1e620eb6bc8e5d5b042393f91750834eafda09b4347b473b0b5233d5fd9e2",
+      "log": "udp-0.4.0-nginx-https1-2.log",
+      "log_sha256": "0082751683a7a3de5f24f4e403d7032de12797df8cc05f947046ecc24e99b2b4"
+    },
+    {
+      "scenario": "nginx-https2",
+      "round": 2,
+      "result": "udp-0.4.0-nginx-https2-2.json",
+      "sha256": "c1c35c289011ac08102cf21ac434649902f9b37a5182fb43323bdf3d83130aec",
+      "log": "udp-0.4.0-nginx-https2-2.log",
+      "log_sha256": "2c77e25ca09e5bb3cf81c1dfde2c37efc25052f84ba20ca1164743638ada0ad5"
+    },
+    {
+      "scenario": "reverse-wss",
+      "round": 2,
+      "result": "udp-0.4.0-reverse-wss-2.json",
+      "sha256": "8641ad75d07b8b7b6d3381c212e2de097ea152ef77ed982c23b11c7b81726c9e",
+      "log": "udp-0.4.0-reverse-wss-2.log",
+      "log_sha256": "769d1aa6213e5222523d2ebf99ab115ff2b298ee4b6a21fe2f27e5dadba7874a"
+    },
+    {
+      "scenario": "nginx-reverse-wss",
+      "round": 2,
+      "result": "udp-0.4.0-nginx-reverse-wss-2.json",
+      "sha256": "2fc563490ba88d8583a8dfed8ae101884e0bdc17eb94aed8dd7991c363bce495",
+      "log": "udp-0.4.0-nginx-reverse-wss-2.log",
+      "log_sha256": "12c4ca5c70488eb8628110efe77fad197ebac6d57e0cac18c83865a7b0edb7c0"
+    },
+    {
+      "scenario": "wss-load",
+      "round": 2,
+      "result": "udp-0.4.0-wss-load-2.json",
+      "sha256": "8a89b07239f6c63230cba31d946805f1fefef99d9e1d7f2e3050d14d47a4f045",
+      "log": "udp-0.4.0-wss-load-2.log",
+      "log_sha256": "ca21a386da89ed7c9f2747d70ec4116ff6941bd75b781461f6035f8ea8fe32a0"
+    },
+    {
+      "scenario": "nginx-wss-load",
+      "round": 2,
+      "result": "udp-0.4.0-nginx-wss-load-2.json",
+      "sha256": "a05420fc237314f88e1724d07b4a4a719c0c4f2caac743ad6109170b362def5f",
+      "log": "udp-0.4.0-nginx-wss-load-2.log",
+      "log_sha256": "f89dfc988e531a7b9ae779e61e49a0433c5461950024b890a8971f8152eb50b1"
+    }
+  ]
+}

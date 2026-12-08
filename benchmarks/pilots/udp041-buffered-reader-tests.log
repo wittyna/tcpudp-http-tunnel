@@ -1,0 +1,176 @@
+Native 0.4.1 validation: macOS ARM64 / Apple M1 Max
+Binary SHA-256: a4b23495297a3a59c0206e1f09f55bd8833b6ad0b90320ee9c419b4d25b102aa
+
+Command: cargo fmt --all --check
+
+Command: cargo clippy --all-targets --locked -- -D warnings
+    Checking tcp-http-tunnel v0.4.1 (/Users/baixiyang/Desktop/bk/4.0/tcp-http-tunnel)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.82s
+
+Command: cargo test --release --locked --lib --tests -- --test-threads=1
+    Finished `release` profile [optimized] target(s) in 0.19s
+     Running unittests src/lib.rs (target/release/deps/tcp_http_tunnel-06a84862b0d5db59)
+
+running 35 tests
+test client::tests::cached_http_remains_available_while_one_ws_refresh_is_pending ... ok
+test client::tests::cancelled_refresh_releases_probe_and_preserves_cached_http ... ok
+test client::tests::endpoint_validation_and_ipv6 ... ok
+test client::tests::forced_ws_keeps_full_timeout_while_auto_reserves_fallback_time ... ok
+test client::tests::short_connect_timeout_leaves_waiters_time_to_use_http_fallback ... ok
+test client::tests::ws_discovery_coalesces_bursts_and_retries_after_cache_expiry ... ok
+test client::tests::ws_probe_cancellation_releases_waiters_and_close_wakes_them ... ok
+test client::tests::ws_probe_timeout_is_shared_but_auth_errors_are_never_cached_as_http ... ok
+test client::tests::ws_recovery_and_known_support_keep_handshakes_concurrent ... ok
+test config::tests::strict_config_and_redacted_errors ... ok
+test config::tests::udp_limits_and_same_port_different_protocols ... ok
+test config::tests::websocket_url_and_transport_validation ... ok
+test runtime::tests::requested_shutdown_succeeds_when_worker_has_already_stopped ... ok
+test runtime::tests::unrequested_worker_exit_is_still_an_error ... ok
+test tuning::tests::flushes_buffered_output_while_peer_waits_for_reply ... ok
+test tuning::tests::reject_invalid_buffer_and_http2_settings ... ok
+test udp::tests::datagram_reader_handles_fragmentation_compaction_and_maximum_frames ... ok
+test udp::tests::datagram_reader_refreshes_timeout_on_progress_and_rejects_a_stall ... ok
+test udp::tests::datagram_reader_rejects_invalid_lengths_types_and_truncated_frames ... ok
+test udp::tests::datagram_reader_reuses_read_ahead_and_accepts_split_headers ... ok
+test udp::tests::full_source_queue_drops_without_blocking_another_source ... ok
+test websocket::tests::auto_prefers_ws_and_http_fallback_preserves_protocol_selection ... ok
+test websocket::tests::close_wakes_a_pending_websocket_reader ... ok
+test websocket::tests::full_application_frame_fits_in_one_websocket_message ... ok
+test websocket::tests::invalid_upgrade_proof_is_not_a_reason_to_fall_back ... ok
+test websocket::tests::oversized_websocket_messages_are_bounded ... ok
+test websocket::tests::ping_pong_does_not_enter_application_and_text_is_rejected ... ok
+test websocket::tests::required_ws_does_not_fall_back_and_auth_failure_never_opens_application ... ok
+test wire::liveness_tests::partial_progress_resets_idle_deadlines ... ok
+test wire::liveness_tests::silent_peer_times_out_and_does_not_inject_heartbeats_into_tcp ... ok
+test wire::tests::authentication_proof_cannot_be_replayed_with_a_fresh_nonce ... ok
+test wire::tests::client_rejects_server_without_key ... ok
+test wire::tests::datagrams_preserve_empty_and_maximum_boundaries ... ok
+test wire::tests::mutual_authentication_and_wrong_key ... ok
+test wire::tests::reject_malformed_frames_before_allocation ... ok
+
+test result: ok. 35 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 8.99s
+
+     Running unittests src/bin/tunnel.rs (target/release/deps/tcp_http_tunnel-cb454f244c2f4191)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/nginx.rs (target/release/deps/nginx-206874433458186a)
+
+running 1 test
+test two_nginx_hops_rewrite_paths_and_preserve_streams ... ignored, requires NGINX_BIN pointing to nginx >= 1.25.1
+
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/runtime.rs (target/release/deps/runtime-57bf275f728d07f7)
+
+running 12 tests
+test bidirectional_multiport_http_https_h1_h2_and_half_close ... ok
+test connection_limit_is_shared_by_both_directions_and_released ... ok
+test example_configurations_match_and_require_replacing_the_key ... ok
+test nginx_idle_heartbeats_halfclose_and_restart ... ignored, requires NGINX_BIN; tests real 2-second proxy timeouts and restart
+test route_mismatch_rejects_registration ... ok
+test second_client_cannot_replace_an_authenticated_client ... ok
+test server_restart_closes_old_connections_and_restores_both_directions ... ok
+test stalled_ws_leaves_time_for_authenticated_http_fallback ... ok
+test target_half_close_does_not_end_client_upload ... ok
+test websocket_multiport_and_explicit_ws_wss_urls ... ok
+test websocket_physical_limit_covers_forward_and_handed_off_reverse_streams ... ok
+test wrong_key_never_reaches_any_target ... ok
+
+test result: ok. 11 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 10.32s
+
+     Running tests/tunnel.rs (target/release/deps/tunnel-74a4237ed3ab0b85)
+
+running 27 tests
+test auth_failure_never_opens_target_or_falls_back ... ok
+test auto_falls_back_to_h1_and_caches_selection ... ok
+test auto_prefers_h2_and_multiplexes_24_tunnels ... ok
+test close_wakes_pending_read_even_after_separate_writer_was_polled ... ok
+test configured_h2_pool_reuses_exactly_four_connections ... ok
+test explicit_close_rejects_new_tunnels ... ok
+test forced_h2_rejects_h1_server_without_fallback ... ok
+test forced_h2_server_rejects_h1_client ... ok
+test h2_connection_is_recreated_for_new_tunnels_after_disconnect ... ok
+test incomplete_protocol_preface_is_timed_out_by_server ... ok
+test path_auto_multiplexes_and_falls_back_through_all_schemes ... ok
+test path_drop_releases_quota_and_close_wakes_reader ... ok
+test path_failures_do_not_open_target_or_fall_back ... ok
+test path_pairs_do_not_deadlock_at_h2_stream_quota ... ok
+test path_transport_matrix_binary_data_auth_and_half_close ... ok
+test protocol_matrix_and_bidirectional_binary_data ... ok
+test raw_http1_connect_preserves_bytes_buffered_after_headers ... ok
+test stalled_h2_negotiation_times_out ... ok
+test target_can_send_and_half_close_before_client_writes ... ok
+test target_failure_is_502_and_does_not_trigger_fallback ... ok
+test tcp_half_close_still_receives_target_reply ... ok
+test tls_rejects_untrusted_certificate_and_wrong_hostname ... ok
+test tls_without_alpn_uses_h1 ... ok
+test tunnel_keeps_temporary_client_alive ... ok
+test tunnel_limit_is_enforced_and_released ... ok
+test unattached_path_session_times_out_and_releases_target ... ok
+test upgraded_tunnel_retains_physical_connection_permit ... ok
+
+test result: ok. 27 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.16s
+
+     Running tests/udp.rs (target/release/deps/udp-a0955a7045a9b4c3)
+
+running 8 tests
+test udp_all_transports_boundaries_sources_and_reverse ... ok
+test udp_idle_releases_shared_limit_despite_heartbeats ... ok
+test udp_ipv6_target_and_maximum_datagram ... ok
+test udp_lost_application_packet_does_not_block_following_packets ... ok
+test udp_nginx_two_hops_idle_and_http_fallback ... ignored, requires NGINX_BIN; two real proxies with TLS and path rewriting
+test udp_reconnect_new_association_no_replay ... ok
+test udp_tcp_same_port_and_multiple_target_replies ... ok
+test udp_wrong_key_unknown_route_and_protocol_mismatch_rejected ... ok
+
+test result: ok. 7 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 11.11s
+
+
+Command: cargo test --release --locked --lib --tests -- --ignored --test-threads=1
+    Finished `release` profile [optimized] target(s) in 0.09s
+     Running unittests src/lib.rs (target/release/deps/tcp_http_tunnel-06a84862b0d5db59)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 35 filtered out; finished in 0.00s
+
+     Running unittests src/bin/tunnel.rs (target/release/deps/tcp_http_tunnel-cb454f244c2f4191)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/nginx.rs (target/release/deps/nginx-206874433458186a)
+
+running 1 test
+test two_nginx_hops_rewrite_paths_and_preserve_streams ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.47s
+
+     Running tests/runtime.rs (target/release/deps/runtime-57bf275f728d07f7)
+
+running 1 test
+test nginx_idle_heartbeats_halfclose_and_restart ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 11 filtered out; finished in 29.07s
+
+     Running tests/tunnel.rs (target/release/deps/tunnel-74a4237ed3ab0b85)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 27 filtered out; finished in 0.00s
+
+     Running tests/udp.rs (target/release/deps/udp-a0955a7045a9b4c3)
+
+running 1 test
+test udp_nginx_two_hops_idle_and_http_fallback ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 7 filtered out; finished in 15.59s
+
+
+Command: cargo build --release --locked --example udp_perf
+   Compiling tcp-http-tunnel v0.4.1 (/Users/baixiyang/Desktop/bk/4.0/tcp-http-tunnel)
+    Finished `release` profile [optimized] target(s) in 4.48s

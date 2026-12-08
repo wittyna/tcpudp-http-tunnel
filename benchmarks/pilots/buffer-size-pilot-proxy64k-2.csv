@@ -1,0 +1,7 @@
+label,mode,rtt_ms,bandwidth_mbps,repeat,workload,connections,samples,p50_ms,p95_ms,p99_ms,upload_bytes,download_bytes,seconds,mbps,cpu_cores,rss_kib
+buffer-size-pilot-proxy64k-2,https2,0,0,0,cold_ready,1,1,1.999708,1.999708,1.999708,0,0,0.000000,0.000,0.000,0
+buffer-size-pilot-proxy64k-2,https2,0,0,0,rtt_64b,1,150,0.169042,0.226208,0.246709,0,0,0.000000,0.000,0.000,0
+buffer-size-pilot-proxy64k-2,https2,0,0,0,rtt_16k,1,150,0.236458,0.336709,0.519625,0,0,0.000000,0.000,0.000,0
+buffer-size-pilot-proxy64k-2,https2,0,0,0,warm_ready,1,10,2.439875,3.225584,3.225584,0,0,0.000000,0.000,0.000,0
+buffer-size-pilot-proxy64k-2,https2,0,0,0,duplex,1,0,0.000000,0.000000,0.000000,1599143936,1596719104,3.015489,8478.526,2.530,35744
+buffer-size-pilot-proxy64k-2,https2,0,0,0,mixed,8,20,165.617959,180.869750,180.869750,0,2813919232,3.059288,7358.364,2.572,43104

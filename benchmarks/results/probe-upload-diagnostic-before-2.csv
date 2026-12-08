@@ -1,0 +1,3 @@
+label,mode,rtt_ms,bandwidth_mbps,repeat,workload,connections,samples,p50_ms,p95_ms,p99_ms,upload_bytes,download_bytes,seconds,mbps,cpu_cores,rss_kib
+probe-upload-diagnostic-before-2,https2,0,0,0,cold_ready,1,1,2.083917,2.083917,2.083917,0,0,0.000000,0.000,0.000,0
+probe-upload-diagnostic-before-2,https2,0,0,0,upload,1,0,0.000000,0.000000,0.000000,11093540864,0,10.006246,8869.293,3.040,33440

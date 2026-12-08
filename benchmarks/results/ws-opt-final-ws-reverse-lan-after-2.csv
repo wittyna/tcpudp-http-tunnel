@@ -1,0 +1,10 @@
+label,mode,rtt_ms,bandwidth_mbps,repeat,workload,connections,samples,p50_ms,p95_ms,p99_ms,upload_bytes,download_bytes,seconds,mbps,cpu_cores,rss_kib
+ws-opt-final-ws-reverse-lan-after-2,https2,0,0,0,cold_ready,1,1,2.674500,2.674500,2.674500,0,0,0.000000,0.000,0.000,0
+ws-opt-final-ws-reverse-lan-after-2,https2,0,0,0,rtt_64b,1,150,0.172500,0.370417,0.393709,0,0,0.000000,0.000,0.000,0
+ws-opt-final-ws-reverse-lan-after-2,https2,0,0,0,rtt_16k,1,150,0.250917,0.358250,0.437917,0,0,0.000000,0.000,0.000,0
+ws-opt-final-ws-reverse-lan-after-2,https2,0,0,0,warm_ready,1,10,2.430875,2.789459,2.789459,0,0,0.000000,0.000,0.000,0
+ws-opt-final-ws-reverse-lan-after-2,https2,0,0,0,upload,1,0,0.000000,0.000000,0.000000,3885105152,0,3.014548,10310.284,2.558,33520
+ws-opt-final-ws-reverse-lan-after-2,https2,0,0,0,download,1,0,0.000000,0.000000,0.000000,0,2467299328,3.008612,6560.633,2.712,34672
+ws-opt-final-ws-reverse-lan-after-2,https2,0,0,0,duplex,1,0,0.000000,0.000000,0.000000,1482489856,1492189184,3.017286,7887.031,2.671,35648
+ws-opt-final-ws-reverse-lan-after-2,https2,0,0,0,mixed,8,21,158.792166,183.432125,193.744375,0,2518941696,3.067781,6568.765,2.601,43712
+ws-opt-final-ws-reverse-lan-after-2,https2,0,0,0,slowreader,2,150,0.182875,0.475333,2.030000,0,0,0.000000,0.000,0.000,43776

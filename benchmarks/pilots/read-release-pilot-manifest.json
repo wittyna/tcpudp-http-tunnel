@@ -1,0 +1,146 @@
+{
+  "date": "2026-12-08T09:39:42.065367+08:00",
+  "duration_ms": 3000,
+  "scenarios": [
+    "direct-wss",
+    "nginx-wss"
+  ],
+  "runs": [
+    {
+      "scenario": "direct-wss",
+      "round": 0,
+      "variant": "before",
+      "csv": "read-release-pilot-direct-wss-before-0.csv",
+      "sha256": "35edb837a30590c92c31f517829ef368f2c31f665509f8058bb1630503d8194c",
+      "log": "read-release-pilot-direct-wss-before-0.log",
+      "log_sha256": "944e6878e9982a682f36236b772c1cb6e791a5df2b25605113a0a199f5a9d448"
+    },
+    {
+      "scenario": "direct-wss",
+      "round": 0,
+      "variant": "after",
+      "csv": "read-release-pilot-direct-wss-after-0.csv",
+      "sha256": "800ad0275d0c641b3b9067296428942b18a9ffe4d061bdda6c3454b52c92dfe2",
+      "log": "read-release-pilot-direct-wss-after-0.log",
+      "log_sha256": "ca408b06d014e6a660871713c6049864cb6b470c2818df239f6e7fdfe25e6457"
+    },
+    {
+      "scenario": "direct-wss",
+      "round": 1,
+      "variant": "after",
+      "csv": "read-release-pilot-direct-wss-after-1.csv",
+      "sha256": "441bc970c7db263b82e522631e685bd5e6161a8c9cd0a7dc555207eb92c3c685",
+      "log": "read-release-pilot-direct-wss-after-1.log",
+      "log_sha256": "825bb15c5c8ce4143e340c3e7d45c438f7c5251594b26ae2a3d1f72b628f41d5"
+    },
+    {
+      "scenario": "direct-wss",
+      "round": 1,
+      "variant": "before",
+      "csv": "read-release-pilot-direct-wss-before-1.csv",
+      "sha256": "f5a61c16537ef0860ec6fe2b856470752d20928c01db66fe2f524963c516ba6f",
+      "log": "read-release-pilot-direct-wss-before-1.log",
+      "log_sha256": "1c3ab13d7fe3f0517b3b917957d740861c70ab0ae1a54ec7b89383530858f5cb"
+    },
+    {
+      "scenario": "direct-wss",
+      "round": 2,
+      "variant": "before",
+      "csv": "read-release-pilot-direct-wss-before-2.csv",
+      "sha256": "301a3d0b2f069e2d0459b52407325c93a7239edc327727e8130f384e81b1544a",
+      "log": "read-release-pilot-direct-wss-before-2.log",
+      "log_sha256": "97b908726d9a4c8b0c43991ad4a475563a2dffba6370db06001335cc26fa4b04"
+    },
+    {
+      "scenario": "direct-wss",
+      "round": 2,
+      "variant": "after",
+      "csv": "read-release-pilot-direct-wss-after-2.csv",
+      "sha256": "5ab17cd6ad25a2bd6d542cc6559912c918ec6e1fa775e21a98c99abd6d84bfc3",
+      "log": "read-release-pilot-direct-wss-after-2.log",
+      "log_sha256": "c88ca390b8afd01b36bbee48bab728affd69d007d2cdcbc5c36f9ab0d48f7423"
+    },
+    {
+      "scenario": "nginx-wss",
+      "round": 0,
+      "variant": "before",
+      "csv": "read-release-pilot-nginx-wss-before-0.csv",
+      "sha256": "0b20da247dcc0fa83c288d2753b5fdd3a11b01f90177d4ad0d806f7e4d57f7a8",
+      "log": "read-release-pilot-nginx-wss-before-0.log",
+      "log_sha256": "7716fc4de7313137445bba7028d1e0ca13e36597a284c8105b7137628cc2b8e1"
+    },
+    {
+      "scenario": "nginx-wss",
+      "round": 0,
+      "variant": "after",
+      "csv": "read-release-pilot-nginx-wss-after-0.csv",
+      "sha256": "90e3cf416b02b7b3d3abb8e0a1a11357765d51066245bcf9ed7484a09375297d",
+      "log": "read-release-pilot-nginx-wss-after-0.log",
+      "log_sha256": "fd34a2afe537c93530148fd0caa4f53d5e634b88406368b7d3e68972bc19fbf8"
+    },
+    {
+      "scenario": "nginx-wss",
+      "round": 1,
+      "variant": "after",
+      "csv": "read-release-pilot-nginx-wss-after-1.csv",
+      "sha256": "e7faad3131cb951bddf02561684c7d9bf15aeb0aa9946d2d063936361a893ec4",
+      "log": "read-release-pilot-nginx-wss-after-1.log",
+      "log_sha256": "8f6cb38262c0b776d58d4b4a4d365d1b31c287600ed0288f1d94c3b522c5aa48"
+    },
+    {
+      "scenario": "nginx-wss",
+      "round": 1,
+      "variant": "before",
+      "csv": "read-release-pilot-nginx-wss-before-1.csv",
+      "sha256": "29e2fe14e153260021e74223f2cd25d23242774b83c859692aca3035f1f80d7a",
+      "log": "read-release-pilot-nginx-wss-before-1.log",
+      "log_sha256": "11a51b445b62de778cbc53cbfc82fd6ce2e2b9e6f88a7ef9a7d39bf46eba6f67"
+    },
+    {
+      "scenario": "nginx-wss",
+      "round": 2,
+      "variant": "before",
+      "csv": "read-release-pilot-nginx-wss-before-2.csv",
+      "sha256": "7eba603f8581ef9b9c0a2a70018d04cb763ea6b033812d36b15cf3b741605c60",
+      "log": "read-release-pilot-nginx-wss-before-2.log",
+      "log_sha256": "ecf2e05daeb8a30ee40c4d26ba068e1fbb57def71c789ae270ca68eda1ce4541"
+    },
+    {
+      "scenario": "nginx-wss",
+      "round": 2,
+      "variant": "after",
+      "csv": "read-release-pilot-nginx-wss-after-2.csv",
+      "sha256": "c69e23ad4b259ed12a03e55c735c6754cad92b31074b1d9d41f1d982eeb89493",
+      "log": "read-release-pilot-nginx-wss-after-2.log",
+      "log_sha256": "a2625d127c49a68605b3b05e9c8971a8bdc183cdb03746fb73f909952c8cdc9b"
+    }
+  ],
+  "driver_sha256": "540f301ed76f7731e07cb51e2a1de72cd6a469deee923ca749630af615fc70b3",
+  "candidate_wire_sha256": "c2b6edd8d57b15d690781fd571cf9ca436a3b48cae8f15fe4f5224f2a62391bc",
+  "nginx_sha256": "0dcd9fc7cb00be1ba76a41f410f59311a20f46e33fd54872e08a4514d20fc468",
+  "candidate_sources": {
+    "src/runtime.rs": "cebb07ecce50a62b969e91b0946d2b5c2b81c578e1198f0a9262c5e8f39f21fe",
+    "src/stream.rs": "85b68b0a131d1d92b7871520a1ee35af1264f7ae80d4c4dd2766cc03f2b1b7c9",
+    "src/client.rs": "3365cf5037425f16c85662286ccbb07f90d22a71d070c973f56a589a1c554adb",
+    "src/config.rs": "5d7c4aee3ea40d02519f7347d695bec0abeb2603921f4660d2e393a27455951b",
+    "src/lib.rs": "9ea42de1ba32f1f5a29ae063168d55658c77a77ee87b475ce2f5b7b5ed006591",
+    "src/server.rs": "117807f6f66647cafc90044bf88be941c7c213378ebc42f0fa23763e2daaf171",
+    "src/websocket.rs": "4733e155e8bdd5ddde4201b5a55b1cdc268d037a98d5f4ade3e7a2a57416ebd4",
+    "src/tuning.rs": "ecc18e067597aa2191dba1b544460cdcb8dc3559466e2f971e31f767a192d50c",
+    "src/wire.rs": "c2b6edd8d57b15d690781fd571cf9ca436a3b48cae8f15fe4f5224f2a62391bc",
+    "src/tls.rs": "565ed9ed95642b1b71fdf9080d382f9fff2cc412b4db4fb4c8204a422521aa08",
+    "src/bin/tunnel.rs": "f54a56a8541e738697388d3400ea921144490226b9dea67c3b87d508d848b271",
+    "src/bin/client.rs": "17250bea755bfb66f5b5231058456f0968f1f63a280c2d268a5b95bc18cd05d3",
+    "src/bin/server.rs": "b94784b3a0804538d89e6606c01a86ece3af085bd8bcf420bb299c61b0b12c2c"
+  },
+  "binaries": {
+    "before": {
+      "directory": "/Users/baixiyang/Desktop/bk/4.0/tcp-http-tunnel/target/optimization-0.3.3-baseline/target/release",
+      "sha256": "ebea0a66597abe07f361c4316071d05569948cd3891a4dfce31355bb34e6c281"
+    },
+    "after": {
+      "directory": "/Users/baixiyang/Desktop/bk/4.0/tcp-http-tunnel/target/release",
+      "sha256": "4a4c137780f68d075d67800dd482628a0779e9f591579a7a0a7832c35343f468"
+    }
+  }
+}

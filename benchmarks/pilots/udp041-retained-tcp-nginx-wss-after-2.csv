@@ -1,0 +1,7 @@
+label,mode,rtt_ms,bandwidth_mbps,repeat,workload,connections,samples,p50_ms,p95_ms,p99_ms,upload_bytes,download_bytes,seconds,mbps,cpu_cores,rss_kib
+udp041-retained-tcp-nginx-wss-after-2,https2,0,0,0,cold_ready,1,1,2.046625,2.046625,2.046625,0,0,0.000000,0.000,0.000,0
+udp041-retained-tcp-nginx-wss-after-2,https2,0,0,0,rtt_64b,1,150,0.189750,0.303500,0.356334,0,0,0.000000,0.000,0.000,0
+udp041-retained-tcp-nginx-wss-after-2,https2,0,0,0,rtt_16k,1,150,0.255375,0.319333,0.355167,0,0,0.000000,0.000,0.000,0
+udp041-retained-tcp-nginx-wss-after-2,https2,0,0,0,warm_ready,1,10,2.394167,2.623792,2.623792,0,0,0.000000,0.000,0.000,0
+udp041-retained-tcp-nginx-wss-after-2,https2,0,0,0,duplex,1,0,0.000000,0.000000,0.000000,886046720,879886336,3.027115,4666.973,2.137,36032
+udp041-retained-tcp-nginx-wss-after-2,https2,0,0,0,mixed,8,19,172.791417,230.196959,230.196959,0,2064777216,3.082012,5359.556,2.086,43536

@@ -1,0 +1,14 @@
+candidate http2 rtt=40 rate=1000 repeat=0 cold_ready: p50=131.432ms p95=131.432ms 0.0Mbps CPU=0.00 cores RSS=0.0MiB
+candidate http2 rtt=40 rate=1000 repeat=0 rtt_64b: p50=44.964ms p95=47.615ms 0.0Mbps CPU=0.00 cores RSS=0.0MiB
+candidate http2 rtt=40 rate=1000 repeat=0 rtt_16k: p50=46.623ms p95=47.893ms 0.0Mbps CPU=0.00 cores RSS=0.0MiB
+candidate http2 rtt=40 rate=1000 repeat=0 warm_ready: p50=89.877ms p95=102.027ms 0.0Mbps CPU=0.00 cores RSS=0.0MiB
+candidate http2 rtt=40 rate=1000 repeat=0 upload: p50=0.000ms p95=0.000ms 967.5Mbps CPU=0.30 cores RSS=13.6MiB
+candidate http2 rtt=40 rate=1000 repeat=0 download: p50=0.000ms p95=0.000ms 966.8Mbps CPU=0.30 cores RSS=16.7MiB
+candidate http2 rtt=40 rate=1000 repeat=0 mixed: p50=156.030ms p95=160.831ms 973.2Mbps CPU=0.56 cores RSS=24.9MiB
+candidate https2 rtt=40 rate=1000 repeat=0 cold_ready: p50=141.759ms p95=141.759ms 0.0Mbps CPU=0.00 cores RSS=0.0MiB
+candidate https2 rtt=40 rate=1000 repeat=0 rtt_64b: p50=45.135ms p95=47.023ms 0.0Mbps CPU=0.00 cores RSS=0.0MiB
+candidate https2 rtt=40 rate=1000 repeat=0 rtt_16k: p50=45.226ms p95=47.481ms 0.0Mbps CPU=0.00 cores RSS=0.0MiB
+candidate https2 rtt=40 rate=1000 repeat=0 warm_ready: p50=93.141ms p95=98.270ms 0.0Mbps CPU=0.00 cores RSS=0.0MiB
+candidate https2 rtt=40 rate=1000 repeat=0 upload: p50=0.000ms p95=0.000ms 965.3Mbps CPU=0.32 cores RSS=16.6MiB
+candidate https2 rtt=40 rate=1000 repeat=0 download: p50=0.000ms p95=0.000ms 965.0Mbps CPU=0.34 cores RSS=19.3MiB
+candidate https2 rtt=40 rate=1000 repeat=0 mixed: p50=156.064ms p95=160.191ms 970.9Mbps CPU=0.59 cores RSS=27.4MiB

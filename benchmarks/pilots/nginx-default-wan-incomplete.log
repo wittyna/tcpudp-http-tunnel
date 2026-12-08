@@ -1,0 +1,30 @@
+nginx-wan http1 rtt=40 rate=1000 repeat=0 cold_ready: p50=134.767ms p95=134.767ms 0.0Mbps CPU=0.00 cores RSS=0.0MiB
+nginx-wan http1 rtt=40 rate=1000 repeat=0 rtt_64b: p50=44.668ms p95=45.460ms 0.0Mbps CPU=0.00 cores RSS=0.0MiB
+nginx-wan http1 rtt=40 rate=1000 repeat=0 rtt_16k: p50=45.396ms p95=49.231ms 0.0Mbps CPU=0.00 cores RSS=0.0MiB
+nginx-wan http1 rtt=40 rate=1000 repeat=0 warm_ready: p50=136.793ms p95=162.898ms 0.0Mbps CPU=0.00 cores RSS=0.0MiB
+nginx-wan http1 rtt=40 rate=1000 repeat=0 upload: p50=0.000ms p95=0.000ms 974.0Mbps CPU=0.45 cores RSS=26.8MiB
+nginx-wan http1 rtt=40 rate=1000 repeat=0 download: p50=0.000ms p95=0.000ms 974.9Mbps CPU=0.31 cores RSS=28.0MiB
+nginx-wan http1 rtt=40 rate=1000 repeat=0 duplex: p50=0.000ms p95=0.000ms 1878.4Mbps CPU=0.69 cores RSS=30.2MiB
+nginx-wan http1 rtt=40 rate=1000 repeat=0 mixed: p50=93.461ms p95=172.468ms 981.1Mbps CPU=0.34 cores RSS=45.9MiB
+nginx-wan http1 rtt=40 rate=1000 repeat=0 slowreader: p50=44.591ms p95=48.247ms 0.0Mbps CPU=0.00 cores RSS=45.9MiB
+nginx-wan http2 rtt=40 rate=1000 repeat=0 cold_ready: p50=223.376ms p95=223.376ms 0.0Mbps CPU=0.00 cores RSS=0.0MiB
+nginx-wan http2 rtt=40 rate=1000 repeat=0 rtt_64b: p50=44.755ms p95=45.927ms 0.0Mbps CPU=0.00 cores RSS=0.0MiB
+nginx-wan http2 rtt=40 rate=1000 repeat=0 rtt_16k: p50=44.558ms p95=48.282ms 0.0Mbps CPU=0.00 cores RSS=0.0MiB
+nginx-wan http2 rtt=40 rate=1000 repeat=0 warm_ready: p50=134.298ms p95=137.672ms 0.0Mbps CPU=0.00 cores RSS=0.0MiB
+nginx-wan http2 rtt=40 rate=1000 repeat=0 upload: p50=0.000ms p95=0.000ms 11.4Mbps CPU=0.01 cores RSS=24.0MiB
+nginx-wan http2 rtt=40 rate=1000 repeat=0 download: p50=0.000ms p95=0.000ms 974.3Mbps CPU=0.31 cores RSS=26.8MiB
+nginx-wan http2 rtt=40 rate=1000 repeat=0 duplex: p50=0.000ms p95=0.000ms 989.0Mbps CPU=0.31 cores RSS=27.4MiB
+nginx-wan http2 rtt=40 rate=1000 repeat=0 mixed: p50=154.505ms p95=192.768ms 981.4Mbps CPU=0.30 cores RSS=38.4MiB
+nginx-wan http2 rtt=40 rate=1000 repeat=0 slowreader: p50=44.573ms p95=46.719ms 0.0Mbps CPU=0.00 cores RSS=61.1MiB
+nginx-wan https1 rtt=40 rate=1000 repeat=0 cold_ready: p50=277.249ms p95=277.249ms 0.0Mbps CPU=0.00 cores RSS=0.0MiB
+nginx-wan https1 rtt=40 rate=1000 repeat=0 rtt_64b: p50=44.921ms p95=45.890ms 0.0Mbps CPU=0.00 cores RSS=0.0MiB
+nginx-wan https1 rtt=40 rate=1000 repeat=0 rtt_16k: p50=45.827ms p95=47.047ms 0.0Mbps CPU=0.00 cores RSS=0.0MiB
+nginx-wan https1 rtt=40 rate=1000 repeat=0 warm_ready: p50=228.302ms p95=238.953ms 0.0Mbps CPU=0.00 cores RSS=0.0MiB
+nginx-wan https1 rtt=40 rate=1000 repeat=0 upload: p50=0.000ms p95=0.000ms 972.8Mbps CPU=0.49 cores RSS=29.8MiB
+nginx-wan https1 rtt=40 rate=1000 repeat=0 download: p50=0.000ms p95=0.000ms 971.9Mbps CPU=0.32 cores RSS=30.9MiB
+nginx-wan https1 rtt=40 rate=1000 repeat=0 duplex: p50=0.000ms p95=0.000ms 1876.5Mbps CPU=0.87 cores RSS=33.9MiB
+nginx-wan https1 rtt=40 rate=1000 repeat=0 mixed: p50=95.197ms p95=175.515ms 981.7Mbps CPU=0.48 cores RSS=45.3MiB
+Error: a stalled reader blocked another stream
+
+Caused by:
+    deadline has elapsed

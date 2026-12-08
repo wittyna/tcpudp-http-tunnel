@@ -1,0 +1,2 @@
+version,connections,rejection_ms,probe_slots,ws_attempts,p50_ms,p95_ms,max_ms
+0.3.1,32,2500,32,32,2019.722,2020.255,2020.285

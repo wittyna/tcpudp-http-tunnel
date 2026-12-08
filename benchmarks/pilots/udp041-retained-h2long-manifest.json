@@ -1,0 +1,128 @@
+{
+  "date": "2026-12-08T11:30:22.456879+08:00",
+  "platform": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+  "driver_sha256": "f869d94e76729634d9bfa4b579b40fbb39893bee89ffc935e101dd9e029f2da3",
+  "nginx_sha256": "0dcd9fc7cb00be1ba76a41f410f59311a20f46e33fd54872e08a4514d20fc468",
+  "binary_paths": {
+    "before": "target/udp-0.4.0-baseline/tcp-http-tunnel",
+    "after": "target/release/tcp-http-tunnel"
+  },
+  "binaries": {
+    "before": "97275c77b8960153df5703fe524d9425fbf6a9467d7877d8bb45759c98dffed3",
+    "after": "fdf351ab2d5dda65c1ebb7d25d3645602c5f72eec618c14fa6f47afa38c02ab8"
+  },
+  "sources": {
+    "src/runtime.rs": "6b7f309085ed97d304d7d3f3f5b9b262935e0ac83de2c4e1ef0ce26a0054c0e2",
+    "src/stream.rs": "3f35d564d837356186369369f801d0860df1f6d0e5d7c825f3a741f0e188a50d",
+    "src/client.rs": "3365cf5037425f16c85662286ccbb07f90d22a71d070c973f56a589a1c554adb",
+    "src/config.rs": "a8c1b0fafc2319fe7829bd511b722fbfa90bc7be3cdccfb699f22539a6390d1a",
+    "src/lib.rs": "294acb5b5b87b5b84f7585724a6fa921ebe9a99c929e03f2043dfec6b8adf6c0",
+    "src/server.rs": "117807f6f66647cafc90044bf88be941c7c213378ebc42f0fa23763e2daaf171",
+    "src/websocket.rs": "a9600a79387e282f5df8ead8dade4915bbce07c6acb61f79c0a2970d2e664ff9",
+    "src/tuning.rs": "ecc18e067597aa2191dba1b544460cdcb8dc3559466e2f971e31f767a192d50c",
+    "src/wire.rs": "54d52859e34bd4d2381b8bae573e6cbeed71ea368a8848b52552564fdbd1d761",
+    "src/tls.rs": "565ed9ed95642b1b71fdf9080d382f9fff2cc412b4db4fb4c8204a422521aa08",
+    "src/udp.rs": "527fee2f185bb51daf6a7d9cbba6916759f494381cdba6ced97dcd157a9838f8",
+    "src/bin/tunnel.rs": "df16f904ab5695f735d80cc3ada88bf9412e8d49a62097021b1d02c7bb7b9f01",
+    "src/bin/client.rs": "17250bea755bfb66f5b5231058456f0968f1f63a280c2d268a5b95bc18cd05d3",
+    "src/bin/server.rs": "b94784b3a0804538d89e6606c01a86ece3af085bd8bcf420bb299c61b0b12c2c"
+  },
+  "runs": [
+    {
+      "scenario": "http2-load",
+      "round": 0,
+      "variant": "before",
+      "result": "udp041-retained-h2long-http2-load-before-0.json",
+      "files": {
+        "udp041-retained-h2long-http2-load-before-0.json": "65514c50254e9ec7f778fb248400de2c496fe75f8a2233dfc3c9d1ee96d2caec",
+        "udp041-retained-h2long-http2-load-before-0.log": "4d3383e77e034076432ce8583964143d49226a848655aef745fcfaabe23029d4",
+        "udp041-retained-h2long-http2-load-before-0.client.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "udp041-retained-h2long-http2-load-before-0.server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "scenario": "http2-load",
+      "round": 0,
+      "variant": "after",
+      "result": "udp041-retained-h2long-http2-load-after-0.json",
+      "files": {
+        "udp041-retained-h2long-http2-load-after-0.json": "d478ea09eb4439020459dd7ed947cbd557cf095f5fd98f5f27a0743a02cae60c",
+        "udp041-retained-h2long-http2-load-after-0.log": "d9233fc4f46c1542bf4edb188b0017be42d3f23da1667d1280db7cb53bb0eaf5",
+        "udp041-retained-h2long-http2-load-after-0.client.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "udp041-retained-h2long-http2-load-after-0.server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "scenario": "http2-load",
+      "round": 1,
+      "variant": "after",
+      "result": "udp041-retained-h2long-http2-load-after-1.json",
+      "files": {
+        "udp041-retained-h2long-http2-load-after-1.json": "01f053d012afb6d621d26cdd9ab02e0c2496cd5e041cf5d904ea088ea01e9029",
+        "udp041-retained-h2long-http2-load-after-1.log": "97e77aaaaa08d684a4d9e6565edeca5a62433c1147f01acdab1d0dd1ba5554b8",
+        "udp041-retained-h2long-http2-load-after-1.client.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "udp041-retained-h2long-http2-load-after-1.server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "scenario": "http2-load",
+      "round": 1,
+      "variant": "before",
+      "result": "udp041-retained-h2long-http2-load-before-1.json",
+      "files": {
+        "udp041-retained-h2long-http2-load-before-1.json": "e566a2523eb58cfbeb11639bb5009582f6846387bfa5eeff1bd6a5f28b19c191",
+        "udp041-retained-h2long-http2-load-before-1.log": "b85b36a07e46d4838ad1fc160612f63d10d4650f5523c611e923624483b12b5a",
+        "udp041-retained-h2long-http2-load-before-1.client.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "udp041-retained-h2long-http2-load-before-1.server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "scenario": "http2-load",
+      "round": 2,
+      "variant": "before",
+      "result": "udp041-retained-h2long-http2-load-before-2.json",
+      "files": {
+        "udp041-retained-h2long-http2-load-before-2.json": "e9a7af685cfcdb7e3cb6f2b2921ed9d9805346b3082eb307bccb62c25590a754",
+        "udp041-retained-h2long-http2-load-before-2.log": "3fe701984494e3c08e9c3dee32acc21c6c004ca2e29542ddbec0d7ad5321dac5",
+        "udp041-retained-h2long-http2-load-before-2.client.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "udp041-retained-h2long-http2-load-before-2.server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "scenario": "http2-load",
+      "round": 2,
+      "variant": "after",
+      "result": "udp041-retained-h2long-http2-load-after-2.json",
+      "files": {
+        "udp041-retained-h2long-http2-load-after-2.json": "328262de20b0bb1e1e8780a8df75630da9759f0c182ac397cb7242553fedb2c1",
+        "udp041-retained-h2long-http2-load-after-2.log": "1133a821ac6f72ca73c32659153b1da3915cedcddc310a326618b114ace8688a",
+        "udp041-retained-h2long-http2-load-after-2.client.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "udp041-retained-h2long-http2-load-after-2.server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "scenario": "http2-load",
+      "round": 3,
+      "variant": "after",
+      "result": "udp041-retained-h2long-http2-load-after-3.json",
+      "files": {
+        "udp041-retained-h2long-http2-load-after-3.json": "851c9511e376abfdb82423dda5e1f9d48e1f699661a869e323df3c70c949dd22",
+        "udp041-retained-h2long-http2-load-after-3.log": "2fe63afc8ae93346531e8bf757fd9c79ceb20a20db4244830ba2c60cbeb0278e",
+        "udp041-retained-h2long-http2-load-after-3.client.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "udp041-retained-h2long-http2-load-after-3.server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "scenario": "http2-load",
+      "round": 3,
+      "variant": "before",
+      "result": "udp041-retained-h2long-http2-load-before-3.json",
+      "files": {
+        "udp041-retained-h2long-http2-load-before-3.json": "963ca87122ee1095962086372940bb6166b435cbb610286361bac265f5339b7b",
+        "udp041-retained-h2long-http2-load-before-3.log": "731f3d173cb737846797c94faed7db03a6ee6a680168e3d2ce6499fc05f268ac",
+        "udp041-retained-h2long-http2-load-before-3.client.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "udp041-retained-h2long-http2-load-before-3.server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    }
+  ]
+}

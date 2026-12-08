@@ -1,0 +1,128 @@
+{
+  "date": "2026-12-08T11:33:19.370573+08:00",
+  "platform": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+  "driver_sha256": "f869d94e76729634d9bfa4b579b40fbb39893bee89ffc935e101dd9e029f2da3",
+  "nginx_sha256": "0dcd9fc7cb00be1ba76a41f410f59311a20f46e33fd54872e08a4514d20fc468",
+  "binary_paths": {
+    "before": "target/udp-0.4.0-baseline/tcp-http-tunnel",
+    "after": "target/release/tcp-http-tunnel"
+  },
+  "binaries": {
+    "before": "97275c77b8960153df5703fe524d9425fbf6a9467d7877d8bb45759c98dffed3",
+    "after": "fdf351ab2d5dda65c1ebb7d25d3645602c5f72eec618c14fa6f47afa38c02ab8"
+  },
+  "sources": {
+    "src/runtime.rs": "6b7f309085ed97d304d7d3f3f5b9b262935e0ac83de2c4e1ef0ce26a0054c0e2",
+    "src/stream.rs": "3f35d564d837356186369369f801d0860df1f6d0e5d7c825f3a741f0e188a50d",
+    "src/client.rs": "3365cf5037425f16c85662286ccbb07f90d22a71d070c973f56a589a1c554adb",
+    "src/config.rs": "a8c1b0fafc2319fe7829bd511b722fbfa90bc7be3cdccfb699f22539a6390d1a",
+    "src/lib.rs": "294acb5b5b87b5b84f7585724a6fa921ebe9a99c929e03f2043dfec6b8adf6c0",
+    "src/server.rs": "117807f6f66647cafc90044bf88be941c7c213378ebc42f0fa23763e2daaf171",
+    "src/websocket.rs": "a9600a79387e282f5df8ead8dade4915bbce07c6acb61f79c0a2970d2e664ff9",
+    "src/tuning.rs": "ecc18e067597aa2191dba1b544460cdcb8dc3559466e2f971e31f767a192d50c",
+    "src/wire.rs": "54d52859e34bd4d2381b8bae573e6cbeed71ea368a8848b52552564fdbd1d761",
+    "src/tls.rs": "565ed9ed95642b1b71fdf9080d382f9fff2cc412b4db4fb4c8204a422521aa08",
+    "src/udp.rs": "527fee2f185bb51daf6a7d9cbba6916759f494381cdba6ced97dcd157a9838f8",
+    "src/bin/tunnel.rs": "df16f904ab5695f735d80cc3ada88bf9412e8d49a62097021b1d02c7bb7b9f01",
+    "src/bin/client.rs": "17250bea755bfb66f5b5231058456f0968f1f63a280c2d268a5b95bc18cd05d3",
+    "src/bin/server.rs": "b94784b3a0804538d89e6606c01a86ece3af085bd8bcf420bb299c61b0b12c2c"
+  },
+  "runs": [
+    {
+      "scenario": "nginx-load",
+      "round": 0,
+      "variant": "before",
+      "result": "udp041-retained-nginxlong-nginx-load-before-0.json",
+      "files": {
+        "udp041-retained-nginxlong-nginx-load-before-0.json": "9ecc702acd216370d38b82aa78a900b6afa9567c677e2ea7a98bd9d821f8e227",
+        "udp041-retained-nginxlong-nginx-load-before-0.log": "f85765a6807ba68db18ae97db128ca2f5fe6005511ada9cf2048792fb387dab4",
+        "udp041-retained-nginxlong-nginx-load-before-0.client.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "udp041-retained-nginxlong-nginx-load-before-0.server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "scenario": "nginx-load",
+      "round": 0,
+      "variant": "after",
+      "result": "udp041-retained-nginxlong-nginx-load-after-0.json",
+      "files": {
+        "udp041-retained-nginxlong-nginx-load-after-0.json": "85007ec39015ed77820ccaa69b0f1199e1617f5326157b2b0cf3af194d365769",
+        "udp041-retained-nginxlong-nginx-load-after-0.log": "7eb4ad671e9a2c28663f15ad065d401e40833df8786fe9f786b4ad430df5fca2",
+        "udp041-retained-nginxlong-nginx-load-after-0.client.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "udp041-retained-nginxlong-nginx-load-after-0.server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "scenario": "nginx-load",
+      "round": 1,
+      "variant": "after",
+      "result": "udp041-retained-nginxlong-nginx-load-after-1.json",
+      "files": {
+        "udp041-retained-nginxlong-nginx-load-after-1.json": "32f939fbbc7fb38daeb7a6ccea1ea3a1e857d7509cb4fafbbdaab4bdfe4863ef",
+        "udp041-retained-nginxlong-nginx-load-after-1.log": "3b51e7d93824069042eaa57ce8cf40ec5a2b75c8956fcc3971a3a8dd889578dd",
+        "udp041-retained-nginxlong-nginx-load-after-1.client.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "udp041-retained-nginxlong-nginx-load-after-1.server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "scenario": "nginx-load",
+      "round": 1,
+      "variant": "before",
+      "result": "udp041-retained-nginxlong-nginx-load-before-1.json",
+      "files": {
+        "udp041-retained-nginxlong-nginx-load-before-1.json": "85751282a7a329677c8ff7eaf77c17cf4704d799648403695509b6e441b9e5b0",
+        "udp041-retained-nginxlong-nginx-load-before-1.log": "e3fb8cd89211fc3b0141aac476fcbd7a73bc9bf08407f788958f1e1f16e25159",
+        "udp041-retained-nginxlong-nginx-load-before-1.client.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "udp041-retained-nginxlong-nginx-load-before-1.server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "scenario": "nginx-load",
+      "round": 2,
+      "variant": "before",
+      "result": "udp041-retained-nginxlong-nginx-load-before-2.json",
+      "files": {
+        "udp041-retained-nginxlong-nginx-load-before-2.json": "d8279cb5126cdf06440a35acddab2dbfc7f6be733836ac77448684d36645031d",
+        "udp041-retained-nginxlong-nginx-load-before-2.log": "bf00eedc20b564c3705f5cd8659e227abff3a03dfb88e2bec9164a779d7cd554",
+        "udp041-retained-nginxlong-nginx-load-before-2.client.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "udp041-retained-nginxlong-nginx-load-before-2.server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "scenario": "nginx-load",
+      "round": 2,
+      "variant": "after",
+      "result": "udp041-retained-nginxlong-nginx-load-after-2.json",
+      "files": {
+        "udp041-retained-nginxlong-nginx-load-after-2.json": "dc1f304ee0329f39b2bd189d894b0bab5d1dffcb2f085c00202edf3167b3d769",
+        "udp041-retained-nginxlong-nginx-load-after-2.log": "6c88a4396ed26f9b5a48c93645e8b354ab138f065cbe892545aeac74d3e672c4",
+        "udp041-retained-nginxlong-nginx-load-after-2.client.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "udp041-retained-nginxlong-nginx-load-after-2.server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "scenario": "nginx-load",
+      "round": 3,
+      "variant": "after",
+      "result": "udp041-retained-nginxlong-nginx-load-after-3.json",
+      "files": {
+        "udp041-retained-nginxlong-nginx-load-after-3.json": "8ea33926fbf26b2dce7225101c63e56a42dedd389c04b62ee26d239669e4fecd",
+        "udp041-retained-nginxlong-nginx-load-after-3.log": "f22c7b3094cb9eca913620d9b7b2faa8c55176bbf6003417e314602a1d47b222",
+        "udp041-retained-nginxlong-nginx-load-after-3.client.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "udp041-retained-nginxlong-nginx-load-after-3.server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "scenario": "nginx-load",
+      "round": 3,
+      "variant": "before",
+      "result": "udp041-retained-nginxlong-nginx-load-before-3.json",
+      "files": {
+        "udp041-retained-nginxlong-nginx-load-before-3.json": "90f5042300346a35e0608349b93d01ec603c5f8dfe97e489c3975fbcf0c504d2",
+        "udp041-retained-nginxlong-nginx-load-before-3.log": "a68f65c2fdb527d30d722c6d27f34812f34103a9580fa0be1f537af3e184cd58",
+        "udp041-retained-nginxlong-nginx-load-before-3.client.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "udp041-retained-nginxlong-nginx-load-before-3.server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    }
+  ]
+}

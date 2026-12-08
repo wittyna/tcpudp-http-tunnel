@@ -1,0 +1,7 @@
+label,mode,rtt_ms,bandwidth_mbps,repeat,workload,connections,samples,p50_ms,p95_ms,p99_ms,upload_bytes,download_bytes,seconds,mbps,cpu_cores,rss_kib
+buffer-size-pilot-both-2,https2,0,0,0,cold_ready,1,1,2.198833,2.198833,2.198833,0,0,0.000000,0.000,0.000,0
+buffer-size-pilot-both-2,https2,0,0,0,rtt_64b,1,150,0.195292,0.303042,0.334209,0,0,0.000000,0.000,0.000,0
+buffer-size-pilot-both-2,https2,0,0,0,rtt_16k,1,150,0.297291,0.392042,0.435083,0,0,0.000000,0.000,0.000,0
+buffer-size-pilot-both-2,https2,0,0,0,warm_ready,1,10,2.431291,2.867959,2.867959,0,0,0.000000,0.000,0.000,0
+buffer-size-pilot-both-2,https2,0,0,0,duplex,1,0,0.000000,0.000000,0.000000,1271267328,1280901120,3.029597,6739.294,2.631,34368
+buffer-size-pilot-both-2,https2,0,0,0,mixed,8,24,131.113625,168.455041,201.753459,0,2125594624,3.084276,5513.370,2.510,39376
