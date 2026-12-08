@@ -3,6 +3,7 @@
 
 pub mod client;
 pub mod config;
+mod connect;
 pub mod runtime;
 pub mod server;
 pub mod service;

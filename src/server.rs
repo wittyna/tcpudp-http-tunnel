@@ -475,7 +475,7 @@ async fn handle(
     } else {
         let target = match timeout(
             state.config.connect_timeout,
-            TcpStream::connect(&state.config.target),
+            crate::connect::tcp(&state.config.target),
         )
         .await
         {

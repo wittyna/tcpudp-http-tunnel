@@ -432,7 +432,7 @@ async fn target(config: &Config, route: &str) -> Result<TcpStream> {
         .context("route is not in the configured target allowlist")?;
     let stream = timeout(
         config.connect_timeout(),
-        TcpStream::connect(&target.address),
+        crate::connect::tcp(&target.address),
     )
     .await
     .context("target connection timed out")?

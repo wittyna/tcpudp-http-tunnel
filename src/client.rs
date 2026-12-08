@@ -21,7 +21,6 @@ use hyper_util::rt::{TokioExecutor, TokioIo, TokioTimer};
 use rustls::pki_types::ServerName;
 use tokio::{
     io::{AsyncRead, AsyncReadExt, AsyncWrite, AsyncWriteExt, ReadBuf},
-    net::TcpStream,
     sync::{Mutex, oneshot},
     time::timeout,
 };
@@ -689,7 +688,7 @@ impl Client {
     async fn transport(&self, protocol: Protocol) -> Result<(BoxTransport, Protocol)> {
         timeout(self.inner.config.connect_timeout, async {
             let stream =
-                TcpStream::connect((self.inner.endpoint.host.as_str(), self.inner.endpoint.port))
+                crate::connect::tcp((self.inner.endpoint.host.as_str(), self.inner.endpoint.port))
                     .await
                     .context("connect to tunnel server")?;
             stream.set_nodelay(true)?;
