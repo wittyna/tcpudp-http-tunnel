@@ -425,9 +425,68 @@ async fn udp_idle_releases_shared_limit_despite_heartbeats() {
     f.client.max_connections = 1;
     f.server.udp_idle_timeout_secs = 2;
     f.client.udp_idle_timeout_secs = 2;
+    // A TCP readiness probe would temporarily consume the only permit, even
+    // after its application EOF while transport shutdown is still finishing.
+    // Acquire that permit with the actual first UDP source instead. This test
+    // target acknowledges its readiness probe only once, so queued retries can
+    // never leave additional replies ahead of the real payload assertions.
+    const PROBE: &[u8] = b"fixture acquire sole UDP permit";
+    const ACK: &[u8] = b"fixture sole UDP permit acquired";
+    let target = udp_socket(false);
+    f.server.targets[0].address = target.local_addr().unwrap().to_string();
+    let cancel = f.cancel.clone();
+    f.tasks.spawn(async move {
+        let mut acknowledged = false;
+        let mut data = [0; 1024];
+        loop {
+            let (length, peer) = tokio::select! {
+                _ = cancel.cancelled() => return Ok(()),
+                received = target.recv_from(&mut data) => received?,
+            };
+            if &data[..length] == PROBE {
+                if !acknowledged {
+                    target.send_to(ACK, peer).await?;
+                    acknowledged = true;
+                }
+            } else {
+                target.send_to(&data[..length], peer).await?;
+            }
+        }
+    });
     f.start();
-    f.ready().await;
-    let first = connected(f.forward).await;
+    let first = udp_socket(false);
+    first.connect(f.forward).await.unwrap();
+    timeout(Duration::from_secs(12), async {
+        let mut data = [0; 64];
+        loop {
+            // Windows may report a queued startup ICMP refusal before the
+            // runtime has bound its listener. Only this readiness phase retries.
+            match first.send(PROBE).await {
+                Ok(_) => {}
+                Err(error)
+                    if matches!(
+                        error.kind(),
+                        std::io::ErrorKind::ConnectionRefused | std::io::ErrorKind::ConnectionReset
+                    ) => {}
+                Err(error) => panic!("UDP readiness send failed: {error}"),
+            }
+            match timeout(Duration::from_millis(150), first.recv(&mut data)).await {
+                Ok(Ok(length)) => {
+                    assert_eq!(&data[..length], ACK);
+                    return;
+                }
+                Ok(Err(error))
+                    if matches!(
+                        error.kind(),
+                        std::io::ErrorKind::ConnectionRefused | std::io::ErrorKind::ConnectionReset
+                    ) => {}
+                Ok(Err(error)) => panic!("UDP readiness receive failed: {error}"),
+                Err(_) => {}
+            }
+        }
+    })
+    .await
+    .expect("first UDP source should acquire the shared permit");
     let second = udp_socket(false);
     second.connect(f.forward).await.unwrap();
     second.send(b"blocked").await.unwrap();
