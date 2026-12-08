@@ -3,9 +3,11 @@ mod support {
     pub mod nginx;
 }
 use std::{
+    collections::HashSet,
+    net::SocketAddr,
     path::PathBuf,
     sync::{
-        Arc,
+        Arc, Mutex, OnceLock,
         atomic::{AtomicUsize, Ordering},
     },
     time::Duration,
@@ -27,11 +29,23 @@ use tokio_util::sync::CancellationToken;
 const KEY: &str = "8ac763d1aa42dc700089b21fea439755";
 trait ProxyIo: tokio::io::AsyncRead + tokio::io::AsyncWrite + Unpin + Send {}
 impl<T: tokio::io::AsyncRead + tokio::io::AsyncWrite + Unpin + Send> ProxyIo for T {}
-fn free_port() -> std::net::SocketAddr {
-    std::net::TcpListener::bind("127.0.0.1:0")
-        .unwrap()
-        .local_addr()
-        .unwrap()
+fn reserve_listener() -> std::net::TcpListener {
+    // Never reuse a fixture's address within this test process. Even after its
+    // reservation is handed off, another fixture's :0 echo/proxy listener must
+    // not take that address before runtime::run finishes preparing its sockets.
+    static USED: OnceLock<Mutex<HashSet<SocketAddr>>> = OnceLock::new();
+    let mut used = USED.get_or_init(Mutex::default).lock().unwrap();
+    loop {
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        if used.insert(listener.local_addr().unwrap()) {
+            return listener;
+        }
+    }
+}
+fn test_listener() -> TcpListener {
+    let listener = reserve_listener();
+    listener.set_nonblocking(true).unwrap();
+    TcpListener::from_std(listener).unwrap()
 }
 struct Fixture {
     server: Config,
@@ -42,6 +56,8 @@ struct Fixture {
     cancel: CancellationToken,
     accepted: Arc<AtomicUsize>,
     files: tempfile::TempDir,
+    reservations: Vec<std::net::TcpListener>,
+    runtime_failures: Arc<Mutex<Vec<String>>>,
 }
 impl Drop for Fixture {
     fn drop(&mut self) {
@@ -51,9 +67,14 @@ impl Drop for Fixture {
 impl Fixture {
     async fn new(protocol: Protocol, tls: bool) -> Self {
         let files = tempfile::tempdir().unwrap();
-        let http = free_port();
-        let forwards = vec![free_port(), free_port()];
-        let reverses = vec![free_port(), free_port()];
+        let reservations: Vec<_> = (0..5).map(|_| reserve_listener()).collect();
+        let addresses: Vec<_> = reservations
+            .iter()
+            .map(|listener| listener.local_addr().unwrap())
+            .collect();
+        let http = addresses[0];
+        let forwards = addresses[1..3].to_vec();
+        let reverses = addresses[3..5].to_vec();
         let server = Config::parse(&format!("mode: 'server'\nauth_key: '{KEY}'\nlisten: '{http}'\nheartbeat_interval: 1s\npeer_timeout: 6s\nconnect_timeout: 2s\n")).unwrap();
         let client = Config::parse(&format!("mode: 'client'\nauth_key: '{KEY}'\nserver: 'http://{http}/tunnel?test=yes'\nheartbeat_interval: 1s\npeer_timeout: 6s\nconnect_timeout: 2s\nreconnect:\n  min_interval: 100ms\n  max_interval: 300ms\n")).unwrap();
         let mut fixture = Self {
@@ -65,6 +86,8 @@ impl Fixture {
             cancel: CancellationToken::new(),
             accepted: Arc::new(AtomicUsize::new(0)),
             files,
+            reservations,
+            runtime_failures: Arc::new(Mutex::new(Vec::new())),
         };
         for (i, prefix) in [(0, b'A'), (1, b'B')] {
             let server_target = fixture.target(prefix).await;
@@ -123,7 +146,7 @@ impl Fixture {
         fixture
     }
     async fn target(&mut self, prefix: u8) -> std::net::SocketAddr {
-        let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let listener = test_listener();
         let address = listener.local_addr().unwrap();
         let cancel = self.cancel.clone();
         let accepted = self.accepted.clone();
@@ -160,12 +183,51 @@ impl Fixture {
         });
         address
     }
+    fn reserve_port(&mut self) -> SocketAddr {
+        let listener = reserve_listener();
+        let address = listener.local_addr().unwrap();
+        self.reservations.push(listener);
+        address
+    }
+    fn release_ports(&mut self, server: bool) {
+        let config = if server { &self.server } else { &self.client };
+        let addresses: HashSet<_> = config
+            .listen
+            .into_iter()
+            .chain(config.listeners.iter().map(|listener| listener.listen))
+            .collect();
+        self.reservations
+            .retain(|listener| !addresses.contains(&listener.local_addr().unwrap()));
+    }
+    fn runtime(
+        &self,
+        config: Config,
+        cancel: CancellationToken,
+    ) -> impl std::future::Future<Output = anyhow::Result<()>> + Send + 'static {
+        let failures = self.runtime_failures.clone();
+        async move {
+            let mode = match config.mode {
+                tcpudp_http_tunnel::config::Mode::Server => "server",
+                tcpudp_http_tunnel::config::Mode::Client => "client",
+            };
+            let result = runtime::run(config, cancel).await;
+            if let Err(error) = &result {
+                let message = format!("{mode} runtime failed: {error:#}");
+                eprintln!("{message}");
+                failures.lock().unwrap().push(message);
+            }
+            result
+        }
+    }
     fn start_server(&mut self, cancel: CancellationToken) {
-        self.tasks.spawn(runtime::run(self.server.clone(), cancel));
+        self.release_ports(true);
+        let running = self.runtime(self.server.clone(), cancel);
+        self.tasks.spawn(running);
     }
     fn start_client(&mut self) {
-        self.tasks
-            .spawn(runtime::run(self.client.clone(), self.cancel.clone()));
+        self.release_ports(false);
+        let running = self.runtime(self.client.clone(), self.cancel.clone());
+        self.tasks.spawn(running);
     }
     fn start(&mut self) {
         self.start_server(self.cancel.clone());
@@ -174,7 +236,7 @@ impl Fixture {
     // Accept TLS normally, but swallow WS Upgrade requests. HTTP POST/H2
     // traffic still reaches the backend, like an intermediary that stalls WS.
     async fn stall_ws_proxy(&mut self, protocol: Protocol) -> Arc<AtomicUsize> {
-        let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let listener = test_listener();
         let address = listener.local_addr().unwrap();
         let upstream = self.server.listen.unwrap();
         let acceptor = self.server.tls_cert.take().map(|cert| {
@@ -238,7 +300,7 @@ impl Fixture {
     // Observe actual negotiation attempts against an HTTP/1-only peer. None
     // records a rejected TLS handshake; Some records the decrypted HTTP prefix.
     async fn observe_h1_proxy(&mut self) -> mpsc::UnboundedReceiver<Option<[u8; 4]>> {
-        let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let listener = test_listener();
         let address = listener.local_addr().unwrap();
         let upstream = self.server.listen.unwrap();
         let acceptor = self.server.tls_cert.take().map(|cert| {
@@ -299,10 +361,12 @@ impl Fixture {
     async fn connected(&self, address: std::net::SocketAddr, prefix: u8) -> TcpStream {
         timeout(Duration::from_secs(12), async {
             loop {
+                let failures = self.runtime_failures.lock().unwrap().clone();
+                assert!(failures.is_empty(), "{}", failures.join("\n"));
                 if let Ok(mut tcp) = TcpStream::connect(address).await
                     && let Ok(Ok(byte)) = timeout(Duration::from_millis(500), tcp.read_u8()).await
                 {
-                    assert_eq!(byte, prefix);
+                    assert_eq!(byte, prefix, "wrong target at {address}");
                     return tcp;
                 }
                 sleep(Duration::from_millis(30)).await;
@@ -321,6 +385,33 @@ impl Fixture {
         .await
         .unwrap();
     }
+}
+#[tokio::test]
+async fn fixture_reserves_listener_ports_until_the_corresponding_runtime_starts() {
+    let mut fixture = Fixture::new(Protocol::Auto, false).await;
+    for address in fixture
+        .server
+        .listen
+        .iter()
+        .chain(&fixture.forwards)
+        .chain(&fixture.reverses)
+    {
+        assert!(
+            std::net::TcpListener::bind(address).is_err(),
+            "fixture did not retain its reservation for {address}"
+        );
+    }
+    fixture.start_server(fixture.cancel.clone());
+    for address in &fixture.forwards {
+        assert!(
+            std::net::TcpListener::bind(address).is_err(),
+            "server startup released the client's reservation for {address}"
+        );
+    }
+    fixture.start_client();
+    check_payload(fixture.connected(fixture.forwards[0], b'A').await).await;
+    check_payload(fixture.connected(fixture.reverses[0], b'C').await).await;
+    fixture.stop().await;
 }
 async fn check_payload(mut stream: TcpStream) {
     let payload: Vec<u8> = (0..512 * 1024).map(|v| v as u8).collect();
@@ -452,7 +543,8 @@ async fn forced_tunnel_protocols_reject_http1_without_fallback_but_auto_connects
             f.start_server(f.cancel.clone());
             let forced_cancel = f.cancel.child_token();
             let _forced_guard = forced_cancel.clone().drop_guard();
-            let forced = tokio::spawn(runtime::run(f.client.clone(), forced_cancel.clone()));
+            f.release_ports(false);
+            let forced = tokio::spawn(f.runtime(f.client.clone(), forced_cancel.clone()));
             let expected = match (forced_protocol, tls) {
                 (TunnelProtocol::Http2, true) => None,
                 (TunnelProtocol::Http2, false) => Some(*b"PRI "),
@@ -574,7 +666,8 @@ async fn second_client_cannot_replace_an_authenticated_client() {
     let mut other = f.client.clone();
     other.listeners.clear();
     let other_cancel = f.cancel.child_token();
-    f.tasks.spawn(runtime::run(other, other_cancel.clone()));
+    let running = f.runtime(other, other_cancel.clone());
+    f.tasks.spawn(running);
     sleep(Duration::from_millis(500)).await;
     existing.write_all(b"still here").await.unwrap();
     let mut data = [0; 10];
@@ -606,7 +699,7 @@ async fn nginx_idle_heartbeats_halfclose_and_restart() {
                 std::fs::write(&cert, generated.cert.pem()).unwrap();
                 std::fs::write(&key, generated.signing_key.serialize_pem()).unwrap();
                 let delayed_target = f.target(b'P').await;
-                let delayed_port = free_port();
+                let delayed_port = f.reserve_port();
                 f.server.targets.push(tcpudp_http_tunnel::config::Target {
                     protocol: tcpudp_http_tunnel::config::Network::Tcp,
                     name: "delayed".into(),
@@ -620,7 +713,7 @@ async fn nginx_idle_heartbeats_halfclose_and_restart() {
                         route: "delayed".into(),
                     });
                 let delayed_reverse_target = f.target(b'P').await;
-                let delayed_reverse_port = free_port();
+                let delayed_reverse_port = f.reserve_port();
                 f.client.targets.push(tcpudp_http_tunnel::config::Target {
                     protocol: tcpudp_http_tunnel::config::Network::Tcp,
                     name: "delayed-reverse".into(),
@@ -759,7 +852,7 @@ async fn nginx_idle_heartbeats_halfclose_and_restart() {
 #[tokio::test]
 async fn target_half_close_does_not_end_client_upload() {
     let mut f = Fixture::new(Protocol::Auto, false).await;
-    let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let listener = test_listener();
     f.server.targets[0].address = listener.local_addr().unwrap().to_string();
     let (done, completed) = tokio::sync::oneshot::channel();
     f.tasks.spawn(async move {

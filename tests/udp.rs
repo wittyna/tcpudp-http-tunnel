@@ -6,7 +6,7 @@ use std::{
     collections::HashSet,
     net::SocketAddr,
     sync::{
-        Arc, Mutex,
+        Arc, Mutex, OnceLock,
         atomic::{AtomicUsize, Ordering},
     },
     time::Duration,
@@ -23,17 +23,49 @@ use tokio::{
 };
 use tokio_util::sync::CancellationToken;
 const KEY: &str = "udp-test-0123456789abcdef0123456789";
-fn port() -> SocketAddr {
-    std::net::UdpSocket::bind("127.0.0.1:0")
-        .unwrap()
-        .local_addr()
-        .unwrap()
+static USED_ADDRESSES: OnceLock<Mutex<HashSet<SocketAddr>>> = OnceLock::new();
+fn reserve_tcp() -> std::net::TcpListener {
+    let mut used = USED_ADDRESSES.get_or_init(Mutex::default).lock().unwrap();
+    loop {
+        let socket = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        if used.insert(socket.local_addr().unwrap()) {
+            return socket;
+        }
+    }
 }
-fn http_port() -> SocketAddr {
-    std::net::TcpListener::bind("127.0.0.1:0")
-        .unwrap()
-        .local_addr()
-        .unwrap()
+fn reserve_udp(ipv6: bool) -> std::net::UdpSocket {
+    let mut used = USED_ADDRESSES.get_or_init(Mutex::default).lock().unwrap();
+    loop {
+        let socket =
+            std::net::UdpSocket::bind(if ipv6 { "[::1]:0" } else { "127.0.0.1:0" }).unwrap();
+        if used.insert(socket.local_addr().unwrap()) {
+            return socket;
+        }
+    }
+}
+fn reserve_tcp_udp() -> (std::net::TcpListener, std::net::UdpSocket) {
+    let mut used = USED_ADDRESSES.get_or_init(Mutex::default).lock().unwrap();
+    loop {
+        let udp = std::net::UdpSocket::bind("127.0.0.1:0").unwrap();
+        let address = udp.local_addr().unwrap();
+        if used.contains(&address) {
+            continue;
+        }
+        if let Ok(tcp) = std::net::TcpListener::bind(address) {
+            used.insert(address);
+            return (tcp, udp);
+        }
+    }
+}
+fn udp_socket(ipv6: bool) -> UdpSocket {
+    let socket = reserve_udp(ipv6);
+    socket.set_nonblocking(true).unwrap();
+    UdpSocket::from_std(socket).unwrap()
+}
+fn tcp_listener() -> TcpListener {
+    let socket = reserve_tcp();
+    socket.set_nonblocking(true).unwrap();
+    TcpListener::from_std(socket).unwrap()
 }
 
 struct Fixture {
@@ -46,6 +78,10 @@ struct Fixture {
     files: tempfile::TempDir,
     peers: Arc<Mutex<HashSet<SocketAddr>>>,
     packets: Arc<AtomicUsize>,
+    forbidden_packets: Arc<AtomicUsize>,
+    ready: SocketAddr,
+    tcp_reservations: Vec<std::net::TcpListener>,
+    udp_reservations: Vec<std::net::UdpSocket>,
 }
 impl Drop for Fixture {
     fn drop(&mut self) {
@@ -54,9 +90,14 @@ impl Drop for Fixture {
 }
 impl Fixture {
     async fn new(mode: &str) -> Self {
-        let http = http_port();
-        let forward = port();
-        let reverse = port();
+        // Hold runtime addresses while target sockets are created, and never
+        // recycle a test address during this process's remaining fixtures.
+        let tcp_reservations = vec![reserve_tcp(), reserve_tcp()];
+        let udp_reservations = vec![reserve_udp(false), reserve_udp(false)];
+        let http = tcp_reservations[0].local_addr().unwrap();
+        let ready = tcp_reservations[1].local_addr().unwrap();
+        let forward = udp_reservations[0].local_addr().unwrap();
+        let reverse = udp_reservations[1].local_addr().unwrap();
         let common = format!(
             "auth_key: '{KEY}'\nheartbeat_interval: 1s\npeer_timeout: 6s\nconnect_timeout: 2s\nudp_idle_timeout: 30s\n"
         );
@@ -72,6 +113,10 @@ impl Fixture {
             files: tempfile::tempdir().unwrap(),
             peers: Arc::new(Mutex::new(HashSet::new())),
             packets: Arc::new(AtomicUsize::new(0)),
+            forbidden_packets: Arc::new(AtomicUsize::new(0)),
+            ready,
+            tcp_reservations,
+            udp_reservations,
         };
         let target = f.echo(false).await;
         let reverse_target = f.echo(false).await;
@@ -99,6 +144,41 @@ impl Fixture {
                 route: "udp-reverse".into(),
                 protocol: Network::Udp,
             });
+        // A TCP probe observes the same authenticated control session without
+        // adding UDP retries, source sockets, or packets to the UDP assertions.
+        let readiness = tcp_listener();
+        let readiness_target = readiness.local_addr().unwrap();
+        let cancel = f.cancel.clone();
+        f.tasks.spawn(async move {
+            loop {
+                let (mut socket, _) = tokio::select! {
+                    _ = cancel.cancelled() => return Ok(()),
+                    accepted = readiness.accept() => accepted?,
+                };
+                let echo = async {
+                    let mut bytes = Vec::new();
+                    socket.read_to_end(&mut bytes).await?;
+                    socket.write_all(&bytes).await?;
+                    socket.shutdown().await
+                };
+                tokio::select! {
+                    _ = cancel.cancelled() => return Ok(()),
+                    _ = echo => {},
+                }
+            }
+        });
+        f.server.targets.push(tcpudp_http_tunnel::config::Target {
+            name: "fixture-ready".into(),
+            address: readiness_target.to_string(),
+            protocol: Network::Tcp,
+        });
+        f.client
+            .listeners
+            .push(tcpudp_http_tunnel::config::Listener {
+                listen: ready,
+                route: "fixture-ready".into(),
+                protocol: Network::Tcp,
+            });
         let tls = mode.starts_with("wss") || mode.starts_with("https");
         f.server.tunnel_protocol = if mode.ends_with('2') {
             TunnelProtocol::Http2
@@ -123,11 +203,12 @@ impl Fixture {
         f
     }
     async fn echo(&mut self, multiple: bool) -> SocketAddr {
-        let socket = UdpSocket::bind("127.0.0.1:0").await.unwrap();
+        let socket = udp_socket(false);
         let addr = socket.local_addr().unwrap();
         let cancel = self.cancel.clone();
         let peers = self.peers.clone();
         let packets = self.packets.clone();
+        let forbidden = self.forbidden_packets.clone();
         self.tasks.spawn(async move {
             let mut buffer = vec![0; 65_536];
             loop { tokio::select! {
@@ -135,6 +216,7 @@ impl Fixture {
                 result = socket.recv_from(&mut buffer) => {
                     let (len, peer) = result?;
                     peers.lock().unwrap().insert(peer); packets.fetch_add(1, Ordering::SeqCst);
+                    if &buffer[..len] == b"must not replay" { forbidden.fetch_add(1, Ordering::SeqCst); }
                     socket.send_to(&buffer[..len], peer).await?;
                     if multiple { socket.send_to(b"second", peer).await?; socket.send_to(&[], peer).await?; }
                 }
@@ -142,13 +224,62 @@ impl Fixture {
         });
         addr
     }
+    fn release_ports(&mut self, server: bool) {
+        let config = if server { &self.server } else { &self.client };
+        let tcp_addresses: HashSet<_> = config
+            .listen
+            .into_iter()
+            .chain(
+                config
+                    .listeners
+                    .iter()
+                    .filter(|rule| rule.protocol == Network::Tcp)
+                    .map(|rule| rule.listen),
+            )
+            .collect();
+        let udp_addresses: HashSet<_> = config
+            .listeners
+            .iter()
+            .filter(|rule| rule.protocol == Network::Udp)
+            .map(|rule| rule.listen)
+            .collect();
+        self.tcp_reservations
+            .retain(|socket| !tcp_addresses.contains(&socket.local_addr().unwrap()));
+        self.udp_reservations
+            .retain(|socket| !udp_addresses.contains(&socket.local_addr().unwrap()));
+    }
     fn start(&mut self) {
         self.start_server(self.cancel.clone());
+        self.start_client();
+    }
+    fn start_server(&mut self, cancel: CancellationToken) {
+        self.release_ports(true);
+        self.tasks.spawn(runtime::run(self.server.clone(), cancel));
+    }
+    fn start_client(&mut self) {
+        self.release_ports(false);
         self.tasks
             .spawn(runtime::run(self.client.clone(), self.cancel.clone()));
     }
-    fn start_server(&mut self, cancel: CancellationToken) {
-        self.tasks.spawn(runtime::run(self.server.clone(), cancel));
+    async fn ready(&self) {
+        timeout(Duration::from_secs(12), async {
+            loop {
+                let probe = async {
+                    let mut socket = TcpStream::connect(self.ready).await?;
+                    socket.write_all(b"UDP fixture ready").await?;
+                    socket.shutdown().await?;
+                    let mut response = Vec::new();
+                    socket.read_to_end(&mut response).await?;
+                    Ok::<_, std::io::Error>(response == b"UDP fixture ready")
+                };
+                if let Ok(Ok(true)) = timeout(Duration::from_secs(3), probe).await {
+                    return;
+                }
+                sleep(Duration::from_millis(25)).await;
+            }
+        })
+        .await
+        .expect("authenticated TCP readiness route did not become ready");
     }
     async fn stop(mut self) {
         self.cancel.cancel();
@@ -162,26 +293,18 @@ impl Fixture {
     }
 }
 async fn connected(address: SocketAddr) -> UdpSocket {
-    let socket = UdpSocket::bind(if address.is_ipv4() {
-        "127.0.0.1:0"
-    } else {
-        "[::1]:0"
-    })
-    .await
-    .unwrap();
+    let socket = udp_socket(address.is_ipv6());
     socket.connect(address).await.unwrap();
-    timeout(Duration::from_secs(12), async {
-        let mut buf = [0; 64];
-        loop {
-            socket.send(b"ready").await.unwrap();
-            if let Ok(Ok(5)) = timeout(Duration::from_millis(150), socket.recv(&mut buf)).await {
-                assert_eq!(&buf[..5], b"ready");
-                break;
-            }
-        }
-    })
-    .await
-    .expect("UDP authenticated route should become ready");
+    // Fixture::ready has already observed control-session authentication. Send
+    // exactly one datagram while this source's data tunnel is established: a
+    // retry here could leave extra echoed probes ahead of real test payloads.
+    socket.send(b"ready").await.unwrap();
+    let mut buf = [0; 64];
+    let length = timeout(Duration::from_secs(12), socket.recv(&mut buf))
+        .await
+        .expect("UDP authenticated route should become ready")
+        .unwrap();
+    assert_eq!(&buf[..length], b"ready");
     socket
 }
 async fn exchange(socket: &UdpSocket, data: &[u8]) {
@@ -199,6 +322,7 @@ async fn udp_all_transports_boundaries_sources_and_reverse() {
     for mode in ["ws", "wss", "http1", "http2", "https1", "https2"] {
         let mut f = Fixture::new(mode).await;
         f.start();
+        f.ready().await;
         let forward = connected(f.forward).await;
         let reverse = connected(f.reverse).await;
         let observed = f.peers.lock().unwrap().len();
@@ -237,9 +361,14 @@ async fn udp_all_transports_boundaries_sources_and_reverse() {
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
 async fn udp_tcp_same_port_and_multiple_target_replies() {
     let mut f = Fixture::new("wss").await;
+    let (tcp_reservation, udp_reservation) = reserve_tcp_udp();
+    f.forward = udp_reservation.local_addr().unwrap();
+    f.client.listeners[0].listen = f.forward;
+    f.tcp_reservations.push(tcp_reservation);
+    f.udp_reservations.push(udp_reservation);
     let echo = f.echo(true).await;
     f.server.targets[0].address = echo.to_string();
-    let tcp = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let tcp = tcp_listener();
     let target = tcp.local_addr().unwrap();
     let cancel = f.cancel.clone();
     f.tasks.spawn(async move { tokio::select! { _ = cancel.cancelled() => Ok(()), result = async {
@@ -259,6 +388,7 @@ async fn udp_tcp_same_port_and_multiple_target_replies() {
         address: target.to_string(),
     });
     f.start();
+    f.ready().await;
     let udp = connected(f.forward).await;
     let mut data = [0; 64];
     assert_eq!(
@@ -296,8 +426,9 @@ async fn udp_idle_releases_shared_limit_despite_heartbeats() {
     f.server.udp_idle_timeout_secs = 2;
     f.client.udp_idle_timeout_secs = 2;
     f.start();
+    f.ready().await;
     let first = connected(f.forward).await;
-    let second = UdpSocket::bind("127.0.0.1:0").await.unwrap();
+    let second = udp_socket(false);
     second.connect(f.forward).await.unwrap();
     second.send(b"blocked").await.unwrap();
     let mut data = [0; 64];
@@ -321,8 +452,8 @@ async fn udp_reconnect_new_association_no_replay() {
     let mut f = Fixture::new("wss").await;
     let first_server = f.cancel.child_token();
     f.start_server(first_server.clone());
-    f.tasks
-        .spawn(runtime::run(f.client.clone(), f.cancel.clone()));
+    f.start_client();
+    f.ready().await;
     let socket = connected(f.forward).await;
     exchange(&socket, b"before restart").await;
     first_server.cancel();
@@ -331,9 +462,12 @@ async fn udp_reconnect_new_association_no_replay() {
     sleep(Duration::from_millis(300)).await;
     let before = f.packets.load(Ordering::SeqCst);
     f.start_server(f.cancel.clone());
-    sleep(Duration::from_millis(500)).await;
+    f.ready().await;
     assert_eq!(f.packets.load(Ordering::SeqCst), before);
+    assert_eq!(f.forbidden_packets.load(Ordering::SeqCst), 0);
     exchange(&socket, b"after restart").await;
+    assert_eq!(f.packets.load(Ordering::SeqCst), before + 1);
+    assert_eq!(f.forbidden_packets.load(Ordering::SeqCst), 0);
     assert!(f.peers.lock().unwrap().len() >= 2);
     f.stop().await;
 }
@@ -348,7 +482,7 @@ async fn udp_wrong_key_unknown_route_and_protocol_mismatch_rejected() {
             _ => f.server.targets[0].protocol = Network::Tcp,
         }
         f.start();
-        let socket = UdpSocket::bind("127.0.0.1:0").await.unwrap();
+        let socket = udp_socket(false);
         socket.connect(f.forward).await.unwrap();
         sleep(Duration::from_millis(300)).await;
         for _ in 0..3 {
@@ -369,12 +503,11 @@ async fn udp_wrong_key_unknown_route_and_protocol_mismatch_rejected() {
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
 async fn udp_ipv6_target_and_maximum_datagram() {
     let mut f = Fixture::new("ws").await;
-    f.forward = std::net::UdpSocket::bind("[::1]:0")
-        .unwrap()
-        .local_addr()
-        .unwrap();
+    let reservation = reserve_udp(true);
+    f.forward = reservation.local_addr().unwrap();
+    f.udp_reservations.push(reservation);
     f.client.listeners[0].listen = f.forward;
-    let target = UdpSocket::bind("[::1]:0").await.unwrap();
+    let target = udp_socket(true);
     f.server.targets[0].address = target.local_addr().unwrap().to_string();
     let cancel = f.cancel.clone();
     f.tasks.spawn(async move { let mut data = vec![0; 65536]; loop { tokio::select! {
@@ -382,6 +515,7 @@ async fn udp_ipv6_target_and_maximum_datagram() {
         r = target.recv_from(&mut data) => { let (len, peer) = r?; target.send_to(&data[..len],peer).await?; }
     } } });
     f.start();
+    f.ready().await;
     let socket = connected(f.forward).await;
     // macOS limits UDP datagrams to net.inet.udp.maxdgram (normally 9216);
     // the Linux verification exercises the full protocol maximum over real sockets.
@@ -453,6 +587,7 @@ async fn udp_nginx_two_hops_idle_and_http_fallback() {
         .unwrap();
         f.client.server = Some(format!("https://localhost:{}/helloworld", address.port()));
         f.start();
+        f.ready().await;
         let socket = connected(f.forward).await;
         let reverse = connected(f.reverse).await;
         sleep(Duration::from_secs(5)).await;
@@ -467,7 +602,7 @@ async fn udp_nginx_two_hops_idle_and_http_fallback() {
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
 async fn udp_lost_application_packet_does_not_block_following_packets() {
     let mut f = Fixture::new("wss").await;
-    let target = UdpSocket::bind("127.0.0.1:0").await.unwrap();
+    let target = udp_socket(false);
     f.server.targets[0].address = target.local_addr().unwrap().to_string();
     let cancel = f.cancel.clone();
     f.tasks.spawn(async move {
@@ -481,6 +616,7 @@ async fn udp_lost_application_packet_does_not_block_following_packets() {
         } }
     });
     f.start();
+    f.ready().await;
     let socket = connected(f.forward).await;
     socket.send(b"intentionally dropped").await.unwrap();
     exchange(&socket, b"next datagram").await;
