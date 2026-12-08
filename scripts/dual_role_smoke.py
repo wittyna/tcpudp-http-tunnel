@@ -1,6 +1,6 @@
 """Exercise a packaged binary: both TCP/UDP directions and manual reload in one process.
 
-Uses only the Python standard library on macOS or Linux. The production executable
+Uses only the Python standard library on macOS, Linux or Windows. The production executable
 has no Python dependency; this is a release verification tool.
 """
 import argparse
@@ -50,6 +50,28 @@ def unused_port(kind):
     with socket.socket(type=kind) as connection:
         connection.bind(('127.0.0.1', 0))
         return connection.getsockname()[1]
+
+
+@contextlib.contextmanager
+def signal_console():
+    """Windows control events require the sender and child to share a console."""
+    allocated = False
+    if os.name == 'nt':
+        import ctypes
+        kernel = ctypes.WinDLL('kernel32', use_last_error=True)
+        if kernel.GetConsoleCP() == 0:
+            if not kernel.AllocConsole():
+                raise ctypes.WinError(ctypes.get_last_error())
+            allocated = True
+    try:
+        yield
+    finally:
+        if allocated:
+            kernel.FreeConsole()
+
+
+def reload_process(process):
+    process.send_signal(signal.CTRL_BREAK_EVENT if os.name == 'nt' else signal.SIGHUP)
 
 
 def stop(process):
@@ -160,11 +182,11 @@ def run(binary, scratch):
         key_file = scratch / 'secrets/shared.key'
         key_file.parent.mkdir()
         key = subprocess.check_output([str(binary), '--generate-key'], text=True).strip()
-        key_file.write_text(key + '\n')
+        key_file.write_text(key + '\n', encoding='utf-8', newline='\n')
         key_file.chmod(0o600)
         config = scratch / 'service.yml'
         current = document(http_port, forwards, [target.server_address[1] for target in servers])
-        config.write_text(current)
+        config.write_text(current, encoding='utf-8', newline='\n')
         config.chmod(0o600)
         other_cwd = scratch / 'other-cwd'
         other_cwd.mkdir()
@@ -173,13 +195,14 @@ def run(binary, scratch):
                                  capture_output=True, text=True)
         assert checked.returncode == 0, checked.stderr
         log_path = scratch / 'service.log'
-        log = log_path.open('w')
+        log = log_path.open('w', encoding='utf-8', newline='\n')
         process = subprocess.Popen([str(binary), '--config', str(config)], cwd=other_cwd,
                                    env={**os.environ, 'RUST_LOG': 'info', 'NO_COLOR': '1'},
-                                   stdout=log, stderr=subprocess.STDOUT)
+                                   stdout=log, stderr=subprocess.STDOUT,
+                                   creationflags=subprocess.CREATE_NEW_PROCESS_GROUP if os.name == 'nt' else 0)
 
         def count(message):
-            return log_path.read_text().count(message)
+            return log_path.read_text(encoding='utf-8').count(message)
 
         def routes():
             with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
@@ -189,57 +212,60 @@ def run(binary, scratch):
                     task.result(timeout=20)
 
         until(lambda: count('authenticated server connected') >= 1, process)
-        assert 'using WebSocket' in log_path.read_text()
+        assert 'using WebSocket' in log_path.read_text(encoding='utf-8')
         routes()
         authenticated_before = count('authenticated server connected')
         started_before = count('instance started')
         current = current.replace('heartbeat_interval: 15s', 'heartbeat_interval: 16s')
         next_config = config.with_name('next.yml')
-        next_config.write_text(current)
+        next_config.write_text(current, encoding='utf-8', newline='\n')
         next_config.chmod(0o600)
         next_config.replace(config)
         time.sleep(3)  # exceeds the removed 1–2 second automatic reload interval
         assert process.poll() is None
         assert count('authenticated server connected') == authenticated_before
-        assert count('instance started') == started_before, 'saved YAML was applied without SIGHUP'
+        assert count('instance started') == started_before, 'saved YAML was applied without a manual reload signal'
         routes()
-        process.send_signal(signal.SIGHUP)
+        reload_process(process)
         until(lambda: count('authenticated server connected') > authenticated_before, process)
         routes()
 
         # Reload a new key from the same relative path, with unchanged YAML bytes.
         authenticated_before = count('authenticated server connected')
         second_key = subprocess.check_output([str(binary), '--generate-key'], text=True).strip()
-        key_file.write_text(second_key + '\r\n')
-        process.send_signal(signal.SIGHUP)
+        key_file.write_text(second_key + '\r\n', encoding='utf-8', newline='\n')
+        reload_process(process)
         until(lambda: count('authenticated server connected') > authenticated_before, process)
         routes()
 
         # A malformed reload must leave real forward/reverse TCP and UDP traffic working.
         rejected_before = count('configuration reload rejected')
-        config.write_text('instances: [invalid\n')
+        config.write_text('instances: [invalid\n', encoding='utf-8', newline='\n')
         rejected = subprocess.run([str(binary), '--config', str(config), '--check'], cwd=other_cwd,
                                   capture_output=True, text=True)
         assert rejected.returncode != 0
         assert key not in rejected.stderr and second_key not in rejected.stderr
-        process.send_signal(signal.SIGHUP)
+        reload_process(process)
         until(lambda: count('configuration reload rejected') > rejected_before, process)
         routes()
-        config.write_text(current)
+        config.write_text(current, encoding='utf-8', newline='\n')
         requested_before = count('configuration reload requested')
-        process.send_signal(signal.SIGHUP)
+        reload_process(process)
         until(lambda: count('configuration reload requested') > requested_before, process)
         routes()
         process.terminate()
-        assert process.wait(timeout=8) == 0
+        status = process.wait(timeout=8)
+        if os.name != 'nt':
+            assert status == 0
         print('PASS: same packaged executable ran server and client simultaneously in ONE process; '
               'real forward/reverse TCP 64 KiB binary echo with half-close and UDP empty/short/1280-byte datagrams; '
-              'relative auth_key_file; saved YAML stayed inactive for 3 seconds; same-port SIGHUP reload; '
-              'key-file rotation with unchanged YAML; invalid YAML retained working TCP/UDP routes; clean SIGTERM')
+              'relative auth_key_file; saved YAML stayed inactive for 3 seconds; same-port manual reload; '
+              'key-file rotation with unchanged YAML; invalid YAML retained working TCP/UDP routes; '
+              + ('Windows Ctrl+Break reload and process cleanup' if os.name == 'nt' else 'SIGHUP reload and clean SIGTERM'))
     except Exception:
         if log is not None:
             log.flush()
-            print((scratch / 'service.log').read_text())
+            print((scratch / 'service.log').read_text(encoding='utf-8'))
         raise
     finally:
         stop(process)
@@ -260,7 +286,7 @@ def main():
     binary = args.binary.resolve(strict=True)
     if args.scratch:
         args.scratch.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(prefix='dual-role-smoke-', dir=args.scratch) as temporary:
+    with signal_console(), tempfile.TemporaryDirectory(prefix='dual-role-smoke-', dir=args.scratch) as temporary:
         run(binary, Path(temporary).resolve())
 
 

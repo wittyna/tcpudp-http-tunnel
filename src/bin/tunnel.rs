@@ -7,10 +7,10 @@ use tokio_util::sync::CancellationToken;
 #[derive(Parser)]
 #[command(
     version,
-    about = "Authenticated multi-port TCP/UDP forwarding over WS(S) or HTTP(S); multiple clients and servers in one process; manual YAML reload via SIGHUP"
+    about = "Authenticated multi-port TCP/UDP forwarding over WS(S) or HTTP(S); multiple clients and servers in one process; manual YAML reload via SIGHUP (Unix) or Ctrl+Break (Windows)"
 )]
 struct Args {
-    /// YAML (.yml/.yaml) configuration. Send SIGHUP to reload; saving alone has no effect. Key and certificate paths are relative to this file.
+    /// YAML (.yml/.yaml) configuration. Reload with SIGHUP (Unix) or Ctrl+Break (Windows); saving alone has no effect. Key and certificate paths are relative to this file.
     #[arg(short, long, required_unless_present = "generate_key")]
     config: Option<PathBuf>,
     /// Generate a cryptographically random shared key and exit.

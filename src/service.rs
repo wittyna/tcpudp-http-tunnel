@@ -306,12 +306,15 @@ async fn read(path: PathBuf) -> Result<String> {
         .context("read configuration task")?
 }
 
-/// Load once at startup, then reload configuration and TLS files only on SIGHUP.
+/// Load once at startup, then reload only on SIGHUP (Unix) or Ctrl+Break (Windows).
 /// Health checks use accepted in-memory templates and never read configuration files.
 pub async fn run(path: PathBuf, shutdown: CancellationToken) -> Result<()> {
     #[cfg(unix)]
     let mut hangup = tokio::signal::unix::signal(tokio::signal::unix::SignalKind::hangup())
         .context("install SIGHUP handler")?;
+    #[cfg(windows)]
+    let mut console_break =
+        tokio::signal::windows::ctrl_break().context("install Ctrl+Break reload handler")?;
     let child = shutdown.child_token();
     let _guard = child.clone().drop_guard();
     let source = tokio::select! {
@@ -337,7 +340,9 @@ pub async fn run(path: PathBuf, shutdown: CancellationToken) -> Result<()> {
     loop {
         #[cfg(unix)]
         let reload_signal = hangup.recv();
-        #[cfg(not(unix))]
+        #[cfg(windows)]
+        let reload_signal = console_break.recv();
+        #[cfg(not(any(unix, windows)))]
         let reload_signal = std::future::pending::<Option<()>>();
         tokio::select! {
             biased;

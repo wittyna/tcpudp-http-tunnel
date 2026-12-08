@@ -4,12 +4,12 @@ import os
 import subprocess
 
 from release_package import native_platform
-from release_support import ROOT, TARGET
+from release_support import ROOT, TARGET, PLATFORMS
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--platform', nargs='+', choices=('native', 'linux-amd64', 'macos-arm64'), default=['native'])
+    parser.add_argument('--platform', nargs='+', choices=('native', *PLATFORMS), default=['native'])
     parser.add_argument('--tests', action='store_true', help='Also build test executables for platform verification')
     args = parser.parse_args()
     selected = list(dict.fromkeys(native_platform() if p == 'native' else p for p in args.platform))
@@ -18,16 +18,19 @@ def main():
     if local_tools.is_dir():
         env['PATH'] = str(local_tools) + os.pathsep + env.get('PATH', '')
     for platform_name in selected:
-        command = ['cargo', 'zigbuild' if platform_name == 'linux-amd64' else 'build',
+        command = ['cargo', 'zigbuild' if platform_name == 'linux-amd64' and native_platform() != 'linux-amd64' else 'build',
                    '--release', '--locked', '--bin', 'tcpudp-http-tunnel']
         if platform_name == 'linux-amd64':
             command += ['--target', TARGET]
-        elif native_platform() != 'macos-arm64':
-            raise SystemExit('macOS ARM64 builds require the configured macOS ARM64 build host')
+        elif native_platform() != platform_name:
+            raise SystemExit(f'{platform_name} builds require a matching native build host')
         if args.tests:
             command += ['--tests']
+        build_env = env.copy()
+        if platform_name == 'windows-amd64' and 'target-feature=+crt-static' not in build_env.get('RUSTFLAGS', ''):
+            build_env['RUSTFLAGS'] = (build_env.get('RUSTFLAGS', '') + ' -C target-feature=+crt-static').strip()
         print(f'Building {platform_name}: one tcpudp-http-tunnel for both roles', flush=True)
-        subprocess.run(command, cwd=ROOT, env=env, check=True)
+        subprocess.run(command, cwd=ROOT, env=build_env, check=True)
 
 
 if __name__ == '__main__':

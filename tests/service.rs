@@ -17,8 +17,11 @@ use tokio::{
 const KEY: &str = "service-test-0123456789abcdef0123456789";
 const MESSAGE: &[u8; 8] = b"reload!!";
 const LIMIT: Duration = Duration::from_secs(15);
+#[cfg(unix)]
 const APPLIED: &str = "service configuration applied";
+#[cfg(unix)]
 const REJECTED: &str = "configuration reload rejected; active instances retained";
+#[cfg(unix)]
 const READ_FAILED: &str = "configuration read failed; active instances retained";
 
 fn binary() -> PathBuf {
@@ -77,6 +80,7 @@ impl Process {
             _files: files,
         }
     }
+    #[cfg(unix)]
     fn replace(&self, source: &str) {
         // Match editors that save by replacing the inode, not an in-place write.
         let pending = self.path.with_extension("pending");
@@ -289,6 +293,7 @@ async fn exchange(stream: &mut TcpStream, marker: u8) -> std::io::Result<()> {
     }
     Ok(())
 }
+#[cfg(unix)]
 async fn persistent_ok(stream: &mut TcpStream, marker: u8) {
     timeout(Duration::from_secs(3), exchange(stream, marker))
         .await
@@ -335,6 +340,7 @@ async fn udp_ready(address: SocketAddr, marker: u8) {
     .await
     .unwrap_or_else(|_| panic!("UDP forwarding never became ready at {address}"));
 }
+#[cfg(unix)]
 async fn closed(address: SocketAddr) {
     timeout(LIMIT, async {
         loop {

@@ -1,6 +1,6 @@
 [package]
 name = "tcpudp-http-tunnel"
-version = "0.6.1"
+version = "0.6.2"
 edition = "2024"
 autobins = false
 description = "Authenticated bidirectional multi-port TCP/UDP tunnels over WS/WSS, HTTP/2 or HTTP/1.1"
