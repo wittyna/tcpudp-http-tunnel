@@ -26,6 +26,7 @@ DEPLOY_TEMPLATES = (
 def shared_inputs():
     files = {s: ROOT / s for s in (
         'Cargo.toml', 'Cargo.lock', 'README.md', 'QUICKSTART.md', '.gitignore',
+        'docs/assets/tunnel-overview.svg',
         *CONFIG_TEMPLATES, *DEPLOY_TEMPLATES)}
     for directory, suffix in (('src', '.rs'), ('tests', '.rs'), ('examples', '.rs'), ('scripts', '.py')):
         for path in (ROOT / directory).rglob('*' + suffix):

@@ -55,7 +55,7 @@ sudo journalctl -u tcpudp-http-tunnel -f
 
 每层传递 WS Upgrade/Connection 头，并关闭 HTTP 回退的请求和响应缓冲，并将读写超时设得大于心跳周期，参见 `deploy/nginx-chain.conf` 和 `deploy/ingress-nginx.yaml`。示例心跳 15 秒、代理超时 60 秒；心跳是隧道帧，不会进入业务 TCP 数据。代理强制关闭连接后客户端会重连，原有 TCP 会话仍会断开。多个后端实例需按 `X-Tunnel-Client` 保持同后端亲和。跨不可信网络使用 HTTPS。
 
-完整参数与路由关系见 `README.md`。本次平台构建和验证记录见 `BUILD-INFO.txt`。
+完整参数见 [`config/full.yml`](../config/full.yml)，路由关系见 [README.md](../README.md)。本次平台构建和验证记录见 `BUILD-INFO.txt`。
 
 同一程序还支持 UDP 业务转发。配置见 `deploy/UDP.md`；已有 TCP 规则省略业务 `protocol` 时继续按 TCP 工作。
 
