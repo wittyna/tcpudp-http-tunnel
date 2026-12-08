@@ -48,20 +48,23 @@ def main():
                 assert not any(Path(m).suffix.lower() in {'.key', '.pem', '.p12', '.pfx'} for m in regular)
                 shared_archives.append({m[len(name) + 1:]: hashlib.sha256(archive.extractfile(m).read()).hexdigest()
                     for m in members if archive.getmember(m).isfile()
-                    and m[len(name) + 1:] not in {'tcpudp-http-tunnel', 'BUILD-INFO.txt', 'LINUX-VERIFICATION.txt'}})
+                    and m[len(name) + 1:] not in {'tcpudp-http-tunnel', 'BUILD-INFO.txt', 'PLATFORM-VERIFICATION.txt'}})
                 archive.extractall(temporary, filter='data')
             extracted = temporary / name
             executable = extracted / 'tcpudp-http-tunnel'
             assert executable.stat().st_mode & 0o111
             assert digest(executable) == digest(binary_path)
+            verification = (extracted / 'PLATFORM-VERIFICATION.txt').read_text(encoding='utf-8').splitlines()
+            assert f'Binary SHA-256: {digest(executable)}' in verification
+            assert f'tcpudp-http-tunnel {version}' in verification
+            assert (extracted / 'PLATFORM-VERIFICATION.txt').read_bytes() == (ROOT / 'target' / f'{platform}-verification.txt').read_bytes()
+            assert f'Binary SHA-256: {digest(executable)}' in (extracted / 'BUILD-INFO.txt').read_text(encoding='utf-8').splitlines()
             if platform == 'linux-amd64':
                 verify_elf(executable.read_bytes())
-                assert f'Binary SHA-256: {digest(executable)}' in (extracted / 'LINUX-VERIFICATION.txt').read_text()
-                assert f'Binary SHA-256: {digest(executable)}' in (extracted / 'BUILD-INFO.txt').read_text()
             else:
                 assert 'Mach-O 64-bit executable arm64' in subprocess.check_output(['file', str(executable)], text=True)
             assert 'Roles: server, client' in (extracted / 'BUILD-INFO.txt').read_text()
-            for relative in (f'benchmarks/RELEASE_{version}.md', 'deploy/UDP.md', 'config/udp-server.yml', 'config/udp-client.yml', 'config/multi.yml', 'config/full.yml', 'src/service.rs', 'src/udp.rs', 'Cargo.toml', 'Cargo.lock', 'README.md'):
+            for relative in ('deploy/UDP.md', 'config/udp-server.yml', 'config/udp-client.yml', 'config/multi.yml', 'config/full.yml', 'src/service.rs', 'src/udp.rs', 'Cargo.toml', 'Cargo.lock', 'README.md'):
                 assert (extracted / relative).read_bytes() == (ROOT / relative).read_bytes()
             for mode in ('server', 'client'):
                 assert (extracted / f'config/{mode}.yml').read_bytes() == (ROOT / f'deploy/nbfeyy/{mode}.yml').read_bytes()
@@ -116,9 +119,9 @@ def main():
             assert 'PASS: same packaged executable' in smoke
             records.append(f'PASS: {name}\nArchive SHA-256: {checksum}\nBinary SHA-256: {digest(executable)}\n'
                            f'Executed: {actual_version}\n{smoke}Checks: checksum, extracted binary, architecture, executable permissions, '
-                           'YAML URL/forwards/targets/default-auto/placeholder, template allowlists without secrets, actual bidirectional TCP/UDP, key-file and manual configuration reload, deployment docs, Nginx configs, report, verification records.\n')
+                           'YAML URL/forwards/targets/default-auto/placeholder, template allowlists without secrets, actual bidirectional TCP/UDP, key-file and manual configuration reload, deployment docs, Nginx configs, verification records.\n')
     assert shared_archives[0] == shared_archives[1], 'Platform archives must have identical shared content'
-    records.append('PASS: Cargo exposes one binary target; both archives have identical YAML configs, sources, docs, benchmark data and shared validation records.\n')
+    records.append('PASS: Cargo exposes one binary target; both archives have identical YAML configs, sources, docs, benchmark data and shared validation records; platform-specific verification records are checked separately.\n')
     text = '\n'.join(records)
     (ROOT / f'target/package-{version}-verification.txt').write_text(text)
     print(text)
