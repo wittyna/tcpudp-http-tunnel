@@ -18,8 +18,11 @@ def main():
         result = process.wait()
     if result and os.environ.get('GITHUB_ACTIONS') == 'true':
         message = re.sub(r'\x1b\[[0-9;]*m', '', ''.join(tail))[-16000:]
-        message = message.replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A')
-        print(f'::error title=Command failed::{message}', flush=True)
+        # GitHub limits each annotation; put the final failure summary first.
+        chunks = [message[start:start + 3000] for start in range(0, len(message), 3000)]
+        for index, chunk in reversed(list(enumerate(chunks, start=1))):
+            escaped = chunk.replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A')
+            print(f'::error title=Command failed ({index}/{len(chunks)})::{escaped}', flush=True)
     raise SystemExit(result)
 
 
