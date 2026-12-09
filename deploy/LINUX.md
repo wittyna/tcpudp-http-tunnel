@@ -6,7 +6,7 @@
 
 本包中的 `tcpudp-http-tunnel` 是对应 CPU 架构的 musl 静态链接程序，不需要安装 Rust、glibc 或 OpenSSL。客户端和服务端使用同一包、同一可执行文件，每个 YAML 实例通过 `mode` 区分角色，一个进程可同时运行多个服务端与客户端。
 
-运行服务端使用 `./tcpudp-http-tunnel --config config/server.yml`；运行 Linux 客户端使用 `./tcpudp-http-tunnel --config config/client.yml`。两份配置都可直接编辑使用，需先填写相同认证密钥及实际地址。以下示例展示服务端安装。
+压缩包只有可执行文件。配置模板与 systemd 单元从仓库按需获取；以下示例展示全新目录中的服务端安装，已有部署继续使用自己的配置。
 
 ## 直接启动
 
@@ -16,6 +16,9 @@
 chmod +x tcpudp-http-tunnel
 ./tcpudp-http-tunnel --version
 ./tcpudp-http-tunnel --generate-key
+mkdir -p config
+curl -fL https://raw.githubusercontent.com/wittyna/tcpudp-http-tunnel/v0.6.3/config/server.yml -o config/server.yml
+curl -fL https://raw.githubusercontent.com/wittyna/tcpudp-http-tunnel/v0.6.3/config/client.yml -o config/client.yml
 ```
 
 将生成的密钥填入 `config/server.yml` 的 `auth_key`，客户端配置同一个密钥。不要保留示例占位符。编辑 `listen`、`targets`、`forwards`，使 `forwards[].target` 与另一端 `targets` 名称和业务协议对应。建议配置文件权限设为 `600`。
@@ -26,13 +29,14 @@ chmod 600 config/server.yml
 ./tcpudp-http-tunnel --config config/server.yml
 ```
 
-`--check` 校验配置并读取密钥文件及 TLS 材料，不绑定端口、不连接远端；实际启动还会检查端口能否绑定。默认 HTTP 入口为 `0.0.0.0:8080/tunnel`，反向 TCP 监听为 `127.0.0.1:19000` 和 `127.0.0.1:19001`。按实际情况调整监听地址和防火墙。默认业务监听仅允许本机连接。
+运行客户端时将命令中的 `server.yml` 改成 `client.yml`，并先调整客户端 URL。`--check` 校验配置并读取密钥文件及 TLS 材料，不绑定端口、不连接远端；实际启动还会检查端口能否绑定。上述服务端模板监听 `0.0.0.0:8080/tunnel`，反向 TCP 监听为 `127.0.0.1:19000` 和 `127.0.0.1:19001`，按实际需要调整或移除。
 
 ## systemd 常驻运行（可选）
 
 以下命令使用 root 权限，在解压目录执行。先按上文编辑好配置。示例适用于提供 `useradd` 和 systemd 的发行版；已有同名服务用户时跳过创建。
 
 ```sh
+curl -fL https://raw.githubusercontent.com/wittyna/tcpudp-http-tunnel/v0.6.3/deploy/tcpudp-http-tunnel.service -o tcpudp-http-tunnel.service
 sudo useradd --system --user-group --no-create-home --shell /usr/sbin/nologin tcpudp-http-tunnel
 sudo install -d -m 755 /opt/tcpudp-http-tunnel
 sudo install -d -o root -g tcpudp-http-tunnel -m 750 /etc/tcpudp-http-tunnel
@@ -41,7 +45,7 @@ sudo install -o root -g tcpudp-http-tunnel -m 640 config/server.yml /etc/tcpudp-
 # 选择 auth_key_file: secrets/tunnel.key 时，还需安装已准备好的密钥文件：
 # sudo install -d -o root -g tcpudp-http-tunnel -m 750 /etc/tcpudp-http-tunnel/secrets
 # sudo install -o root -g tcpudp-http-tunnel -m 640 config/secrets/tunnel.key /etc/tcpudp-http-tunnel/secrets/tunnel.key
-sudo install -m 644 deploy/tcpudp-http-tunnel.service /etc/systemd/system/tcpudp-http-tunnel.service
+sudo install -m 644 tcpudp-http-tunnel.service /etc/systemd/system/tcpudp-http-tunnel.service
 sudo -u tcpudp-http-tunnel /opt/tcpudp-http-tunnel/tcpudp-http-tunnel --config /etc/tcpudp-http-tunnel/config.yml --check
 sudo systemctl daemon-reload
 sudo systemctl enable --now tcpudp-http-tunnel
@@ -57,7 +61,7 @@ sudo journalctl -u tcpudp-http-tunnel -f
 
 每层传递 WS Upgrade/Connection 头，并关闭 HTTP 回退的请求和响应缓冲，并将读写超时设得大于心跳周期，参见 `deploy/nginx-chain.conf` 和 `deploy/ingress-nginx.yaml`。示例心跳 15 秒、代理超时 60 秒；心跳是隧道帧，不会进入业务 TCP 数据。代理强制关闭连接后客户端会重连，原有 TCP 会话仍会断开。多个后端实例需按 `X-Tunnel-Client` 保持同后端亲和。跨不可信网络使用 HTTPS。
 
-完整参数见 [`config/full.yml`](../config/full.yml)，路由关系见 [README.md](../README.md)。本次平台构建和验证记录见 `BUILD-INFO.txt`。
+完整参数见 [`config/full.yml`](../config/full.yml)，路由关系见 [README.md](../README.md)。这些文档与模板位于仓库，构建和验证记录保留在 GitHub Actions。
 
 同一程序还支持 UDP 业务转发。配置见 `deploy/UDP.md`；已有 TCP 规则省略业务 `protocol` 时继续按 TCP 工作。
 

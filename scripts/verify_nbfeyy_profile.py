@@ -227,7 +227,7 @@ report = '\n'.join([
     'No request was sent to the production domain; no remote server was modified.',
     *results,
     'Target addresses were replaced by three local echo fixtures during the test; production targets remain localhost TCP 22, 3000 and 3306.',
-    'Platform-specific executable verification is recorded separately in PLATFORM-VERIFICATION.txt inside each release package.',
+    'Platform-specific executable verification is recorded separately in target/<platform>-verification.txt and CI logs; release archives contain only the executable.',
     *[f'{path.name} SHA-256: {hashlib.sha256(path.read_bytes()).hexdigest()}' for path in sorted(PROFILE.iterdir()) if path.is_file()],
 ]) + '\n'
 args.output.write_text(report)

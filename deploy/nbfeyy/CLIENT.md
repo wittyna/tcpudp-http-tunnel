@@ -1,8 +1,15 @@
-# nbfeyy 客户端启动（0.6.1，Linux / macOS）
+# nbfeyy 客户端启动（Linux / macOS）
 
 可将 `auth_key` 替换为 `auth_key_file: secrets/tunnel.key`；两项必须恰好设置一个。路径相对 YAML 文件目录，密钥文件只允许末尾一个换行。`--check` 会读取密钥和 TLS 材料，但不绑定端口或连接远端。密钥文件更新也需要手动 reload。基础模板省略默认参数，完整参数见 `config/full.yml`。
 
-使用适合本机操作系统/架构的 `tcpudp-http-tunnel`，将 `config/client.yml` 中的认证密钥设置成与服务器一致，然后执行：
+使用适合本机操作系统/架构的运行包。压缩包只有可执行文件，在新的解压目录中获取客户端模板：
+
+```sh
+mkdir -p config
+curl -fL https://raw.githubusercontent.com/wittyna/tcpudp-http-tunnel/v0.6.3/deploy/nbfeyy/client.yml -o config/client.yml
+```
+
+将 `config/client.yml` 中的认证密钥设置成与服务器一致，然后执行下面的启动命令。已有部署继续使用自己的配置。Windows 的命令语法见 [PowerShell 指南](../WINDOWS-AMD64.md)，模板使用本页的 nbfeyy 客户端模板。
 
 每个平台的通用包同时支持服务端和客户端；Linux amd64 包可直接用于 Linux 客户端，无需另外编译或下载客户端专用程序。
 
@@ -23,7 +30,7 @@
 
 服务端 3000 如果提供 HTTP，可用浏览器访问 `http://127.0.0.1:13000`；SSH 连接 `ssh -p 10022 用户名@127.0.0.1`；数据库客户端使用主机 `127.0.0.1`、端口 `13306`，并填写数据库自己的账号密码。
 
-保存 YAML 不会自动生效；每次修改后执行 `kill -HUP <PID>`，使用包内 systemd 服务时也可执行 `sudo systemctl reload tcpudp-http-tunnel`。命令触发重新读取配置、认证密钥文件与证书。只有变化实例重启，其旧 TCP 连接与 UDP 会话会结束，未变化实例继续运行。配置错误、TLS 错误或新端口占用时保留旧配置，查看日志确认结果。仅更换 CA 文件也需发送 SIGHUP。修正配置或解决端口/证书问题后必须再次执行命令，相同内容也会重新尝试，不会自动重试。
+保存 YAML 不会自动生效；每次修改后执行 `kill -HUP <PID>`，使用 systemd 服务时也可执行 `sudo systemctl reload tcpudp-http-tunnel`。命令触发重新读取配置、认证密钥文件与证书。只有变化实例重启，其旧 TCP 连接与 UDP 会话会结束，未变化实例继续运行。配置错误、TLS 错误或新端口占用时保留旧配置，查看日志确认结果。仅更换 CA 文件也需发送 SIGHUP。修正配置或解决端口/证书问题后必须再次执行命令，相同内容也会重新尝试，不会自动重试。
 
 同一进程可同时连接多台服务端，还可承担服务端角色：把各实例放到同一个 YAML 的 `instances` 映射下，只执行一次启动命令。监听端口须避免冲突；每对实例的密钥与路由分别匹配。参考 `config/multi.yml`。不同实例名称只用于本地管理，无需与对端一致。
 

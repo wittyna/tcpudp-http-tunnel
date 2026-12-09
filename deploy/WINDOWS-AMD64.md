@@ -10,7 +10,15 @@
 .\tcpudp-http-tunnel.exe --generate-key
 ```
 
-编辑 `config\client.yml` 或 `config\server.yml`，修改 URL、监听端口和目标地址。客户端示例：
+配置不包含在压缩包内。在新的解压目录中获取需要的模板，再编辑 URL、监听端口、目标地址和认证密钥（已有部署继续使用自己的配置）：
+
+```powershell
+New-Item -ItemType Directory -Force .\config | Out-Null
+Invoke-WebRequest https://raw.githubusercontent.com/wittyna/tcpudp-http-tunnel/v0.6.3/config/client.yml -OutFile .\config\client.yml
+Invoke-WebRequest https://raw.githubusercontent.com/wittyna/tcpudp-http-tunnel/v0.6.3/config/server.yml -OutFile .\config\server.yml
+```
+
+客户端启动命令：
 
 ```powershell
 .\tcpudp-http-tunnel.exe --config config\client.yml --check

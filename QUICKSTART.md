@@ -1,6 +1,6 @@
 # 启动指南
 
-每个包只包含一个程序，可在一个进程中同时运行多个客户端和服务端实例。按操作系统和 CPU 架构选择包：
+从 [Releases](https://github.com/wittyna/tcpudp-http-tunnel/releases/latest) 下载运行包，解压后只有一个可执行文件。它可在一个进程中同时运行多个客户端和服务端实例；配置需要自行创建，不附带源码或模板。
 
 | 平台 | 可执行文件 |
 | --- | --- |
@@ -23,7 +23,7 @@
 .\tcpudp-http-tunnel.exe --generate-key
 ```
 
-把输出的同一个密钥填入两端配置的 `auth_key`，然后修改 `config/server.yml`、`config/client.yml` 的地址与端口。也可使用 `auth_key_file`；两项必须恰好设置一个，文件路径相对 YAML 目录。示例占位密钥不能直接使用。
+在解压目录新建 `config` 文件夹，将仓库中的 [server.yml](config/server.yml) 和 [client.yml](config/client.yml) 分别保存为 `config/server.yml`、`config/client.yml`。把输出的同一个密钥填入两端配置的 `auth_key`，修改地址与端口。也可使用 `auth_key_file`；两项必须恰好设置一个，文件路径相对 YAML 目录。示例占位密钥不能直接使用。单机体验也可直接复制 [README 中的完整配置](README.md#快速上手)。
 
 ## 2. 检查并运行
 

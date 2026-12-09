@@ -2,7 +2,7 @@
 
 可将 `auth_key` 替换为 `auth_key_file: secrets/tunnel.key`；两项必须恰好设置一个。路径相对 YAML 文件目录，密钥文件只允许末尾一个换行。`--check` 会读取密钥和 TLS 材料，但不绑定端口或连接远端。密钥文件更新也需要手动 reload。基础模板省略默认参数，完整参数见 `config/full.yml`。
 
-本包使用同一个程序和 YAML 配置；一个进程可以同时运行多个服务端、客户端实例。生产模板位于 `deploy/nbfeyy/server.yml` 和 `deploy/nbfeyy/client.yml`，客户端入口为 `https://nbfeyy.scibooks.net:3001/helloworld`。以下步骤先将模板复制到 `config/`，客户端启动说明见 `CLIENT.md`。示例按 Nginx 与隧道服务端部署在同一台 Linux 主机、Nginx 终止 HTTPS 编写：
+一个程序通过 YAML 配置同时运行多个服务端、客户端实例。压缩包只包含程序，生产模板保留在仓库；下方会下载配置、systemd 和 Nginx 模板。客户端入口为 `https://nbfeyy.scibooks.net:3001/helloworld`，客户端单独部署见 [CLIENT.md](CLIENT.md)。示例按 Nginx 与隧道服务端部署在同一台 Linux 主机、Nginx 终止 HTTPS 编写：
 
 ```text
 本地客户端（WS/WSS 优先，HTTP/2、HTTP/1.1 回退）
@@ -15,17 +15,22 @@
 
 WS 模式通过 HTTP/1.1 Upgrade 在每一层建立双向通道；HTTP 回退时客户端到 Nginx 可使用 HTTP/2，Nginx 上游使用 HTTP/1.1。包中程序为对应架构的 Linux 静态可执行文件，不需要安装 Rust 或 OpenSSL。部署步骤适用于提供 systemd、useradd、Nginx 的常见 Linux 发行版。包内不含 HTTPS 证书和真实认证密钥。
 
-## 1. 上传和解压
+## 1. 解压程序并获取模板
 
-用 `uname -m` 确认架构：`x86_64` 选择 `linux-amd64`，`aarch64` / `arm64` 选择 `linux-arm64`。上传对应压缩包。下面以 ARM64 为例，amd64 将文件名中的 `arm64` 替换为 `amd64`：
+用 `uname -m` 确认架构：`x86_64` 选择 `linux-amd64`，`aarch64` / `arm64` 选择 `linux-arm64`。上传对应压缩包。以下为新部署，在空目录操作；已有部署保留自己的配置。以 ARM64 为例，amd64 将文件名中的 `arm64` 替换为 `amd64`：
 
 ```sh
-tar -xzf tcpudp-http-tunnel-0.6.2-linux-arm64.tar.gz
-cd tcpudp-http-tunnel-0.6.2-linux-arm64
-cp deploy/nbfeyy/server.yml config/server.yml
-cp deploy/nbfeyy/client.yml config/client.yml
+tar -xzf tcpudp-http-tunnel-0.6.3-linux-arm64.tar.gz
 ./tcpudp-http-tunnel --version
 ./tcpudp-http-tunnel --generate-key
+mkdir -p config deploy/nbfeyy
+template_base=https://raw.githubusercontent.com/wittyna/tcpudp-http-tunnel/v0.6.3
+curl -fL "$template_base/deploy/nbfeyy/server.yml" -o config/server.yml
+curl -fL "$template_base/deploy/nbfeyy/client.yml" -o config/client.yml
+curl -fL "$template_base/deploy/tcpudp-http-tunnel.service" -o deploy/tcpudp-http-tunnel.service
+for template in nginx-upgrade-map.conf nginx-location.conf nginx-server.conf; do
+    curl -fL "$template_base/deploy/nbfeyy/$template" -o "deploy/nbfeyy/$template" || exit 1
+done
 ```
 
 ## 2. 设置认证和 TCP 端口
@@ -42,7 +47,7 @@ instances:
     listen: "127.0.0.1:18080"
     path: /tunnel
     tunnel_protocol: auto
-    # targets 保留包内 22 / 3000 / 3306 三条规则
+    # targets 保留已下载模板中的 22 / 3000 / 3306 三条规则
 ```
 
 本次配置仅允许客户端访问服务端的 22、3000、3306 三个 TCP 目标，端口映射如下：
@@ -125,7 +130,7 @@ location = /helloworld {
     proxy_set_header Connection $tcpudp_tunnel_upgrade;
     proxy_request_buffering off;
     proxy_buffering off;
-    # 完整超时、缓冲及请求大小配置请使用随包片段。
+    # 完整超时、缓冲及请求大小配置请使用上面下载的片段。
 }
 ```
 
@@ -142,11 +147,11 @@ sudo systemctl reload nginx
 
 让域名解析到入口服务器，并在防火墙/安全组允许客户端访问 TCP 3001。隧道内部端口 18080 仅监听本机，不需要开放到公网。
 
-如果 Nginx 在容器或另一台主机，`127.0.0.1` 指向的是它自己，需要同时将隧道 `listen` 改为可达的内网地址、将 `proxy_pass` 改为相应地址，并限制内部端口的访问来源。存在多层 Nginx / Ingress 时，每一层都要转发 WS 的 Upgrade/Connection 头，并关闭 HTTP 请求和响应缓冲、保留 `Authorization` / `X-Tunnel-*` 请求头，最终转到 `/tunnel`。本包的 Ingress YAML 仍是通用参考，并非已经部署到你的集群。
+如果 Nginx 在容器或另一台主机，`127.0.0.1` 指向的是它自己，需要同时将隧道 `listen` 改为可达的内网地址、将 `proxy_pass` 改为相应地址，并限制内部端口的访问来源。存在多层 Nginx / Ingress 时，每一层都要转发 WS 的 Upgrade/Connection 头，并关闭 HTTP 请求和响应缓冲、保留 `Authorization` / `X-Tunnel-*` 请求头，最终转到 `/tunnel`。仓库中的 [Ingress 示例](../ingress-nginx.yaml) 可按集群配置调整。
 
 ## 5. 本地客户端连接
 
-本地使用适合自身操作系统和 CPU 架构的 `tcpudp-http-tunnel`，配置使用包内 `config/client.yml`，确认密钥已与服务端一致：
+本地下载对应操作系统与 CPU 架构的程序，按 [客户端步骤](CLIENT.md) 获取 `config/client.yml`，确认密钥已与服务端一致：
 
 ```yaml
 instances:
@@ -155,7 +160,7 @@ instances:
     auth_key: "和服务端相同的密钥"
     server: "https://nbfeyy.scibooks.net:3001/helloworld"
     tunnel_protocol: auto
-    # forwards 保留包内 10022 / 13000 / 13306 三条规则
+    # forwards 保留已下载模板中的 10022 / 13000 / 13306 三条规则
 ```
 
 ```sh
@@ -184,12 +189,10 @@ MySQL 客户端请使用 `127.0.0.1`，以通过 TCP 连接本地转发端口。
 - 401 或认证失败：核对两端密钥，确认入口没有覆盖认证头。
 - 空闲后超时：使用完整 location 配置；每一跳代理的空闲读写超时应大于 15 秒心跳，示例为 60 秒。代理强制重启/连接寿命限制仍会中断旧 TCP，会话重连后可建立新 TCP 连接。
 
-此入口承载带子协议的认证 WS 通道或配对 POST 流，浏览器打开或普通 `curl GET` 不能验证隧道是否可用。应以客户端认证成功和实际 TCP 转发为准。平台验证记录见 `LINUX-VERIFICATION.txt`，本地 Nginx WS/HTTP 路径验证见 `PROFILE-VERIFICATION.txt`；没有登录或修改你的线上服务器。
+此入口承载带子协议的认证 WS 通道或配对 POST 流，浏览器打开或普通 `curl GET` 不能验证隧道是否可用。应以客户端认证成功和实际 TCP 转发为准。发布验证记录保留在 GitHub Actions；下载的运行包不包含验证日志。
 
 ## 同一服务运行多个实例
 
 要让该 Linux 服务同时作为客户端，在 `/etc/tcpudp-http-tunnel/config.yml` 的 `instances` 下增加独立命名的 `mode: client` 条目；还可增加其他 `mode: server`。每个实例分别配置密钥、路由和监听地址。同一 HTTP 监听端口不能交给两个服务端实例；可以让 Nginx 将不同路径转发到不同内部端口。参考 `config/multi.yml` 和 `README.md` 的热加载说明。
 
-本版使用 YAML 配置。完整参数见 `config/full.yml`。`systemd` 单元默认读取 `/etc/tcpudp-http-tunnel/config.yml`，务必在启动前准备该路径的实际配置。包内 `config/server.yml` 只有服务端实例，`config/client.yml` 只有客户端实例；将两端角色及其他实例合并到同一个文件后，只启动一个服务即可。
-
-本版功能和验证见 `benchmarks/RELEASE_0.6.1.md` 与 `SERVICE-VERIFICATION.txt`。历史 UDP 缓冲优化的性能数据保留在 `benchmarks/RELEASE_0.4.1.md`，不能当作本次热加载性能测试结果。
+本版使用 YAML 配置。完整参数见 `config/full.yml`。`systemd` 单元默认读取 `/etc/tcpudp-http-tunnel/config.yml`，务必在启动前准备该路径的实际配置。上面下载的 `config/server.yml` 只有服务端实例，`config/client.yml` 只有客户端实例；将两端角色及其他实例合并到同一个文件后，只启动一个服务即可。

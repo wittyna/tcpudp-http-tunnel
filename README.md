@@ -17,13 +17,14 @@
 
 ## 快速上手
 
-**1. 编译并生成密钥**
+**1. 下载、解压并生成密钥**
 
-安装 Rust 工具链后，在仓库目录执行：
+从 [Releases](https://github.com/wittyna/tcpudp-http-tunnel/releases/latest) 下载对应平台的压缩包。解压后只有 `tcpudp-http-tunnel`（Windows 为 `.exe`），无需安装 Rust。配置文件由你创建，示例保留在本仓库。
+
+以下命令在解压目录执行，适用于 **Linux / macOS**；Windows 使用 [PowerShell 启动步骤](deploy/WINDOWS-AMD64.md)。
 
 ```sh
-cargo build --release --locked
-(umask 077; ./target/release/tcpudp-http-tunnel --generate-key > tunnel.key)
+(umask 077; ./tcpudp-http-tunnel --generate-key > tunnel.key)
 ```
 
 **2. 创建 `config.yml`**
@@ -52,8 +53,8 @@ instances:
 **3. 检查并启动**
 
 ```sh
-./target/release/tcpudp-http-tunnel --config config.yml --check
-./target/release/tcpudp-http-tunnel --config config.yml
+./tcpudp-http-tunnel --config config.yml --check
+./tcpudp-http-tunnel --config config.yml
 ```
 
 看到 `authenticated ... routes ready` 后，另开终端连接：
@@ -97,6 +98,7 @@ Windows 在运行程序的控制台按 **Ctrl+Break** 重载，按 **Ctrl+C** �
 | 转发 UDP | [UDP 配置与限制](deploy/UDP.md) |
 | Linux 常驻运行 | [部署与 systemd](deploy/LINUX.md) |
 | Windows 运行 | [PowerShell 启动与重载](deploy/WINDOWS-AMD64.md) |
+| 自行编译 | [源码构建](docs/BUILDING.md) |
 | 经过反向代理 | [多层 Nginx](deploy/nginx-chain.conf) · [Ingress](deploy/ingress-nginx.yaml) |
 | 使用 `/helloworld` 入口访问 22 / 3000 / 3306 | [部署示例](deploy/nbfeyy/DEPLOY.md) |
 

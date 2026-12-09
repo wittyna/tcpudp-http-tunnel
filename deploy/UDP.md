@@ -1,4 +1,4 @@
-# UDP 业务转发（0.6.1）
+# UDP 业务转发
 
 UDP 与 TCP 都是应用侧的业务协议。UDP 报文通过现有 WS/WSS、HTTP/2 或 HTTP/1.1 隧道转发；Nginx 仍然处理 HTTP/HTTPS，不需要开启 Nginx UDP/stream 代理。一个通用程序可同时运行多条 TCP 和 UDP 规则，服务端和客户端均可监听 UDP，并将回复发回原始来源。
 

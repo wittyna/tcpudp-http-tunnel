@@ -65,6 +65,8 @@ jobs:
           rustup toolchain install 1.95.0 --profile minimal
           rustup override set 1.95.0
           rustup target add "${{ matrix.target }}"
+      - name: Check single-executable archive contract
+        run: python scripts/ci_run.py python scripts/test_release_archive.py
       - name: Install Linux build dependencies
         if: runner.os == 'Linux'
         run: |
@@ -81,6 +83,7 @@ jobs:
           key: ${{ matrix.platform }}-rust-1.95.0-${{ hashFiles('Cargo.lock') }}-${{ github.sha }}
           restore-keys: |
             ${{ matrix.platform }}-rust-1.95.0-${{ hashFiles('Cargo.lock') }}-
+            ${{ matrix.platform }}-rust-1.95.0-
       - name: Read package version
         id: version
         env:
@@ -97,7 +100,7 @@ jobs:
           PY
       - name: Build executable and tests
         id: compile
-        run: python scripts/build_release.py --platform native --tests
+        run: python scripts/ci_run.py python scripts/build_release.py --platform native --tests
       - name: Run Linux tests
         if: runner.os == 'Linux'
         run: python scripts/ci_run.py cargo test --release --locked --all-targets --target "${{ matrix.target }}"
