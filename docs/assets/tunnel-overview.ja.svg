@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="480" viewBox="0 0 1200 480" role="img" aria-labelledby="title desc">
+  <title id="title">TCP / UDP over HTTP — 双方向転送</title>
+  <desc id="desc">クライアントがトンネルを開始し、サーバーが接続を受け入れます。両端で forwards を待ち受け、相手側の targets にアクセスできます。WebSocket を優先し、HTTP/2、HTTP/1.1、HTTPS、多段 Nginx にも対応します。</desc>
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#ffffff"/>
+    </linearGradient>
+    <linearGradient id="tunnel" x1="0" y1="0" x2="1" y2="0">
+      <stop stop-color="#effbf7"/>
+      <stop offset="1" stop-color="#eff6ff"/>
+    </linearGradient>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto-start-reverse">
+      <path d="M1 1 6 4 1 7" fill="none" stroke="#087f6c" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="connection-arrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+      <path d="M1 1 6 4 1 7" fill="none" stroke="#7a8da3" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+  <rect x="1" y="1" width="1198" height="478" rx="20" fill="url(#background)" stroke="#dfe6ed"/>
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif">
+    <text x="40" y="42" fill="#087f6c" font-size="13" font-weight="600" letter-spacing="2.5">1 つの実行ファイル · 双方向通信</text>
+    <text x="38" y="99" fill="#152d43" font-size="44" font-weight="700" letter-spacing="-1">TCP / UDP over HTTP</text>
+    <text x="40" y="136" fill="#53677b" font-size="20">同じプログラムで、両端が待ち受けと転送に対応。</text>
+    <rect x="1028" y="36" width="132" height="34" rx="17" fill="#f1f5f9" stroke="#d7e1ea"/>
+    <circle cx="1050" cy="53" r="4" fill="#087f6c"/>
+    <text x="1064" y="58" fill="#334b60" font-size="13" font-weight="600" letter-spacing="1">RUST</text>
+    <path d="M40 163H1160" stroke="#dfe6ed"/>
+
+    <!-- Role describes who opens the tunnel; business traffic is bidirectional. -->
+    <rect x="40" y="188" width="282" height="212" rx="16" fill="#f8fafc" stroke="#d9e3eb"/>
+    <rect x="878" y="188" width="282" height="212" rx="16" fill="#f8fafc" stroke="#d9e3eb"/>
+    <rect x="60" y="208" width="4" height="42" rx="2" fill="#087f6c"/>
+    <rect x="898" y="208" width="4" height="42" rx="2" fill="#2563b5"/>
+    <text x="78" y="224" fill="#087f6c" font-size="14" font-weight="600" letter-spacing="1.5">CLIENT</text>
+    <text x="78" y="250" fill="#20384e" font-size="21" font-weight="600">トンネルを開始</text>
+    <text x="916" y="224" fill="#2563b5" font-size="14" font-weight="600" letter-spacing="1.5">SERVER</text>
+    <text x="916" y="250" fill="#20384e" font-size="21" font-weight="600">接続を受け入れる</text>
+
+    <path d="M62 272H300M900 272H1138" stroke="#d9e3eb"/>
+    <g font-size="17" fill="#344e65">
+      <text x="62" y="304">forwards → 対向の targets</text>
+      <text x="62" y="337">targets ← 対向の forwards</text>
+      <text x="900" y="304">forwards → 対向の targets</text>
+      <text x="900" y="337">targets ← 対向の forwards</text>
+    </g>
+    <g font-size="13" fill="#61788e" letter-spacing="1">
+      <text x="62" y="376">TCP / UDP · 複数ポート</text>
+      <text x="900" y="376">TCP / UDP · 複数ポート</text>
+    </g>
+
+    <text x="600" y="215" text-anchor="middle" fill="#60778d" font-size="14">クライアントがトンネル接続を開始</text>
+    <path d="M340 233H860" fill="none" stroke="#7a8da3" stroke-width="1.5" stroke-dasharray="5 6" marker-end="url(#connection-arrow)"/>
+    <path d="M336 310H864" fill="none" stroke="#087f6c" stroke-width="2" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+    <rect x="372" y="267" width="456" height="86" rx="16" fill="url(#tunnel)" stroke="#9ccfc2"/>
+    <text x="600" y="302" text-anchor="middle" fill="#174d49" font-size="21" font-weight="600">WebSocket · HTTP/2 · HTTP/1.1</text>
+    <text x="600" y="331" text-anchor="middle" fill="#4d706f" font-size="16">HTTP / HTTPS · 多段 Nginx に対応</text>
+    <text x="600" y="384" text-anchor="middle" fill="#4e687d" font-size="16">TCP 全二重通信 · UDP 要求 / 応答</text>
+
+    <path d="M40 423H1160" stroke="#dfe6ed"/>
+    <g font-size="14" fill="#536c81">
+      <circle cx="47" cy="450" r="3" fill="#087f6c"/>
+      <text x="61" y="455">共有鍵認証</text>
+      <circle cx="400" cy="450" r="3" fill="#087f6c"/>
+      <text x="414" y="455">複数の役割を同時実行</text>
+      <circle cx="815" cy="450" r="3" fill="#087f6c"/>
+      <text x="829" y="455">YAML 設定 · 手動リロード</text>
+    </g>
+  </g>
+</svg>

@@ -1,5 +1,7 @@
 # tcpudp-http-tunnel
 
+**简体中文** · [English](README.en.md) · [日本語](README.ja.md) · [Español](README.es.md)
+
 **把 TCP / UDP 服务放进 HTTP 隧道。**
 
 用 Rust 编写，一个可执行文件同时运行多个客户端与服务端实例。两端都能监听端口、访问对端服务。
@@ -26,6 +28,15 @@
 ```sh
 (umask 077; ./tcpudp-http-tunnel --generate-key > tunnel.key)
 ```
+
+<details>
+<summary>Windows（PowerShell）</summary>
+
+```powershell
+.\tcpudp-http-tunnel.exe --generate-key | Set-Content -Encoding ascii .\tunnel.key
+```
+
+</details>
 
 **2. 创建 `config.yml`**
 
@@ -56,6 +67,16 @@ instances:
 ./tcpudp-http-tunnel --config config.yml --check
 ./tcpudp-http-tunnel --config config.yml
 ```
+
+<details>
+<summary>Windows（PowerShell）</summary>
+
+```powershell
+.\tcpudp-http-tunnel.exe --config config.yml --check
+.\tcpudp-http-tunnel.exe --config config.yml
+```
+
+</details>
 
 看到 `authenticated ... routes ready` 后，另开终端连接：
 

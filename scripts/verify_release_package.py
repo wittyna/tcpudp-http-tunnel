@@ -101,16 +101,28 @@ def extract(archive_path, destination):
 def check_documentation(root):
     readme = (root / 'README.md').read_text(encoding='utf-8')
     assert 'tcpudp-http-tunnel' in readme and '```yaml' in readme, 'Missing README identity or YAML quickstart'
-    links = re.findall(r'!?\[[^\]]*\]\(([^)]+)\)', readme)
-    for link in links:
-        if '://' not in link and not link.startswith('#'):
-            target = link.split('#', 1)[0]
-            assert safe_path(root, target).is_file(), f'Missing README link: {target}'
+    readmes = [root / 'README.md', *sorted(root.glob('README.*.md'))]
+    link_count = 0
+    def commands(text):
+        return [(language, '\n'.join(line for line in block.splitlines() if not line.lstrip().startswith('#')))
+                for language, block in re.findall(r'```([^\n]+)\n(.*?)```', text, flags=re.DOTALL)]
+    for path in readmes:
+        translated = path.read_text(encoding='utf-8')
+        links = re.findall(r'!?\[[^\]]*\]\(([^)]+)\)', translated)
+        link_count += len(links)
+        for link in links:
+            if '://' not in link and not link.startswith('#'):
+                target = link.split('#', 1)[0]
+                assert safe_path(root, target).is_file(), f'{path.name}: missing link: {target}'
+        for other in readmes:
+            if other != path:
+                assert other.name in links, f'{path.name}: missing language switch to {other.name}'
+        assert commands(translated) == commands(readme), f'{path.name}: commands or YAML differ from the primary README'
     assert (root / 'docs/assets/tunnel-overview.svg').is_file()
     assert (root / 'deploy/WINDOWS-AMD64.md').is_file()
     quickstart = readme.split('## 快速上手', 1)[1].split('## 配置约定', 1)[0]
     assert 'target/release' not in quickstart and 'cargo build' not in quickstart, 'Download quickstart must use the extracted executable'
-    print(f'PASS: repository README, {len(links)} links, illustration and download-first commands')
+    print(f'PASS: {len(readmes)} READMEs, {link_count} links, language switches, matching YAML and commands')
 
 
 def check_readme(binary):
