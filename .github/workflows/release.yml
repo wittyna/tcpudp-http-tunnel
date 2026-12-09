@@ -26,6 +26,12 @@ jobs:
             binary: target/x86_64-unknown-linux-musl/release/tcpudp-http-tunnel
             extension: tar.gz
             rustflags: ''
+          - platform: linux-arm64
+            runner: ubuntu-24.04-arm
+            target: aarch64-unknown-linux-musl
+            binary: target/aarch64-unknown-linux-musl/release/tcpudp-http-tunnel
+            extension: tar.gz
+            rustflags: ''
           - platform: macos-arm64
             runner: macos-15
             target: aarch64-apple-darwin
@@ -94,7 +100,12 @@ jobs:
         run: python scripts/build_release.py --platform native --tests
       - name: Run Linux tests
         if: runner.os == 'Linux'
-        run: python scripts/ci_run.py cargo test --release --locked --all-targets --target x86_64-unknown-linux-musl
+        run: python scripts/ci_run.py cargo test --release --locked --all-targets --target "${{ matrix.target }}"
+        env:
+          CARGO_TARGET_X86_64_UNKNOWN_LINUX_MUSL_LINKER: musl-gcc
+          CARGO_TARGET_AARCH64_UNKNOWN_LINUX_MUSL_LINKER: musl-gcc
+          CC_x86_64_unknown_linux_musl: musl-gcc
+          CC_aarch64_unknown_linux_musl: musl-gcc
       - name: Run macOS and Windows tests
         if: runner.os != 'Linux'
         run: python scripts/ci_run.py cargo test --release --locked --all-targets
@@ -141,19 +152,20 @@ jobs:
       - name: Check download checksums
         working-directory: dist
         run: sha256sum --check *.sha256
-      - name: Publish release with all three packages
+      - name: Publish release archives
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ github.ref_name }}
         run: |
+          archives=(dist/*.tar.gz dist/*.zip)
           if gh release view "$RELEASE_TAG" --json isDraft --jq .isDraft > "$RUNNER_TEMP/release-is-draft"; then
             if [ "$(cat "$RUNNER_TEMP/release-is-draft")" != true ]; then
               echo 'Release is already public; refusing to overwrite published downloads.'
               exit 1
             fi
-            gh release upload "$RELEASE_TAG" dist/* --clobber
+            gh release upload "$RELEASE_TAG" "${archives[@]}" --clobber
           else
             gh release create "$RELEASE_TAG" --verify-tag --draft \
-              --title "$RELEASE_TAG" --notes-file docs/RELEASE.md dist/*
+              --title "$RELEASE_TAG" --notes-file docs/RELEASE.md "${archives[@]}"
           fi
           gh release edit "$RELEASE_TAG" --draft=false --latest

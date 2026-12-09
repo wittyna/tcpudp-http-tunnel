@@ -5,6 +5,7 @@
 | 平台 | 可执行文件 |
 | --- | --- |
 | Linux amd64 | `tcpudp-http-tunnel` |
+| Linux arm64 / aarch64 | `tcpudp-http-tunnel` |
 | macOS arm64 | `tcpudp-http-tunnel` |
 | Windows amd64 | `tcpudp-http-tunnel.exe` |
 
@@ -50,4 +51,4 @@
 
 加载失败保留旧服务；成功后仅重启变化实例，其已有 TCP / UDP 会话会断开。结果以日志为准。按 **Ctrl+C** 停止程序。
 
-更多说明：[完整配置](config/full.yml) · [Linux 部署](deploy/LINUX-AMD64.md) · [Windows 使用](deploy/WINDOWS-AMD64.md) · [UDP 转发](deploy/UDP.md) · [项目首页](README.md)。
+更多说明：[完整配置](config/full.yml) · [Linux 部署](deploy/LINUX.md) · [Windows 使用](deploy/WINDOWS-AMD64.md) · [UDP 转发](deploy/UDP.md) · [项目首页](README.md)。

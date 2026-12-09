@@ -1,8 +1,8 @@
-# nbfeyy 通用运行包（0.6.1）
+# nbfeyy 通用运行包
 
 可将 `auth_key` 替换为 `auth_key_file: secrets/tunnel.key`；两项必须恰好设置一个。路径相对 YAML 文件目录，密钥文件只允许末尾一个换行。`--check` 会读取密钥和 TLS 材料，但不绑定端口或连接远端。密钥文件更新也需要手动 reload。基础模板省略默认参数，完整参数见 `config/full.yml`。
 
-每个操作系统/CPU 架构只有一个包，包内只有一个 `tcpudp-http-tunnel` 可执行文件，同时支持服务端和客户端。Linux amd64 包可在 Linux amd64 上运行任一角色；macOS ARM64 包可在 Apple Silicon Mac 上运行任一角色。两端可以使用不同系统，只需各自选择匹配架构的包。
+每个操作系统/CPU 架构只有一个包，包内只有一个可执行文件，同时支持服务端和客户端。提供 Linux amd64 / ARM64、macOS ARM64 和 Windows amd64。两端可以使用不同系统，只需各自选择匹配架构的包。通用包首次使用本部署示例时，将 `deploy/nbfeyy/server.yml` 和 `deploy/nbfeyy/client.yml` 复制到 `config/`。
 
 先执行 `./tcpudp-http-tunnel --generate-key`，将同一个生成的密钥填入两端配置中的 `auth_key`。示例占位密钥不能直接使用；已有部署保留原密钥与配置。不要在正在提供服务的机器上覆盖已安装的配置。
 
@@ -36,6 +36,6 @@ python3 scripts/build_release.py --platform linux-amd64 macos-arm64
 python3 scripts/package.py --platform linux-amd64 macos-arm64 --profile nbfeyy
 ```
 
-Linux 交叉构建需安装 cargo-zigbuild 和 Zig，macOS 构建在对应主机上运行。`BUILD-INFO.txt` 记录本包架构和二进制校验值；压缩包旁的 `.sha256` 用于传输校验。重启程序会断开已有 TCP 会话。
+Linux 交叉构建需安装 cargo-zigbuild 和 Zig，macOS 构建在对应主机上运行；Linux ARM64 也可在 ARM64 Linux 上使用 `--platform native` 构建。`BUILD-INFO.txt` 记录本包架构和二进制校验值。重启程序会断开已有 TCP 会话。
 
 UDP 业务转发的配置见 `deploy/UDP.md`。现有三个 TCP 映射保持不变；按需要在两端追加匹配的 UDP 规则，隧道入口和 Nginx 配置不变。两端均使用当前版本和 YAML 配置。

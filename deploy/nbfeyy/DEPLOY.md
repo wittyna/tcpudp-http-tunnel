@@ -1,8 +1,8 @@
-# nbfeyy Linux amd64 通用包：服务端部署
+# nbfeyy Linux 部署（amd64 / ARM64）
 
 可将 `auth_key` 替换为 `auth_key_file: secrets/tunnel.key`；两项必须恰好设置一个。路径相对 YAML 文件目录，密钥文件只允许末尾一个换行。`--check` 会读取密钥和 TLS 材料，但不绑定端口或连接远端。密钥文件更新也需要手动 reload。基础模板省略默认参数，完整参数见 `config/full.yml`。
 
-本包使用同一个程序和 YAML 配置；一个进程可以同时运行多个服务端、客户端实例。Linux 客户端直接使用包内 `config/client.yml`，启动说明见 `CLIENT.md`。本包已将客户端地址配置为 `https://nbfeyy.scibooks.net:3001/helloworld`。以下示例按 Nginx 与隧道服务端部署在同一台 Linux 主机、Nginx 终止 HTTPS 编写：
+本包使用同一个程序和 YAML 配置；一个进程可以同时运行多个服务端、客户端实例。生产模板位于 `deploy/nbfeyy/server.yml` 和 `deploy/nbfeyy/client.yml`，客户端入口为 `https://nbfeyy.scibooks.net:3001/helloworld`。以下步骤先将模板复制到 `config/`，客户端启动说明见 `CLIENT.md`。示例按 Nginx 与隧道服务端部署在同一台 Linux 主机、Nginx 终止 HTTPS 编写：
 
 ```text
 本地客户端（WS/WSS 优先，HTTP/2、HTTP/1.1 回退）
@@ -13,16 +13,17 @@
   → 配置中的 TCP 目标
 ```
 
-WS 模式通过 HTTP/1.1 Upgrade 在每一层建立双向通道；HTTP 回退时客户端到 Nginx 可使用 HTTP/2，Nginx 上游使用 HTTP/1.1。包中程序为 Linux amd64 静态可执行文件，不需要安装 Rust 或 OpenSSL。部署步骤适用于提供 systemd、useradd、Nginx 的常见 Linux 发行版。包内不含 HTTPS 证书和真实认证密钥。
+WS 模式通过 HTTP/1.1 Upgrade 在每一层建立双向通道；HTTP 回退时客户端到 Nginx 可使用 HTTP/2，Nginx 上游使用 HTTP/1.1。包中程序为对应架构的 Linux 静态可执行文件，不需要安装 Rust 或 OpenSSL。部署步骤适用于提供 systemd、useradd、Nginx 的常见 Linux 发行版。包内不含 HTTPS 证书和真实认证密钥。
 
 ## 1. 上传和解压
 
-把压缩包和 `.sha256` 文件上传到服务器同一目录，然后执行：
+用 `uname -m` 确认架构：`x86_64` 选择 `linux-amd64`，`aarch64` / `arm64` 选择 `linux-arm64`。上传对应压缩包。下面以 ARM64 为例，amd64 将文件名中的 `arm64` 替换为 `amd64`：
 
 ```sh
-sha256sum -c tcpudp-http-tunnel-0.6.1-linux-amd64-nbfeyy.tar.gz.sha256
-tar -xzf tcpudp-http-tunnel-0.6.1-linux-amd64-nbfeyy.tar.gz
-cd tcpudp-http-tunnel-0.6.1-linux-amd64-nbfeyy
+tar -xzf tcpudp-http-tunnel-0.6.2-linux-arm64.tar.gz
+cd tcpudp-http-tunnel-0.6.2-linux-arm64
+cp deploy/nbfeyy/server.yml config/server.yml
+cp deploy/nbfeyy/client.yml config/client.yml
 ./tcpudp-http-tunnel --version
 ./tcpudp-http-tunnel --generate-key
 ```

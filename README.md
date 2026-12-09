@@ -4,7 +4,7 @@
 
 用 Rust 编写，一个可执行文件同时运行多个客户端与服务端实例。两端都能监听端口、访问对端服务。
 
-[**下载运行包**](https://github.com/wittyna/tcpudp-http-tunnel/releases/latest)：Linux amd64 · macOS arm64 · Windows amd64。每个包均支持客户端、服务端与混合运行。
+[**下载运行包**](https://github.com/wittyna/tcpudp-http-tunnel/releases/latest)：Linux amd64 / arm64 · macOS arm64 · Windows amd64。每个包均支持客户端、服务端与混合运行。
 
 ![双向转发架构：客户端主动建立隧道，双方通过 WebSocket、HTTP/2 或 HTTP/1.1 访问对端的 TCP/UDP 服务。](docs/assets/tunnel-overview.svg)
 
@@ -95,7 +95,7 @@ Windows 在运行程序的控制台按 **Ctrl+Break** 重载，按 **Ctrl+C** �
 | 分别配置两端 | [服务端](config/server.yml) · [客户端](config/client.yml) |
 | 配置多实例或调整参数 | [混合运行](config/multi.yml) · [完整配置（含 TLS）](config/full.yml) |
 | 转发 UDP | [UDP 配置与限制](deploy/UDP.md) |
-| Linux 常驻运行 | [部署与 systemd](deploy/LINUX-AMD64.md) |
+| Linux 常驻运行 | [部署与 systemd](deploy/LINUX.md) |
 | Windows 运行 | [PowerShell 启动与重载](deploy/WINDOWS-AMD64.md) |
 | 经过反向代理 | [多层 Nginx](deploy/nginx-chain.conf) · [Ingress](deploy/ingress-nginx.yaml) |
 | 使用 `/helloworld` 入口访问 22 / 3000 / 3306 | [部署示例](deploy/nbfeyy/DEPLOY.md) |

@@ -1,8 +1,10 @@
-# Linux amd64 通用运行包
+# Linux 通用运行包
 
 可将 `auth_key` 替换为 `auth_key_file: secrets/tunnel.key`；两项必须恰好设置一个。路径相对 YAML 文件目录，密钥文件只允许末尾一个换行。`--check` 会读取密钥和 TLS 材料，但不绑定端口或连接远端。密钥文件更新也需要手动 reload。基础模板省略默认参数，完整参数见 `config/full.yml`。
 
-本包中的 `tcpudp-http-tunnel` 是 Linux x86-64 / amd64 的 musl 静态链接程序，不需要安装 Rust、glibc 或 OpenSSL。客户端和服务端使用同一包、同一可执行文件，每个 YAML 实例通过 `mode` 区分角色，一个进程可同时运行多个服务端与客户端。
+按 `uname -m` 选择压缩包：`x86_64` 使用 `linux-amd64.tar.gz`，`aarch64` / `arm64` 使用 `linux-arm64.tar.gz`。ARM64 包适用于 64 位 ARM Linux。
+
+本包中的 `tcpudp-http-tunnel` 是对应 CPU 架构的 musl 静态链接程序，不需要安装 Rust、glibc 或 OpenSSL。客户端和服务端使用同一包、同一可执行文件，每个 YAML 实例通过 `mode` 区分角色，一个进程可同时运行多个服务端与客户端。
 
 运行服务端使用 `./tcpudp-http-tunnel --config config/server.yml`；运行 Linux 客户端使用 `./tcpudp-http-tunnel --config config/client.yml`。两份配置都可直接编辑使用，需先填写相同认证密钥及实际地址。以下示例展示服务端安装。
 

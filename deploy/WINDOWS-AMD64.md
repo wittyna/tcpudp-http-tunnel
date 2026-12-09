@@ -38,12 +38,6 @@ New-Item -ItemType Directory -Force .\config\secrets | Out-Null
 
 按 **Ctrl+C** 停止程序。没有 Break 键，或程序运行环境无法发送控制台事件时，修改配置后停止并重新启动。程序目前提供控制台运行方式，没有原生 Windows 服务安装命令。
 
-## 校验与更多配置
-
-下载后可将下面的 SHA-256 与 Release 中的同名 `.sha256` 文件核对（替换为实际文件名）：
-
-```powershell
-Get-FileHash .\tcpudp-http-tunnel-0.6.2-windows-amd64.zip -Algorithm SHA256
-```
+## 更多配置
 
 公网连接使用 HTTPS。完整参数见 [config/full.yml](../config/full.yml)，UDP 见 [转发说明](UDP.md)，`/helloworld` 入口与 22 / 3000 / 3306 映射见 [部署示例](nbfeyy/DEPLOY.md)。

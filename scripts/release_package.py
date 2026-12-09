@@ -15,7 +15,7 @@ from release_support import ROOT, PLATFORMS, TARGETS, binary_path, verify_execut
 CONFIG_TEMPLATES = tuple('config/' + name for name in (
     'server.yml', 'client.yml', 'udp-server.yml', 'udp-client.yml', 'multi.yml', 'full.yml'))
 DEPLOY_TEMPLATES = (
-    'deploy/LINUX-AMD64.md', 'deploy/WINDOWS-AMD64.md', 'deploy/UDP.md', 'deploy/nginx-chain.conf',
+    'deploy/LINUX.md', 'deploy/WINDOWS-AMD64.md', 'deploy/UDP.md', 'deploy/nginx-chain.conf',
     'deploy/ingress-nginx.yaml', 'deploy/tcpudp-http-tunnel.service',
     'deploy/nbfeyy/CLIENT.md', 'deploy/nbfeyy/DEPLOY.md', 'deploy/nbfeyy/QUICKSTART.md',
     'deploy/nbfeyy/server.yml', 'deploy/nbfeyy/client.yml',
@@ -74,6 +74,8 @@ def native_platform():
         return 'macos-arm64'
     if native in (('Linux', 'x86_64'), ('Linux', 'amd64')):
         return 'linux-amd64'
+    if native in (('Linux', 'aarch64'), ('Linux', 'arm64')):
+        return 'linux-arm64'
     if native in (('Windows', 'amd64'), ('Windows', 'x86_64')):
         return 'windows-amd64'
     raise SystemExit(f'No verified release target configured for {native}')
@@ -115,8 +117,9 @@ def package(platform_name, profile, version):
             'Cargo dependencies: Cargo.lock (--locked)\n'
             f'Compiler: {subprocess.check_output(["rustc", "--version"], text=True).strip()}\n'
             'Packaging: scripts/package.py; identical shared content across platforms\n')
-    if platform_name == 'linux-amd64':
-        info += 'Linkage: static ELF64 x86-64; no PT_INTERP or DT_NEEDED\n'
+    if platform_name.startswith('linux-'):
+        architecture = 'AArch64' if platform_name == 'linux-arm64' else 'x86-64'
+        info += f'Linkage: static ELF64 {architecture}; no PT_INTERP or DT_NEEDED\n'
     output.parent.mkdir(exist_ok=True)
     temporary = output.with_name(output.name + '.tmp')
     try:
