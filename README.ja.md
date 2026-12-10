@@ -8,7 +8,11 @@ Rust 製。1 つの実行ファイルで、複数のクライアントとサー�
 
 [**ダウンロード**](https://github.com/wittyna/tcpudp-http-tunnel/releases/latest)：Linux amd64 / arm64 · macOS arm64 · Windows amd64。どのパッケージもクライアント、サーバー、両方の同時実行に対応しています。
 
-![双方向転送：クライアントがトンネルを開始し、両端が WebSocket、HTTP/2、HTTP/1.1 経由で相手側の TCP/UDP サービスにアクセスします。](docs/assets/tunnel-overview.ja.svg)
+<p align="center">
+  <a href="docs/assets/tunnel-overview.ja.svg">
+    <img src="docs/assets/tunnel-overview.ja.svg" width="100%" alt="双方向転送：クライアントがトンネルを開始し、両端が WebSocket、HTTP/2、HTTP/1.1 経由で相手側の TCP/UDP サービスにアクセスします。">
+  </a>
+</p>
 
 | 機能 | 対応内容 |
 | --- | --- |

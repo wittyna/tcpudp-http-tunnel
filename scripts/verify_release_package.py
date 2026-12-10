@@ -109,6 +109,7 @@ def check_documentation(root):
     for path in readmes:
         translated = path.read_text(encoding='utf-8')
         links = re.findall(r'!?\[[^\]]*\]\(([^)]+)\)', translated)
+        links += re.findall(r'<(?:a|img)\b[^>]*\b(?:href|src)="([^"]+)"', translated)
         link_count += len(links)
         for link in links:
             if '://' not in link and not link.startswith('#'):

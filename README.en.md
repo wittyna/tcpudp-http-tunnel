@@ -8,7 +8,11 @@ Written in Rust. One executable runs multiple client and server instances in a s
 
 [**Download**](https://github.com/wittyna/tcpudp-http-tunnel/releases/latest): Linux amd64 / arm64 · macOS arm64 · Windows amd64. Every package supports client, server, and mixed operation.
 
-![Bidirectional forwarding: the client opens the tunnel; both ends access peer TCP/UDP services over WebSocket, HTTP/2, or HTTP/1.1.](docs/assets/tunnel-overview.en.svg)
+<p align="center">
+  <a href="docs/assets/tunnel-overview.en.svg">
+    <img src="docs/assets/tunnel-overview.en.svg" width="100%" alt="Bidirectional forwarding: the client opens the tunnel; both ends access peer TCP/UDP services over WebSocket, HTTP/2, or HTTP/1.1.">
+  </a>
+</p>
 
 | Feature | Support |
 | --- | --- |

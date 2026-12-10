@@ -8,7 +8,11 @@
 
 [**下载运行包**](https://github.com/wittyna/tcpudp-http-tunnel/releases/latest)：Linux amd64 / arm64 · macOS arm64 · Windows amd64。每个包均支持客户端、服务端与混合运行。
 
-![双向转发架构：客户端主动建立隧道，双方通过 WebSocket、HTTP/2 或 HTTP/1.1 访问对端的 TCP/UDP 服务。](docs/assets/tunnel-overview.svg)
+<p align="center">
+  <a href="docs/assets/tunnel-overview.svg">
+    <img src="docs/assets/tunnel-overview.svg" width="100%" alt="双向转发架构：客户端主动建立隧道，双方通过 WebSocket、HTTP/2 或 HTTP/1.1 访问对端的 TCP/UDP 服务。">
+  </a>
+</p>
 
 | 能力 | 支持 |
 | --- | --- |

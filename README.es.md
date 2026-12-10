@@ -8,7 +8,11 @@ Escrito en Rust. Un único ejecutable permite ejecutar varias instancias de clie
 
 [**Descargar**](https://github.com/wittyna/tcpudp-http-tunnel/releases/latest): Linux amd64 / arm64 · macOS arm64 · Windows amd64. Todos los paquetes sirven como cliente, servidor o ambos a la vez.
 
-![Reenvío bidireccional: el cliente abre el túnel y ambos extremos acceden a servicios TCP/UDP del otro extremo mediante WebSocket, HTTP/2 o HTTP/1.1.](docs/assets/tunnel-overview.es.svg)
+<p align="center">
+  <a href="docs/assets/tunnel-overview.es.svg">
+    <img src="docs/assets/tunnel-overview.es.svg" width="100%" alt="Reenvío bidireccional: el cliente abre el túnel y ambos extremos acceden a servicios TCP/UDP del otro extremo mediante WebSocket, HTTP/2 o HTTP/1.1.">
+  </a>
+</p>
 
 | Función | Compatibilidad |
 | --- | --- |
