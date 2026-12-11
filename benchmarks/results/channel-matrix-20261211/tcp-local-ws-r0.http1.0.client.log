@@ -1,0 +1,5 @@
+2026-12-11T07:09:59.582683Z  INFO tcpudp_http_tunnel::service: instance started instance="default"
+2026-12-11T07:09:59.582749Z  INFO tcpudp_http_tunnel::service: service configuration applied instances=1 started=1 stopped=0
+2026-12-11T07:09:59.582708Z  INFO instance{name="default"}: tcpudp_http_tunnel::runtime: TCP listener ready listen=127.0.0.1:51766 route=bench
+2026-12-11T07:09:59.584218Z  INFO instance{name="default"}: tcpudp_http_tunnel::client: using WebSocket; each tunnel has one duplex connection secure=false
+2026-12-11T07:09:59.584577Z  INFO instance{name="default"}: tcpudp_http_tunnel::runtime: authenticated server connected; forward and reverse routes ready

@@ -1,0 +1,5 @@
+2026-12-11T07:18:04.196133Z  INFO tcpudp_http_tunnel::service: instance started instance="default"
+2026-12-11T07:18:04.196214Z  INFO tcpudp_http_tunnel::service: service configuration applied instances=1 started=1 stopped=0
+2026-12-11T07:18:04.196730Z  INFO instance{name="default"}: tcpudp_http_tunnel::client: using HTTP/2; tunnels share this connection
+2026-12-11T07:18:04.197545Z  INFO instance{name="default"}: tcpudp_http_tunnel::client: using HTTP/2; tunnels share this connection
+2026-12-11T07:18:04.198163Z  INFO instance{name="default"}: tcpudp_http_tunnel::runtime: authenticated server connected; forward and reverse routes ready

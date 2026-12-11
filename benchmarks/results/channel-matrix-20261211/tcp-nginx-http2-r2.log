@@ -1,0 +1,6 @@
+tcp-nginx-http2-r2 http2 rtt=0 rate=0 repeat=0 cold_ready: p50=3.532ms p95=3.532ms 0.0Mbps CPU=0.00 cores RSS=0.0MiB
+tcp-nginx-http2-r2 http2 rtt=0 rate=0 repeat=0 rtt_64b: p50=0.193ms p95=0.478ms 0.0Mbps CPU=0.00 cores RSS=0.0MiB
+tcp-nginx-http2-r2 http2 rtt=0 rate=0 repeat=0 rtt_16k: p50=0.244ms p95=0.296ms 0.0Mbps CPU=0.00 cores RSS=0.0MiB
+tcp-nginx-http2-r2 http2 rtt=0 rate=0 repeat=0 warm_ready: p50=2.373ms p95=2.566ms 0.0Mbps CPU=0.00 cores RSS=0.0MiB
+tcp-nginx-http2-r2 http2 rtt=0 rate=0 repeat=0 download: p50=0.000ms p95=0.000ms 6884.1Mbps CPU=2.54 cores RSS=47.3MiB
+tcp-nginx-http2-r2 http2 rtt=0 rate=0 repeat=0 mixed: p50=148.543ms p95=18093.854ms 205.1Mbps CPU=0.08 cores RSS=92.7MiB

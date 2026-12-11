@@ -1,0 +1,5 @@
+2026-12-11T07:17:32.259599Z  INFO tcpudp_http_tunnel::service: instance started instance="default"
+2026-12-11T07:17:32.259711Z  INFO tcpudp_http_tunnel::service: service configuration applied instances=1 started=1 stopped=0
+2026-12-11T07:17:32.263087Z  INFO instance{name="default"}: tcpudp_http_tunnel::client: using WebSocket; each tunnel has one duplex connection secure=true
+2026-12-11T07:17:32.263418Z  INFO instance{name="default"}: tcpudp_http_tunnel::runtime: authenticated server connected; forward and reverse routes ready
+2026-12-11T07:17:38.713405Z  WARN instance{name="default"}: tcpudp_http_tunnel::runtime: control disconnected; reconnecting error=control heartbeat timed out: IO error: peer closed connection without sending TLS close_notify: https://docs.rs/rustls/latest/rustls/manual/_03_howto/index.html#unexpected-eof: peer closed connection without sending TLS close_notify: https://docs.rs/rustls/latest/rustls/manual/_03_howto/index.html#unexpected-eof

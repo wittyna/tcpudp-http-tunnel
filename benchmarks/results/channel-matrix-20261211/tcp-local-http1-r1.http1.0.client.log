@@ -1,0 +1,5 @@
+2026-12-11T07:12:30.828726Z  INFO tcpudp_http_tunnel::service: instance started instance="default"
+2026-12-11T07:12:30.828748Z  INFO instance{name="default"}: tcpudp_http_tunnel::runtime: TCP listener ready listen=127.0.0.1:53582 route=bench
+2026-12-11T07:12:30.828813Z  INFO tcpudp_http_tunnel::service: service configuration applied instances=1 started=1 stopped=0
+2026-12-11T07:12:30.830300Z  INFO instance{name="default"}: tcpudp_http_tunnel::runtime: authenticated server connected; forward and reverse routes ready
+2026-12-11T07:12:43.749885Z  WARN instance{name="default"}: tcpudp_http_tunnel::runtime: control disconnected; reconnecting error=control heartbeat timed out: tunnel client is closed

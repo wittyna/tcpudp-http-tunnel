@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "cargo",
+    "test",
+    "--release",
+    "--locked",
+    "--test",
+    "nginx",
+    "--test",
+    "udp",
+    "--test",
+    "runtime",
+    "--",
+    "--ignored",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "NGINX_BIN": "/Users/baixiyang/Desktop/bk/4.0/tcp-http-tunnel/benchmarks/tools/nginx-1.28.0/objs/nginx",
+  "exit_code": 0,
+  "elapsed_seconds": 45.36013722419739
+}

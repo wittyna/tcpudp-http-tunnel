@@ -1,0 +1,10 @@
+label,mode,rtt_ms,bandwidth_mbps,repeat,workload,connections,samples,p50_ms,p95_ms,p99_ms,upload_bytes,download_bytes,seconds,mbps,cpu_cores,rss_kib,tunnel_protocol,reverse,quic_loss_ppm
+tcp-local-wss-r1,https1,0,0,0,cold_ready,1,1,5.236625,5.236625,5.236625,0,0,0.000000,0.000,0.000,0,websocket,false,0
+tcp-local-wss-r1,https1,0,0,0,rtt_64b,1,200,0.124709,0.342042,0.407542,0,0,0.000000,0.000,0.000,0,websocket,false,0
+tcp-local-wss-r1,https1,0,0,0,rtt_16k,1,200,0.139167,0.157667,0.183792,0,0,0.000000,0.000,0.000,0,websocket,false,0
+tcp-local-wss-r1,https1,0,0,0,warm_ready,1,10,3.023833,3.092625,3.092625,0,0,0.000000,0.000,0.000,0,websocket,false,0
+tcp-local-wss-r1,https1,0,0,0,upload,1,0,0.000000,0.000000,0.000000,4470341632,0,3.003191,11908.245,1.908,26288,websocket,false,0
+tcp-local-wss-r1,https1,0,0,0,download,1,0,0.000000,0.000000,0.000000,0,4449632256,3.010493,11824.328,1.907,26784,websocket,false,0
+tcp-local-wss-r1,https1,0,0,0,duplex,1,0,0.000000,0.000000,0.000000,2900623360,1745223680,3.010868,12344.206,2.099,27360,websocket,false,0
+tcp-local-wss-r1,https1,0,0,0,mixed,32,28,114.140833,139.616542,236.416917,0,4049797120,3.131331,10346.521,2.277,53808,websocket,false,0
+tcp-local-wss-r1,https1,0,0,0,slowreader,2,200,0.239500,0.426541,0.987209,0,0,0.000000,0.000,0.000,53920,websocket,false,0

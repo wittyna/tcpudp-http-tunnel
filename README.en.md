@@ -120,100 +120,182 @@ A failed reload keeps the previous service configuration. A successful reload re
 
 ## Performance and tests
 
-**Test environment:** 2026-12-11, Apple M1 Max / macOS arm64, release builds, 4 worker threads at each end.
+**Environment:** 2026-12-11, Apple M1 Max / macOS arm64, release build, four workers per tunnel process. Local direct connections; three serial rounds per channel, each sustained load lasting 3 seconds. Cells show medians of per-run metrics.
 
-**Tunnel protocol:** WebTransport (HTTP/3 / QUIC + TLS), directly over loopback, without Nginx. These results come from the optimized source code and are not yet included in v0.7.0 downloads. The default `auto` mode prefers WS/WSS, so the figures below do not apply to that mode.
+**Channels:** WS/WSS, HTTP/1.1, HTTP/2 and their TLS variants, plus WebTransport (HTTP/3 / QUIC + TLS). All use the same executable built from the optimized source; these results do not describe the published v0.7.0 archives. Default `auto` prefers WS/WSS.
 
-**Latency · lower is better**
+**TCP latency · lower is better**
 
-| TCP traffic scenario | Round-trip P95 (ms) |
-| --- | ---: |
-| Idle, 64 B echo | 0.227 |
-| Idle, 16 KiB echo | 0.615 |
-| mixed load with 32 downloads | **6.770** |
-| Echo on an independent connection while another stops reading | 0.338 |
+| Channel | Idle 64 B P95 (ms) | Idle 16 KiB P95 (ms) | Mixed32 P95 (ms) | Stalled reader P95 (ms) |
+| --- | ---: | ---: | ---: | ---: |
+| Direct reference (no tunnel) | 0.161 | 0.106 | 43.991 | 0.173 |
+| WS | 0.390 | 0.189 | 155.215 | 0.459 |
+| WSS | 0.352 | 0.186 | 149.966 | 0.427 |
+| HTTP/1.1 | 0.369 | 0.168 | 161.462 | 0.364 |
+| HTTP/1.1 + TLS | 0.360 | 0.217 | 161.801 | 0.375 |
+| HTTP/2 | 0.346 | 0.199 | 12.396 | 0.448 |
+| HTTP/2 + TLS | 0.394 | 0.218 | 11.325 | 0.454 |
+| WebTransport | 0.380 | 0.522 | 6.395 | 0.481 |
 
-**Throughput · higher is better**
+**TCP throughput · higher is better**
 
-| TCP traffic scenario | Throughput (Mbps) |
-| --- | ---: |
-| Single-connection download | 927.9 |
-| Single-connection full duplex, both directions combined | 1220.5 |
-| mixed load with 32 downloads, aggregate downloads | 1065.4 |
+| Channel | Upload (Mbps) | Download (Mbps) | Duplex total (Mbps) | Mixed32 (Mbps) |
+| --- | ---: | ---: | ---: | ---: |
+| Direct reference (no tunnel) | 51753.2 | 43032.1 | 53129.6 | 27768.4 |
+| WS | 18305.8 | 13208.1 | 17724.4 | 10033.1 |
+| WSS | 11908.2 | 11824.3 | 12344.2 | 10190.5 |
+| HTTP/1.1 | 14760.2 | 11199.8 | 13567.1 | 9376.0 |
+| HTTP/1.1 + TLS | 9841.4 | 11878.9 | 15235.1 | 9609.9 |
+| HTTP/2 | 15449.0 | 9488.8 | 9198.6 | 10466.3 |
+| HTTP/2 + TLS | 14001.8 | 11645.5 | 12726.3 | 10260.0 |
+| WebTransport | 996.0 | 1005.9 | 1279.3 | 1122.9 |
 
-**Resource usage · both tunnel processes combined**
+**Resources · mixed32, both tunnel processes combined**
 
-| TCP traffic scenario | CPU (cores) | Memory RSS (MiB) |
+| Channel | CPU (cores) | RSS (MiB) |
 | --- | ---: | ---: |
-| mixed load with 32 downloads | 2.65 | 49.6 |
+| WS | 1.46 | 46.5 |
+| WSS | 2.28 | 52.5 |
+| HTTP/1.1 | 1.80 | 113.3 |
+| HTTP/1.1 + TLS | 2.44 | 122.0 |
+| HTTP/2 | 3.10 | 116.5 |
+| HTTP/2 + TLS | 3.98 | 96.0 |
+| WebTransport | 2.58 | 53.1 |
 
-The mixed load consists of 32 continuous download connections plus 1 connection echoing 64 B messages. Values above are medians of each run's metrics across 3 runs, with a nominal 5-second sustained load window per run. P95 means that approximately 95% of measured requests took no longer than that value. RSS is a snapshot after the load, not peak memory.
+Mixed32 means 32 unlimited download streams plus one 64-byte echo stream. Achieved throughput differs by channel: **this is not a latency ranking at equal traffic rates**. Stalled-reader latency is measured on a separate connection while another stops reading. P95 covers about 95% of measured replies; RSS is a post-load snapshot, not peak memory.
 
-<details>
-<summary>TCP connection setup and measurement details</summary>
-
-The control session was established in advance. Readiness measures when an application connection becomes usable, not process startup time. Each scenario ran 3 times.
-
-| Connection stage | Readiness P50 (ms) | Readiness P95 (ms) | Samples per run |
-| --- | ---: | ---: | ---: |
-| First application connection | 1.730 | — | 1 |
-| Subsequent application connections | 1.669 | 1.815 | 10 |
-
-Idle and slow-reader scenarios each collected 200 samples per run. For the mixed load with 32 downloads, RTT P50 / P99 were 3.657 / 8.494 ms; the three P95 values were 6.460 / 6.770 / 7.790 ms, and throughput ranged from 974.3–1081.1 Mbps.
-
-Echo requests wait for each reply before sending the next request; this is not a fixed-request-rate load test. Throughput measures application payload bytes and includes drain time. Echo requests start only during the nominal load window. Short measurements are subject to variation.
-
-</details>
+This matrix ran 86 benchmark invocations: 85 succeeded and one timed out. See the reverse/Nginx details below for the failed case.
 
 <details>
-<summary>Concurrency, reverse forwarding, and constrained networks</summary>
+<summary>Connection readiness, samples, and methodology</summary>
 
-All scenarios use TCP over WebTransport, with only 1 run per scenario. Mixed loads include the specified number of download connections plus 1 connection echoing 64 B messages. Reverse forwarding means an application connects to the server's listening port to access a target on the client.
+The control session is already established. Readiness measures a usable business connection, not process startup or a new control-session handshake. Each run has one first-connection sample, ten warm-connection samples, and 200 samples per idle/stalled-reader workload.
 
-| Scenario | Download throughput (Mbps) | Echo P95 (ms) |
+| Channel | First ready (ms) | Warm ready P95 (ms) |
 | --- | ---: | ---: |
-| mixed load with 128 downloads | 923.0 | 45.288 |
-| Reverse mixed load with 32 downloads | 966.6 | 7.329 |
-| Simulated +200 ms RTT / 100 Mbps, single-connection download | 49.8 | — |
-| Same bandwidth-limited model, mixed load with 8 downloads | 89.9 | 575.910 |
+| Direct reference (no tunnel) | 0.575 | 0.291 |
+| WS | 2.392 | 1.820 |
+| WSS | 4.856 | 3.225 |
+| HTTP/1.1 | 3.260 | 1.988 |
+| HTTP/1.1 + TLS | 7.246 | 4.943 |
+| HTTP/2 | 2.476 | 1.894 |
+| HTTP/2 + TLS | 2.848 | 1.926 |
+| WebTransport | 2.614 | 1.748 |
 
-The 128-connection and constrained network scenarios had nominal 3-second load windows; the reverse scenario used 5 seconds. The three mixed-load scenarios collected 170, 1156, and 9 echo samples, respectively. Actual transfer and drain time for the constrained scenario with 8 downloads was 6.412 seconds. Bandwidth limits and latency were simulated by a local user-space UDP relay, not a real WAN; results with few samples are only indicative.
+| Channel | Mixed samples min | Mixed samples max | Mixed P95 min (ms) | Mixed P95 max (ms) |
+| --- | ---: | ---: | ---: | ---: |
+| Direct reference (no tunnel) | 75 | 117 | 39.435 | 46.583 |
+| WS | 25 | 26 | 145.610 | 215.106 |
+| WSS | 25 | 28 | 139.617 | 216.855 |
+| HTTP/1.1 | 21 | 29 | 154.749 | 320.196 |
+| HTTP/1.1 + TLS | 23 | 24 | 154.037 | 229.849 |
+| HTTP/2 | 265 | 279 | 11.982 | 12.655 |
+| HTTP/2 + TLS | 291 | 296 | 11.184 | 11.478 |
+| WebTransport | 772 | 827 | 6.199 | 6.667 |
+
+Echo probes wait for each reply. Reported P95 is the median of per-run P95s, not a pooled percentile. Throughput counts business bytes in decimal Mbps, including drain time; duplex sums both directions. CPU excludes the generator and target. The direct reference has no tunnel processes, so resource usage is omitted.
 
 </details>
 
 <details>
-<summary>UDP native datagrams and large messages</summary>
+<summary>Reverse forwarding and two Nginx hops</summary>
 
-UDP is the application protocol before forwarding; the tunnel still uses WebTransport. Each scenario has 8 sources. The 1024 B messages use QUIC Datagram at an aggregate 20000 packets per second; the 8192 B messages fall back to reliable streams at an aggregate 1000 packets per second.
+Each load lasts 3 seconds. Reverse and UDP proxy cases have one run each; TCP HTTP/2 proxy cases, with and without TLS, have three runs each, and other TCP proxy cases have one. Reverse means an application connects to a server-side listener and reaches a client-side target. Both Nginx 1.28.0 hops rewrite paths. HTTP/2 applies only between the client and outer proxy; upstream hops use HTTP/1.1. TLS terminates at the outer proxy. Ordinary HTTP proxying cannot carry WebTransport; its proxy cells show “—”.
 
-| Scenario | Reply throughput (Mbps) | RTT P95 (ms) | Missing packets (%) |
+**TCP latency · lower is better**
+
+| Channel | Reverse mixed P95 (ms) | Nginx mixed P95 (ms) |
+| --- | ---: | ---: |
+| WS | 154.719 | 367.844 |
+| WSS | 158.036 | 295.046 |
+| HTTP/1.1 | 160.036 | 410.484 |
+| HTTP/1.1 + TLS | 233.639 | 247.442 |
+| HTTP/2 | 17.686 | 18093.854 |
+| HTTP/2 + TLS | 26.245 | — |
+| WebTransport | 6.983 | — |
+
+**TCP throughput · higher is better**
+
+| Channel | Reverse download (Mbps) | Reverse mixed (Mbps) | Nginx download (Mbps) | Nginx mixed (Mbps) |
+| --- | ---: | ---: | ---: | ---: |
+| WS | 13050.7 | 10115.9 | 6871.0 | 6064.0 |
+| WSS | 11225.0 | 9809.6 | 8071.3 | 5903.7 |
+| HTTP/1.1 | 13656.4 | 8758.3 | 6312.4 | 5520.0 |
+| HTTP/1.1 + TLS | 9822.3 | 9103.4 | 7106.4 | 5920.6 |
+| HTTP/2 | 9038.3 | 12297.9 | 6884.1 | 220.1 |
+| HTTP/2 + TLS | 11383.2 | 10844.5 | 7550.4 | — |
+| WebTransport | 1071.3 | 1001.7 | — | — |
+
+HTTP/2 proxy saturation produced multi-second stalls and only three echoes per completed mixed workload. One of three HTTP/2 + TLS runs failed to drain within 30 seconds, so its mixed aggregate is “—”; both successful runs and the failure log are retained. P95 from so few samples is not statistically stable.
+
+| Channel | Reverse echo samples | Nginx samples min | Nginx samples max |
 | --- | ---: | ---: | ---: |
-| 1024 B native datagrams | 163.4 | 4.535 | 0 |
-| 8192 B large messages, single short run | 65.5 | 31.824 | 0 |
-| 8192 B large messages, three-run retest | 65.5 | 2.349 | 0 |
-
-Each of the first two scenarios ran once with a 2-second load window; each retest used a 3-second load window. The 1024 B scenario used batches of up to 16 packets and an extra 350 ms receive window. The 8192 B scenarios used 1 packet per batch and an extra 2-second receive window.
-
-Throughput counts replies received during the load window only; missing-packet rates and RTT also include the extra receive window. No run recorded duplicates. Each large-message retest received all 3000 packets, with P95 values of 7.710 / 2.145 / 2.349 ms. The single short run reached 31.824 ms, so the retest median is not a stable latency guarantee. Reliability inside the tunnel does not guarantee loss-free UDP delivery from end to end.
+| WS | 26 | 16 | 16 |
+| WSS | 25 | 17 | 17 |
+| HTTP/1.1 | 22 | 16 | 16 |
+| HTTP/1.1 + TLS | 22 | 17 | 17 |
+| HTTP/2 | 221 | 3 | 3 |
+| HTTP/2 + TLS | 170 | — | — |
+| WebTransport | 729 | — | — |
 
 </details>
 
 <details>
-<summary>Functional verification and test scope</summary>
+<summary>UDP across channels, reverse forwarding, and large packets</summary>
 
-**148 passed · 0 failed · 3 ignored.** Local release-mode regression tests after optimization, Clippy with warnings treated as errors, formatting checks, and the release build passed.
+UDP is the application protocol being forwarded. Eight sources and 3 seconds of load per case. Regular packets: 1024 B, total offered 20000 packets/s, batches up to 16, 350 ms extra receive time. Large packets: 8192 B, total 1000 packets/s, batch size 1, 2 seconds extra receive time. Regular local values are three-run medians; all other cases have one run. The direct reference has no reverse/proxy cases, shown as “—”.
 
-| Coverage | Result |
-| --- | --- |
-| WS/WSS, HTTP/HTTPS × HTTP/1.1 / HTTP/2, WebTransport | Bidirectional TCP, concurrency, multiple ports, binary transfer, and half-close passed |
-| Mixed TCP / UDP | Datagram boundaries, multiple sources, reverse forwarding, protocol-mismatch rejection, and reconnection passed |
-| Configuration, authentication, and manual reload | Key and certificate rotation, retaining the running service after invalid configuration, saving without automatic reload, and preserving connections in unchanged instances passed |
-| WT write scheduling | Retries after cancellation preserve all bytes without duplication; large and small streams both progress on a single thread |
-| Real Nginx | 3 tests ignored; proxy scenarios were not verified in this round |
+WebTransport uses QUIC datagrams for small packets and reliable streams for large packets; other channels use reliable streams. Delivered throughput counts only load-window replies; RTT and missing rates also include the extra receive window. **The fixed offered rate does not measure maximum UDP bandwidth.** Reliable streams do not guarantee loss-free end-to-end UDP.
 
-WS/WSS, HTTP/2, and HTTP/1.1 received functional regression coverage only; their performance was not retested. Random-loss performance, Linux / Windows performance, real WANs, Ingress, the production entry point, and long-term stability were also outside this round's measurements.
+**UDP latency · lower is better**
 
-[Raw measurement records](benchmarks/results/webtransport-fairness-20261211/README.md) · [Functional test log](benchmarks/results/webtransport-fairness-20261211/validation-1.log)
+| Channel | 1024 B P95 (ms) | 8192 B P95 (ms) | Reverse P95 (ms) | Nginx P95 (ms) |
+| --- | ---: | ---: | ---: | ---: |
+| Direct reference (no tunnel) | 2.386 | 1.288 | — | — |
+| WS | 4.791 | 4.694 | 4.761 | 7.277 |
+| WSS | 4.733 | 4.851 | 4.775 | 6.511 |
+| HTTP/1.1 | 4.836 | 5.171 | 4.801 | 7.113 |
+| HTTP/1.1 + TLS | 4.851 | 6.157 | 4.741 | 3.075 |
+| HTTP/2 | 4.679 | 6.241 | 4.609 | 7.156 |
+| HTTP/2 + TLS | 4.573 | 5.617 | 5.499 | 6.569 |
+| WebTransport | 4.341 | 4.307 | 4.336 | — |
+
+**UDP throughput · higher is better**
+
+| Channel | 1024 B delivered (Mbps) | 8192 B delivered (Mbps) | Reverse delivered (Mbps) | Nginx delivered (Mbps) |
+| --- | ---: | ---: | ---: | ---: |
+| Direct reference (no tunnel) | 163.9 | 65.5 | — | — |
+| WS | 163.6 | 65.5 | 163.9 | 163.9 |
+| WSS | 163.6 | 65.4 | 163.7 | 163.9 |
+| HTTP/1.1 | 163.9 | 65.5 | 163.9 | 163.9 |
+| HTTP/1.1 + TLS | 163.9 | 65.5 | 163.6 | 163.9 |
+| HTTP/2 | 163.6 | 65.5 | 163.9 | 163.9 |
+| HTTP/2 + TLS | 163.7 | 65.5 | 163.8 | 163.9 |
+| WebTransport | 163.9 | 65.5 | 163.9 | — |
+
+**Missing packets · maximum across the three primary rounds; outliers retained**
+
+| Channel | 1024 B missing (%) | 8192 B missing (%) | Reverse missing (%) | Nginx missing (%) |
+| --- | ---: | ---: | ---: | ---: |
+| Direct reference (no tunnel) | 0.000 | 0.000 | — | — |
+| WS | 0.000 | 0.000 | 0.035 | 0.000 |
+| WSS | 0.000 | 0.000 | 0.000 | 0.027 |
+| HTTP/1.1 | 0.000 | 0.000 | 0.000 | 0.000 |
+| HTTP/1.1 + TLS | 0.000 | 0.000 | 0.000 | 0.000 |
+| HTTP/2 | 0.030 | 0.000 | 0.000 | 0.000 |
+| HTTP/2 + TLS | 0.000 | 0.000 | 0.020 | 0.000 |
+| WebTransport | 0.000 | 0.000 | 0.000 | — |
+
+</details>
+
+<details>
+<summary>Verification scope and full records</summary>
+
+The existing local release regression had **148 passed, 0 failed**, with Clippy, formatting, and build checks passing. This round additionally ran all three real-Nginx tests for path rewriting, TLS, half-close, idle heartbeats, and proxy restart; all passed.
+
+Linux / Windows performance, real WAN, Ingress, the production endpoint, random loss, and long-duration stability were not measured in this matrix. Higher-concurrency and constrained-network WebTransport results remain in a separate report, outside this uniform comparison.
+
+[Full scenarios and raw evidence](benchmarks/results/channel-matrix-20261211/README.md) · [Nginx functional test log](benchmarks/results/channel-matrix-20261211/nginx-validation.log) · [WebTransport concurrency / constrained-network supplement](docs/WEBTRANSPORT-FAIRNESS.md)
 
 </details>
 
@@ -229,7 +311,7 @@ The detailed guides and configuration comments below are currently in **Simplifi
 | Forward UDP | [UDP configuration and limits](deploy/UDP.md) |
 | Run persistently on Linux | [Deployment and systemd](deploy/LINUX.md) |
 | Run on Windows | [PowerShell startup and reload](deploy/WINDOWS-AMD64.md) |
-| Review performance measurements | [Scenario summary](#performance-and-tests) · [Raw records](benchmarks/results/webtransport-fairness-20261211/README.md) |
+| Review performance measurements | [Scenario summary](#performance-and-tests) · [Raw records](benchmarks/results/channel-matrix-20261211/README.md) |
 | Build from source | [Build instructions](docs/BUILDING.md) |
 | Use reverse proxies | [Multiple Nginx layers](deploy/nginx-chain.conf) · [Ingress](deploy/ingress-nginx.yaml) |
 | Access ports 22 / 3000 / 3306 through `/helloworld` | [Deployment example](deploy/nbfeyy/DEPLOY.md) |

@@ -1,0 +1,9 @@
+tcp-local-webtransport-r1 https2 rtt=0 rate=0 repeat=0 cold_ready: p50=2.614ms p95=2.614ms 0.0Mbps CPU=0.00 cores RSS=0.0MiB
+tcp-local-webtransport-r1 https2 rtt=0 rate=0 repeat=0 rtt_64b: p50=0.149ms p95=0.376ms 0.0Mbps CPU=0.00 cores RSS=0.0MiB
+tcp-local-webtransport-r1 https2 rtt=0 rate=0 repeat=0 rtt_16k: p50=0.435ms p95=0.522ms 0.0Mbps CPU=0.00 cores RSS=0.0MiB
+tcp-local-webtransport-r1 https2 rtt=0 rate=0 repeat=0 warm_ready: p50=1.656ms p95=1.748ms 0.0Mbps CPU=0.00 cores RSS=0.0MiB
+tcp-local-webtransport-r1 https2 rtt=0 rate=0 repeat=0 upload: p50=0.000ms p95=0.000ms 1017.5Mbps CPU=2.23 cores RSS=26.6MiB
+tcp-local-webtransport-r1 https2 rtt=0 rate=0 repeat=0 download: p50=0.000ms p95=0.000ms 1053.7Mbps CPU=2.13 cores RSS=28.0MiB
+tcp-local-webtransport-r1 https2 rtt=0 rate=0 repeat=0 duplex: p50=0.000ms p95=0.000ms 1300.1Mbps CPU=2.99 cores RSS=47.2MiB
+tcp-local-webtransport-r1 https2 rtt=0 rate=0 repeat=0 mixed: p50=3.727ms p95=6.667ms 1096.3Mbps CPU=2.61 cores RSS=53.1MiB
+tcp-local-webtransport-r1 https2 rtt=0 rate=0 repeat=0 slowreader: p50=0.155ms p95=0.356ms 0.0Mbps CPU=0.00 cores RSS=56.3MiB

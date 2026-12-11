@@ -1,0 +1,9 @@
+tcp-local-wss-r2 https1 rtt=0 rate=0 repeat=0 cold_ready: p50=4.856ms p95=4.856ms 0.0Mbps CPU=0.00 cores RSS=0.0MiB
+tcp-local-wss-r2 https1 rtt=0 rate=0 repeat=0 rtt_64b: p50=0.137ms p95=0.371ms 0.0Mbps CPU=0.00 cores RSS=0.0MiB
+tcp-local-wss-r2 https1 rtt=0 rate=0 repeat=0 rtt_16k: p50=0.169ms p95=0.239ms 0.0Mbps CPU=0.00 cores RSS=0.0MiB
+tcp-local-wss-r2 https1 rtt=0 rate=0 repeat=0 warm_ready: p50=3.096ms p95=3.324ms 0.0Mbps CPU=0.00 cores RSS=0.0MiB
+tcp-local-wss-r2 https1 rtt=0 rate=0 repeat=0 upload: p50=0.000ms p95=0.000ms 11908.6Mbps CPU=1.90 cores RSS=25.5MiB
+tcp-local-wss-r2 https1 rtt=0 rate=0 repeat=0 download: p50=0.000ms p95=0.000ms 12130.3Mbps CPU=1.92 cores RSS=26.0MiB
+tcp-local-wss-r2 https1 rtt=0 rate=0 repeat=0 duplex: p50=0.000ms p95=0.000ms 12528.1Mbps CPU=2.13 cores RSS=26.5MiB
+tcp-local-wss-r2 https1 rtt=0 rate=0 repeat=0 mixed: p50=125.595ms p95=149.966ms 9733.0Mbps CPU=2.02 cores RSS=53.0MiB
+tcp-local-wss-r2 https1 rtt=0 rate=0 repeat=0 slowreader: p50=0.158ms p95=0.443ms 0.0Mbps CPU=0.00 cores RSS=53.0MiB

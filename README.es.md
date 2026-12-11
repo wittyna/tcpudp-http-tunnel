@@ -120,100 +120,182 @@ Si la recarga falla, el servicio conserva la configuración anterior. Si se apli
 
 ## Rendimiento y pruebas
 
-**Entorno de prueba:** 2026-12-11, Apple M1 Max / macOS arm64, compilación release y 4 hilos de trabajo en cada extremo.
+**Entorno:** 2026-12-11, Apple M1 Max / macOS arm64, compilación release y cuatro hilos por proceso del túnel. Conexión local directa; tres rondas consecutivas por canal, con 3 segundos de carga sostenida por ejecución. Las celdas muestran medianas de las métricas de cada ronda.
 
-**Canal probado:** WebTransport (HTTP/3 / QUIC + TLS), conexión local directa, sin Nginx. Los resultados corresponden al código optimizado, todavía no incluido en los paquetes de v0.7.0. El modo predeterminado `auto` da prioridad a WS/WSS, por lo que estas cifras no se aplican a él.
+**Canales:** WS/WSS, HTTP/1.1, HTTP/2 y sus variantes TLS, más WebTransport (HTTP/3 / QUIC + TLS). Todos usan el mismo ejecutable compilado con el código optimizado; estas cifras no corresponden a los paquetes publicados de v0.7.0. El modo `auto` prioriza WS/WSS.
 
-**Latencia · cuanto menor, mejor**
+**Latencia TCP · cuanto menor, mejor**
 
-| Escenario de tráfico TCP | P95 de ida y vuelta (ms) |
-| --- | ---: |
-| Sin carga, eco de 64 B | 0.227 |
-| Sin carga, eco de 16 KiB | 0.615 |
-| Carga mixta de 32 descargas | **6.770** |
-| Eco en una conexión independiente mientras otra deja de leer | 0.338 |
+| Canal | Sin carga 64 B P95 (ms) | Sin carga 16 KiB P95 (ms) | Mixta 32 P95 (ms) | Lector detenido P95 (ms) |
+| --- | ---: | ---: | ---: | ---: |
+| Referencia directa (sin túnel) | 0.161 | 0.106 | 43.991 | 0.173 |
+| WS | 0.390 | 0.189 | 155.215 | 0.459 |
+| WSS | 0.352 | 0.186 | 149.966 | 0.427 |
+| HTTP/1.1 | 0.369 | 0.168 | 161.462 | 0.364 |
+| HTTP/1.1 + TLS | 0.360 | 0.217 | 161.801 | 0.375 |
+| HTTP/2 | 0.346 | 0.199 | 12.396 | 0.448 |
+| HTTP/2 + TLS | 0.394 | 0.218 | 11.325 | 0.454 |
+| WebTransport | 0.380 | 0.522 | 6.395 | 0.481 |
 
-**Caudal · cuanto mayor, mejor**
+**Caudal TCP · cuanto mayor, mejor**
 
-| Escenario de tráfico TCP | Caudal (Mbps) |
-| --- | ---: |
-| Descarga con una conexión | 927.9 |
-| Dúplex completo con una conexión, suma de ambos sentidos | 1220.5 |
-| Carga mixta de 32 descargas, caudal de descarga total | 1065.4 |
+| Canal | Subida (Mbps) | Descarga (Mbps) | Dúplex total (Mbps) | Mixta 32 (Mbps) |
+| --- | ---: | ---: | ---: | ---: |
+| Referencia directa (sin túnel) | 51753.2 | 43032.1 | 53129.6 | 27768.4 |
+| WS | 18305.8 | 13208.1 | 17724.4 | 10033.1 |
+| WSS | 11908.2 | 11824.3 | 12344.2 | 10190.5 |
+| HTTP/1.1 | 14760.2 | 11199.8 | 13567.1 | 9376.0 |
+| HTTP/1.1 + TLS | 9841.4 | 11878.9 | 15235.1 | 9609.9 |
+| HTTP/2 | 15449.0 | 9488.8 | 9198.6 | 10466.3 |
+| HTTP/2 + TLS | 14001.8 | 11645.5 | 12726.3 | 10260.0 |
+| WebTransport | 996.0 | 1005.9 | 1279.3 | 1122.9 |
 
-**Uso de recursos · suma de los procesos de ambos extremos**
+**Recursos · carga mixta de 32 descargas, suma de ambos procesos**
 
-| Escenario de tráfico TCP | CPU (núcleos) | Memoria RSS (MiB) |
+| Canal | CPU (núcleos) | RSS (MiB) |
 | --- | ---: | ---: |
-| Carga mixta de 32 descargas | 2.65 | 49.6 |
+| WS | 1.46 | 46.5 |
+| WSS | 2.28 | 52.5 |
+| HTTP/1.1 | 1.80 | 113.3 |
+| HTTP/1.1 + TLS | 2.44 | 122.0 |
+| HTTP/2 | 3.10 | 116.5 |
+| HTTP/2 + TLS | 3.98 | 96.0 |
+| WebTransport | 2.58 | 53.1 |
 
-La carga mixta de 32 descargas combina 32 conexiones de descarga continua y 1 conexión de eco de 64 B. Los valores anteriores son las medianas de cada métrica de 3 ejecuciones, con una carga sostenida nominal de 5 segundos por ejecución. El P95 indica que aproximadamente el 95% de las solicitudes medidas no supera ese tiempo; RSS es una instantánea posterior a la carga, no el máximo.
+La carga mixta combina 32 descargas sin límite y una conexión de eco de 64 B. El caudal alcanzado varía por canal: **no es una clasificación de latencia con la misma tasa de tráfico**. El caso del lector detenido mide el eco en una conexión independiente mientras otra deja de leer. P95 cubre aproximadamente el 95% de las respuestas medidas; RSS es una instantánea tras la carga, no el máximo.
 
-<details>
-<summary>Establecimiento de conexiones TCP y metodología</summary>
-
-La sesión de control ya estaba establecida. El tiempo de disponibilidad corresponde a una conexión de aplicación utilizable, no al arranque del proceso. Cada caso se ejecutó en 3 rondas.
-
-| Fase de conexión | Disponibilidad P50 (ms) | Disponibilidad P95 (ms) | Muestras por ronda |
-| --- | ---: | ---: | ---: |
-| Primera conexión de aplicación | 1.730 | — | 1 |
-| Conexiones de aplicación posteriores | 1.669 | 1.815 | 10 |
-
-Los escenarios sin carga y con lector lento incluyeron 200 muestras por ronda cada uno. En la carga mixta de 32 descargas, el RTT P50 / P99 fue de 3.657 / 8.494 ms; los P95 de las tres rondas fueron 6.460 / 6.770 / 7.790 ms y el caudal osciló entre 974.3–1081.1 Mbps.
-
-Cada solicitud de eco espera su respuesta antes de enviar la siguiente; no es una prueba con una tasa fija de solicitudes. El caudal se calcula con bytes de aplicación e incluye el tiempo necesario para completar los datos pendientes. Las solicitudes de eco solo se inician durante la ventana nominal de carga. Las mediciones breves presentan variaciones.
-
-</details>
+La matriz tuvo 86 ejecuciones: 85 correctas y una con tiempo de espera agotado. El caso fallido se detalla en el apartado inverso/Nginx.
 
 <details>
-<summary>Alta concurrencia, reenvío inverso y redes limitadas</summary>
+<summary>Disponibilidad de conexión, muestras y metodología</summary>
 
-Todos los casos utilizan TCP sobre WebTransport, con 1 sola ejecución por escenario. La carga mixta combina el número indicado de descargas y 1 conexión de eco de 64 B. En el reenvío inverso, la aplicación se conecta al puerto de escucha del servidor para acceder a un destino del cliente.
+La sesión de control ya está establecida. Se mide cuándo la conexión de aplicación está lista, sin incluir el arranque ni un nuevo establecimiento de sesión de control. Cada ronda tiene una muestra de la primera conexión, diez de conexiones posteriores y 200 por escenario sin carga o con lector detenido.
 
-| Escenario | Caudal de descarga (Mbps) | P95 de eco (ms) |
+| Canal | Primera lista (ms) | Posteriores P95 (ms) |
 | --- | ---: | ---: |
-| Carga mixta de 128 descargas | 923.0 | 45.288 |
-| Carga mixta de 32 descargas inversas | 966.6 | 7.329 |
-| +200 ms de RTT / 100 Mbps simulados, descarga con una conexión | 49.8 | — |
-| Mismo modelo de limitación, carga mixta de 8 descargas | 89.9 | 575.910 |
+| Referencia directa (sin túnel) | 0.575 | 0.291 |
+| WS | 2.392 | 1.820 |
+| WSS | 4.856 | 3.225 |
+| HTTP/1.1 | 3.260 | 1.988 |
+| HTTP/1.1 + TLS | 7.246 | 4.943 |
+| HTTP/2 | 2.476 | 1.894 |
+| HTTP/2 + TLS | 2.848 | 1.926 |
+| WebTransport | 2.614 | 1.748 |
 
-La duración nominal de carga fue de 3 segundos en los escenarios de 128 descargas y red limitada, y de 5 segundos en el inverso. Los tres escenarios mixtos tuvieron 170, 1156 y 9 muestras de eco, respectivamente. En el caso limitado de 8 descargas, la transmisión real, incluida la finalización de los datos pendientes, duró 6.412 segundos. El límite de caudal y la latencia se simularon con un relé UDP local en espacio de usuario, no en una WAN real; los resultados con pocas muestras son solo orientativos.
+| Canal | Muestras mixtas mín. | Muestras mixtas máx. | Mixta P95 mín. (ms) | Mixta P95 máx. (ms) |
+| --- | ---: | ---: | ---: | ---: |
+| Referencia directa (sin túnel) | 75 | 117 | 39.435 | 46.583 |
+| WS | 25 | 26 | 145.610 | 215.106 |
+| WSS | 25 | 28 | 139.617 | 216.855 |
+| HTTP/1.1 | 21 | 29 | 154.749 | 320.196 |
+| HTTP/1.1 + TLS | 23 | 24 | 154.037 | 229.849 |
+| HTTP/2 | 265 | 279 | 11.982 | 12.655 |
+| HTTP/2 + TLS | 291 | 296 | 11.184 | 11.478 |
+| WebTransport | 772 | 827 | 6.199 | 6.667 |
+
+Cada eco espera su respuesta. El P95 indicado es la mediana de los P95 de cada ronda, no un percentil de muestras agrupadas. El caudal cuenta bytes de aplicación en Mbps decimales e incluye el vaciado; dúplex suma ambos sentidos. CPU excluye el generador y el destino. La referencia directa no tiene procesos del túnel, por lo que se omiten sus recursos.
 
 </details>
 
 <details>
-<summary>Datagramas UDP nativos y datagramas grandes</summary>
+<summary>Reenvío inverso y dos capas de Nginx</summary>
 
-UDP es el protocolo de aplicación antes del reenvío; el canal sigue siendo WebTransport. Cada escenario tiene 8 orígenes: los datagramas de 1024 B se envían mediante QUIC Datagram a una tasa total de 20000 paquetes/s; los de 8192 B recurren a un flujo fiable a una tasa total de 1000 paquetes/s.
+La carga dura 3 segundos. Los casos inversos y UDP con proxy tienen una ejecución; TCP HTTP/2 con proxy tiene tres con TLS y tres sin TLS; los demás casos TCP con proxy tienen una. En sentido inverso, la aplicación conecta al puerto del servidor y accede a un destino del cliente. Ambas capas de Nginx 1.28.0 reescriben rutas. HTTP/2 solo cubre el tramo entre cliente y proxy exterior; los tramos internos usan HTTP/1.1. TLS termina en el proxy exterior. El proxy HTTP convencional no transporta WebTransport; sus celdas muestran «—».
 
-| Escenario | Caudal de respuesta (Mbps) | RTT P95 (ms) | Paquetes faltantes (%) |
+**Latencia TCP · cuanto menor, mejor**
+
+| Canal | Mixta inversa P95 (ms) | Mixta Nginx P95 (ms) |
+| --- | ---: | ---: |
+| WS | 154.719 | 367.844 |
+| WSS | 158.036 | 295.046 |
+| HTTP/1.1 | 160.036 | 410.484 |
+| HTTP/1.1 + TLS | 233.639 | 247.442 |
+| HTTP/2 | 17.686 | 18093.854 |
+| HTTP/2 + TLS | 26.245 | — |
+| WebTransport | 6.983 | — |
+
+**Caudal TCP · cuanto mayor, mejor**
+
+| Canal | Descarga inversa (Mbps) | Mixta inversa (Mbps) | Descarga Nginx (Mbps) | Mixta Nginx (Mbps) |
+| --- | ---: | ---: | ---: | ---: |
+| WS | 13050.7 | 10115.9 | 6871.0 | 6064.0 |
+| WSS | 11225.0 | 9809.6 | 8071.3 | 5903.7 |
+| HTTP/1.1 | 13656.4 | 8758.3 | 6312.4 | 5520.0 |
+| HTTP/1.1 + TLS | 9822.3 | 9103.4 | 7106.4 | 5920.6 |
+| HTTP/2 | 9038.3 | 12297.9 | 6884.1 | 220.1 |
+| HTTP/2 + TLS | 11383.2 | 10844.5 | 7550.4 | — |
+| WebTransport | 1071.3 | 1001.7 | — | — |
+
+La saturación de HTTP/2 con proxy produjo pausas de varios segundos y solo tres ecos por carga mixta completada. Una de las tres ejecuciones de HTTP/2 + TLS no terminó de vaciar los datos en 30 segundos: su agregado mixto muestra «—». Se conservan ambas ejecuciones correctas y el registro del fallo. Con tan pocas muestras, P95 no es estadísticamente estable.
+
+| Canal | Muestras inversas | Muestras Nginx mín. | Muestras Nginx máx. |
 | --- | ---: | ---: | ---: |
-| Datagramas nativos de 1024 B | 163.4 | 4.535 | 0 |
-| Datagramas grandes de 8192 B, una prueba breve | 65.5 | 31.824 | 0 |
-| Datagramas grandes de 8192 B, tres rondas de repetición | 65.5 | 2.349 | 0 |
-
-Los dos primeros casos se ejecutaron 1 vez cada uno, con 2 segundos de carga; las tres repeticiones tuvieron 3 segundos de carga cada una. Con 1024 B se enviaron hasta 16 paquetes por lote, con 350 ms adicionales de recepción; con 8192 B se envió 1 paquete por lote, con 2 segundos adicionales de recepción.
-
-El caudal solo cuenta las respuestas dentro de la ventana de carga; la tasa de paquetes faltantes y el RTT también consideran la ventana adicional de recepción. No hubo duplicados en ninguna ejecución. En las tres repeticiones con datagramas grandes se recibieron los 3000 paquetes de cada ronda, con P95 de 7.710 / 2.145 / 2.349 ms. La prueba breve llegó a 31.824 ms: la mediana de las repeticiones no garantiza una latencia estable. La fiabilidad dentro del túnel tampoco garantiza que UDP no pierda paquetes de extremo a extremo.
+| WS | 26 | 16 | 16 |
+| WSS | 25 | 17 | 17 |
+| HTTP/1.1 | 22 | 16 | 16 |
+| HTTP/1.1 + TLS | 22 | 17 | 17 |
+| HTTP/2 | 221 | 3 | 3 |
+| HTTP/2 + TLS | 170 | — | — |
+| WebTransport | 729 | — | — |
 
 </details>
 
 <details>
-<summary>Validación funcional y alcance de las pruebas</summary>
+<summary>UDP: canales, reenvío inverso y paquetes grandes</summary>
 
-**148 pruebas superadas · 0 fallidas · 3 omitidas.** Tras la optimización pasaron la regresión local en modo release, Clippy con las advertencias tratadas como errores, la comprobación de formato y la compilación release.
+UDP es el protocolo de aplicación reenviado. Ocho orígenes y 3 segundos de carga por caso. Paquetes normales: 1024 B, oferta total de 20000 paquetes/s, lotes de hasta 16 y 350 ms extra de recepción. Paquetes grandes: 8192 B, 1000 paquetes/s, lotes de 1 y 2 segundos extra. Los valores locales normales son medianas de tres rondas; los demás casos tienen una ejecución. La referencia directa no tiene casos inversos ni con proxy, indicados con «—».
 
-| Alcance de la validación | Resultado |
-| --- | --- |
-| WS/WSS, HTTP/HTTPS × HTTP/1.1 / HTTP/2, WebTransport | Superadas las pruebas de TCP bidireccional, concurrencia, varios puertos, transferencia binaria y cierre parcial |
-| TCP / UDP mixtos | Superadas las pruebas de límites de datagrama, varios orígenes, reenvío inverso, rechazo de protocolos incompatibles y reconexión |
-| Configuración, autenticación y recarga manual | Superadas las pruebas de rotación de claves y certificados, conservación del servicio anterior ante una configuración incorrecta, ausencia de recarga automática al guardar y conservación de conexiones en las instancias sin cambios |
-| Planificación de escrituras WT | Superadas las pruebas de reintento tras cancelación sin pérdida ni duplicación de bytes y de progreso simultáneo de flujos grandes y pequeños con un solo hilo |
-| Nginx real | 3 pruebas omitidas; los escenarios con proxy no se validaron en esta ronda |
+WebTransport usa QUIC Datagram para paquetes pequeños y flujos fiables para los grandes; los demás canales usan flujos fiables. El caudal solo cuenta respuestas durante la carga; RTT y faltantes incluyen la recepción extra. **La tasa fija no mide el ancho de banda UDP máximo.** Los flujos fiables no garantizan UDP sin pérdidas de extremo a extremo.
 
-En esta ronda, WS/WSS, HTTP/2 y HTTP/1.1 solo pasaron pruebas de regresión funcional; no se volvió a medir su rendimiento. Tampoco se midieron el rendimiento con pérdida aleatoria, el rendimiento en Linux / Windows, una WAN real, Ingress, el punto de entrada de producción ni la estabilidad a largo plazo.
+**Latencia UDP · cuanto menor, mejor**
 
-[Registros originales de medición](benchmarks/results/webtransport-fairness-20261211/README.md) · [Registro de pruebas funcionales](benchmarks/results/webtransport-fairness-20261211/validation-1.log)
+| Canal | 1024 B P95 (ms) | 8192 B P95 (ms) | Inverso P95 (ms) | Nginx P95 (ms) |
+| --- | ---: | ---: | ---: | ---: |
+| Referencia directa (sin túnel) | 2.386 | 1.288 | — | — |
+| WS | 4.791 | 4.694 | 4.761 | 7.277 |
+| WSS | 4.733 | 4.851 | 4.775 | 6.511 |
+| HTTP/1.1 | 4.836 | 5.171 | 4.801 | 7.113 |
+| HTTP/1.1 + TLS | 4.851 | 6.157 | 4.741 | 3.075 |
+| HTTP/2 | 4.679 | 6.241 | 4.609 | 7.156 |
+| HTTP/2 + TLS | 4.573 | 5.617 | 5.499 | 6.569 |
+| WebTransport | 4.341 | 4.307 | 4.336 | — |
+
+**Caudal UDP · cuanto mayor, mejor**
+
+| Canal | 1024 B entregados (Mbps) | 8192 B entregados (Mbps) | Inverso entregados (Mbps) | Nginx entregados (Mbps) |
+| --- | ---: | ---: | ---: | ---: |
+| Referencia directa (sin túnel) | 163.9 | 65.5 | — | — |
+| WS | 163.6 | 65.5 | 163.9 | 163.9 |
+| WSS | 163.6 | 65.4 | 163.7 | 163.9 |
+| HTTP/1.1 | 163.9 | 65.5 | 163.9 | 163.9 |
+| HTTP/1.1 + TLS | 163.9 | 65.5 | 163.6 | 163.9 |
+| HTTP/2 | 163.6 | 65.5 | 163.9 | 163.9 |
+| HTTP/2 + TLS | 163.7 | 65.5 | 163.8 | 163.9 |
+| WebTransport | 163.9 | 65.5 | 163.9 | — |
+
+**Paquetes faltantes · máximo de las tres rondas principales, sin ocultar valores atípicos**
+
+| Canal | 1024 B faltantes (%) | 8192 B faltantes (%) | Inverso faltantes (%) | Nginx faltantes (%) |
+| --- | ---: | ---: | ---: | ---: |
+| Referencia directa (sin túnel) | 0.000 | 0.000 | — | — |
+| WS | 0.000 | 0.000 | 0.035 | 0.000 |
+| WSS | 0.000 | 0.000 | 0.000 | 0.027 |
+| HTTP/1.1 | 0.000 | 0.000 | 0.000 | 0.000 |
+| HTTP/1.1 + TLS | 0.000 | 0.000 | 0.000 | 0.000 |
+| HTTP/2 | 0.030 | 0.000 | 0.000 | 0.000 |
+| HTTP/2 + TLS | 0.000 | 0.000 | 0.020 | 0.000 |
+| WebTransport | 0.000 | 0.000 | 0.000 | — |
+
+</details>
+
+<details>
+<summary>Alcance de validación y registros completos</summary>
+
+La regresión local release existente tuvo **148 pruebas superadas, 0 fallidas**, con Clippy, formato y compilación correctos. Esta ronda añadió las tres pruebas con Nginx real: reescritura de rutas, TLS, cierre parcial, latidos en reposo y reinicio del proxy. Todas pasaron.
+
+Esta matriz no mide rendimiento en Linux / Windows, WAN real, Ingress, el punto de producción, pérdida aleatoria ni estabilidad prolongada. Los resultados adicionales de WebTransport con mayor concurrencia o red limitada se mantienen en un informe independiente.
+
+[Todos los escenarios y registros originales](benchmarks/results/channel-matrix-20261211/README.md) · [Pruebas funcionales de Nginx](benchmarks/results/channel-matrix-20261211/nginx-validation.log) · [WebTransport: concurrencia y red limitada](docs/WEBTRANSPORT-FAIRNESS.md)
 
 </details>
 
@@ -229,7 +311,7 @@ Las guías detalladas y los comentarios de los ejemplos siguientes están actual
 | Reenviar UDP | [Configuración y límites de UDP](deploy/UDP.md) |
 | Mantener el programa en ejecución en Linux | [Despliegue y systemd](deploy/LINUX.md) |
 | Ejecutar en Windows | [Inicio y recarga con PowerShell](deploy/WINDOWS-AMD64.md) |
-| Consultar las mediciones | [Resumen de escenarios](#rendimiento-y-pruebas) · [Registros originales](benchmarks/results/webtransport-fairness-20261211/README.md) |
+| Consultar las mediciones | [Resumen de escenarios](#rendimiento-y-pruebas) · [Registros originales](benchmarks/results/channel-matrix-20261211/README.md) |
 | Compilar desde el código fuente | [Instrucciones de compilación](docs/BUILDING.md) |
 | Usar proxies inversos | [Varias capas de Nginx](deploy/nginx-chain.conf) · [Ingress](deploy/ingress-nginx.yaml) |
 | Acceder a los puertos 22 / 3000 / 3306 mediante `/helloworld` | [Ejemplo de despliegue](deploy/nbfeyy/DEPLOY.md) |

@@ -1,0 +1,4 @@
+2026-12-11T07:12:57.409759Z  INFO tcpudp_http_tunnel::service: instance started instance="default"
+2026-12-11T07:12:57.409861Z  INFO tcpudp_http_tunnel::service: service configuration applied instances=1 started=1 stopped=0
+2026-12-11T07:12:57.409831Z  INFO instance{name="default"}: tcpudp_http_tunnel::server: tunnel server listening listen=127.0.0.1:54051 target= tls=false
+2026-12-11T07:12:57.418392Z  INFO tcpudp_http_tunnel::runtime: authenticated client registered; forward and reverse routes ready

@@ -1,0 +1,7 @@
+label,mode,rtt_ms,bandwidth_mbps,repeat,workload,connections,samples,p50_ms,p95_ms,p99_ms,upload_bytes,download_bytes,seconds,mbps,cpu_cores,rss_kib,tunnel_protocol,reverse,quic_loss_ppm
+tcp-reverse-wss-r0,https1,0,0,0,cold_ready,1,1,4.543875,4.543875,4.543875,0,0,0.000000,0.000,0.000,0,websocket,true,0
+tcp-reverse-wss-r0,https1,0,0,0,rtt_64b,1,200,0.117417,0.428125,0.520917,0,0,0.000000,0.000,0.000,0,websocket,true,0
+tcp-reverse-wss-r0,https1,0,0,0,rtt_16k,1,200,0.147208,0.178791,0.243250,0,0,0.000000,0.000,0.000,0,websocket,true,0
+tcp-reverse-wss-r0,https1,0,0,0,warm_ready,1,10,3.004875,3.256709,3.256709,0,0,0.000000,0.000,0.000,0,websocket,true,0
+tcp-reverse-wss-r0,https1,0,0,0,download,1,0,0.000000,0.000000,0.000000,0,4220715008,3.008081,11225.002,1.885,26208,websocket,true,0
+tcp-reverse-wss-r0,https1,0,0,0,mixed,32,25,133.642042,158.035959,160.899250,0,3843489792,3.134459,9809.642,2.272,54688,websocket,true,0

@@ -1,0 +1,6 @@
+tcp-nginx-ws-r0 http1 rtt=0 rate=0 repeat=0 cold_ready: p50=3.215ms p95=3.215ms 0.0Mbps CPU=0.00 cores RSS=0.0MiB
+tcp-nginx-ws-r0 http1 rtt=0 rate=0 repeat=0 rtt_64b: p50=0.184ms p95=0.566ms 0.0Mbps CPU=0.00 cores RSS=0.0MiB
+tcp-nginx-ws-r0 http1 rtt=0 rate=0 repeat=0 rtt_16k: p50=0.217ms p95=0.269ms 0.0Mbps CPU=0.00 cores RSS=0.0MiB
+tcp-nginx-ws-r0 http1 rtt=0 rate=0 repeat=0 warm_ready: p50=2.023ms p95=2.242ms 0.0Mbps CPU=0.00 cores RSS=0.0MiB
+tcp-nginx-ws-r0 http1 rtt=0 rate=0 repeat=0 download: p50=0.000ms p95=0.000ms 6871.0Mbps CPU=2.10 cores RSS=38.4MiB
+tcp-nginx-ws-r0 http1 rtt=0 rate=0 repeat=0 mixed: p50=203.290ms p95=367.844ms 6064.0Mbps CPU=1.66 cores RSS=64.2MiB

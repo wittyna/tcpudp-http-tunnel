@@ -1,0 +1,5 @@
+2026-12-11T07:12:44.065138Z  INFO tcpudp_http_tunnel::service: instance started instance="default"
+2026-12-11T07:12:44.065179Z  INFO instance{name="default"}: tcpudp_http_tunnel::runtime: TCP listener ready listen=127.0.0.1:53814 route=bench
+2026-12-11T07:12:44.065234Z  INFO tcpudp_http_tunnel::service: service configuration applied instances=1 started=1 stopped=0
+2026-12-11T07:12:44.072212Z  INFO instance{name="default"}: tcpudp_http_tunnel::runtime: authenticated server connected; forward and reverse routes ready
+2026-12-11T07:12:57.082331Z  WARN instance{name="default"}: tcpudp_http_tunnel::runtime: control disconnected; reconnecting error=control heartbeat timed out: error reading a body from connection: peer closed connection without sending TLS close_notify: https://docs.rs/rustls/latest/rustls/manual/_03_howto/index.html#unexpected-eof

@@ -1,0 +1,7 @@
+label,mode,rtt_ms,bandwidth_mbps,repeat,workload,connections,samples,p50_ms,p95_ms,p99_ms,upload_bytes,download_bytes,seconds,mbps,cpu_cores,rss_kib,tunnel_protocol,reverse,quic_loss_ppm
+tcp-nginx-http1-r0,http1,0,0,0,cold_ready,1,1,3.725166,3.725166,3.725166,0,0,0.000000,0.000,0.000,0,http1,false,0
+tcp-nginx-http1-r0,http1,0,0,0,rtt_64b,1,200,0.192834,0.544375,0.598041,0,0,0.000000,0.000,0.000,0,http1,false,0
+tcp-nginx-http1-r0,http1,0,0,0,rtt_16k,1,200,0.259417,0.333458,0.369459,0,0,0.000000,0.000,0.000,0,http1,false,0
+tcp-nginx-http1-r0,http1,0,0,0,warm_ready,1,10,2.480166,2.731750,2.731750,0,0,0.000000,0.000,0.000,0,http1,false,0
+tcp-nginx-http1-r0,http1,0,0,0,download,1,0,0.000000,0.000000,0.000000,0,2374172672,3.008891,6312.419,2.652,51808,http1,false,0
+tcp-nginx-http1-r0,http1,0,0,0,mixed,32,16,187.662375,410.483875,410.483875,0,2414542848,3.499337,5520.000,1.938,140080,http1,false,0

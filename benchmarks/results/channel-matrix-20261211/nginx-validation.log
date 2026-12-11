@@ -1,0 +1,33 @@
+    Finished `release` profile [optimized] target(s) in 0.38s
+     Running tests/nginx.rs (target/release/deps/nginx-82a358927790b817)
+
+running 1 test
+test two_nginx_hops_rewrite_paths_and_preserve_streams ... nginx matrix: tls=false, h2=false, server_first=false
+nginx matrix: tls=false, h2=false, server_first=true
+nginx matrix: tls=false, h2=true, server_first=false
+nginx matrix: tls=false, h2=true, server_first=true
+nginx matrix: tls=true, h2=false, server_first=false
+nginx matrix: tls=true, h2=false, server_first=true
+nginx matrix: tls=true, h2=true, server_first=false
+nginx matrix: tls=true, h2=true, server_first=true
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.45s
+
+     Running tests/runtime.rs (target/release/deps/runtime-ba982b8e2da9d8d1)
+
+running 1 test
+test nginx_idle_heartbeats_halfclose_and_restart ... idle/restart: h2=false, tls=false
+idle/restart: h2=false, tls=true
+idle/restart: h2=true, tls=false
+idle/restart: h2=true, tls=true
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 16 filtered out; finished in 29.08s
+
+     Running tests/udp.rs (target/release/deps/udp-fb67e239fd7db67c)
+
+running 1 test
+test udp_nginx_two_hops_idle_and_http_fallback ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 15.28s

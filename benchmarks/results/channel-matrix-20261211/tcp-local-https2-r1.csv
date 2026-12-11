@@ -1,0 +1,10 @@
+label,mode,rtt_ms,bandwidth_mbps,repeat,workload,connections,samples,p50_ms,p95_ms,p99_ms,upload_bytes,download_bytes,seconds,mbps,cpu_cores,rss_kib,tunnel_protocol,reverse,quic_loss_ppm
+tcp-local-https2-r1,https2,0,0,0,cold_ready,1,1,2.607459,2.607459,2.607459,0,0,0.000000,0.000,0.000,0,http2,false,0
+tcp-local-https2-r1,https2,0,0,0,rtt_64b,1,200,0.152500,0.393917,0.447709,0,0,0.000000,0.000,0.000,0,http2,false,0
+tcp-local-https2-r1,https2,0,0,0,rtt_16k,1,200,0.165667,0.218292,0.255583,0,0,0.000000,0.000,0.000,0,http2,false,0
+tcp-local-https2-r1,https2,0,0,0,warm_ready,1,10,1.783292,1.925916,1.925916,0,0,0.000000,0.000,0.000,0,http2,false,0
+tcp-local-https2-r1,https2,0,0,0,upload,1,0,0.000000,0.000000,0.000000,5013241856,0,3.005085,13346.024,3.311,37984,http2,false,0
+tcp-local-https2-r1,https2,0,0,0,download,1,0,0.000000,0.000000,0.000000,0,4168286208,3.005690,11094.388,2.472,45712,http2,false,0
+tcp-local-https2-r1,https2,0,0,0,duplex,1,0,0.000000,0.000000,0.000000,2381119488,2402811904,3.007269,12726.316,3.418,49520,http2,false,0
+tcp-local-https2-r1,https2,0,0,0,mixed,32,296,10.507916,11.325208,15.681041,0,4065329152,3.176327,10239.069,3.907,97920,http2,false,0
+tcp-local-https2-r1,https2,0,0,0,slowreader,2,200,0.227416,0.394791,0.546333,0,0,0.000000,0.000,0.000,106800,http2,false,0

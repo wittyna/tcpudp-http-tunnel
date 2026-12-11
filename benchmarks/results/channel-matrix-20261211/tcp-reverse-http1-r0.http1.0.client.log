@@ -1,0 +1,4 @@
+2026-12-11T07:17:42.931261Z  INFO tcpudp_http_tunnel::service: instance started instance="default"
+2026-12-11T07:17:42.931300Z  INFO tcpudp_http_tunnel::service: service configuration applied instances=1 started=1 stopped=0
+2026-12-11T07:17:42.932362Z  INFO instance{name="default"}: tcpudp_http_tunnel::runtime: authenticated server connected; forward and reverse routes ready
+2026-12-11T07:17:49.311858Z  WARN instance{name="default"}: tcpudp_http_tunnel::runtime: control disconnected; reconnecting error=control heartbeat timed out: error reading a body from connection: unexpected EOF during chunk size line

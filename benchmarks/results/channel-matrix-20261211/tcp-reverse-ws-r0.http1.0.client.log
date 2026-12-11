@@ -1,0 +1,5 @@
+2026-12-11T07:17:21.716304Z  INFO tcpudp_http_tunnel::service: instance started instance="default"
+2026-12-11T07:17:21.716401Z  INFO tcpudp_http_tunnel::service: service configuration applied instances=1 started=1 stopped=0
+2026-12-11T07:17:21.717165Z  INFO instance{name="default"}: tcpudp_http_tunnel::client: using WebSocket; each tunnel has one duplex connection secure=false
+2026-12-11T07:17:21.717437Z  INFO instance{name="default"}: tcpudp_http_tunnel::runtime: authenticated server connected; forward and reverse routes ready
+2026-12-11T07:17:28.083469Z  WARN instance{name="default"}: tcpudp_http_tunnel::runtime: control disconnected; reconnecting error=control heartbeat timed out: WebSocket protocol error: Connection reset without closing handshake: Connection reset without closing handshake

@@ -1,0 +1,6 @@
+tcp-reverse-ws-r0 http1 rtt=0 rate=0 repeat=0 cold_ready: p50=2.738ms p95=2.738ms 0.0Mbps CPU=0.00 cores RSS=0.0MiB
+tcp-reverse-ws-r0 http1 rtt=0 rate=0 repeat=0 rtt_64b: p50=0.131ms p95=0.331ms 0.0Mbps CPU=0.00 cores RSS=0.0MiB
+tcp-reverse-ws-r0 http1 rtt=0 rate=0 repeat=0 rtt_16k: p50=0.126ms p95=0.175ms 0.0Mbps CPU=0.00 cores RSS=0.0MiB
+tcp-reverse-ws-r0 http1 rtt=0 rate=0 repeat=0 warm_ready: p50=1.696ms p95=1.780ms 0.0Mbps CPU=0.00 cores RSS=0.0MiB
+tcp-reverse-ws-r0 http1 rtt=0 rate=0 repeat=0 download: p50=0.000ms p95=0.000ms 13050.7Mbps CPU=1.49 cores RSS=23.5MiB
+tcp-reverse-ws-r0 http1 rtt=0 rate=0 repeat=0 mixed: p50=125.493ms p95=154.719ms 10115.9Mbps CPU=1.42 cores RSS=46.8MiB
