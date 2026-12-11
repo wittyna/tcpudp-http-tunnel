@@ -21,7 +21,7 @@ Rust 製。1 つの実行ファイルで、複数のクライアントとサー�
 | プロキシと認証 | HTTPS、共有鍵認証、Nginx / Ingress、多段プロキシでのパス書き換え |
 | 単一プロセスで管理 | YAML 設定、複数の役割、ハートビート、再接続、手動リロード |
 
-[クイックスタート](#クイックスタート) · [設定のルール](#設定のルール) · [性能とテスト](#性能とテスト) · [詳細ドキュメント](#詳細ドキュメント)
+[クイックスタート](#クイックスタート) · [設定のルール](#設定のルール) · [他のツールとの比較](#他のツールとの比較) · [性能とテスト](#性能とテスト) · [詳細ドキュメント](#詳細ドキュメント)
 
 ## クイックスタート
 
@@ -117,6 +117,41 @@ sudo systemctl reload tcpudp-http-tunnel
 Windows では、プログラムを実行しているコンソールで **Ctrl+Break** を押すとリロード、**Ctrl+C** で終了します。
 
 リロードに失敗した場合は従来の設定で稼働を続けます。成功した場合は変更されたインスタンスだけが再起動し、その既存接続は切断されます。鍵や証明書の更新にもリロードが必要です。結果はログで確認してください。ネットワーク切断後はクライアントが再接続しますが、既存の TCP 接続はアプリケーション側で張り直す必要があります。
+
+## 他のツールとの比較
+
+**2026-12-11** 時点の公式ドキュメントとソースで確認しました。✓ は対応、— は未提供または公式な記載なし。プロトコルの行は**トンネルの転送方式**、TCP / UDP は転送対象の通信を指します。
+
+| 機能 | **本プロジェクト** | [Chisel](https://github.com/jpillora/chisel) | [wstunnel](https://github.com/erebe/wstunnel) | [GOST](https://gost.run/en/) | [frp](https://github.com/fatedier/frp) | [rathole](https://github.com/rathole-org/rathole) |
+| --- | --- | --- | --- | --- | --- | --- |
+| TCP / UDP 転送 | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| ローカル / 逆方向ポート転送 | ✓ / ✓ | ✓ / ✓ | ✓ / ✓ | ✓ / ✓ | 逆方向 / visitor | 逆方向 |
+| WS / WSS 転送 | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| 通常の HTTP/1.1 転送（WS なし） | ✓ | — | — | ✓ PHT | — | — |
+| HTTP/2 転送 | ✓ | — | ✓ | ✓ | — | — |
+| WebTransport（HTTP/3） | ✓ | — | ✓ | ✓ | — | — |
+| 両端で同じ実行ファイルを使用 | ✓ | ✓ | ✓ | ✓ | `frpc` / `frps` は別 | ✓ |
+| 1 プロセスで両方の役割を実行 | ✓ 複数インスタンス | — | — | ✓ services / chains | — | — |
+| 接続認証 | 共有鍵 | SSH ユーザー認証 / 指紋 | mTLS / パス制限 | ユーザー認証 / プラグイン | Token / OIDC | サービス別 Token |
+| 設定方法 | YAML | CLI + JSON 認証ファイル | CLI + YAML 制限ルール | CLI / YAML / JSON | TOML / YAML / JSON | TOML |
+| 動的設定 / リロード | 手動、インスタンス単位 | 認証ファイル自動更新 | 制限ルール / 証明書自動更新 | Web API | `frpc` 転送ルールの更新 | サービス設定の自動更新 |
+| SOCKS5 プロキシ | — | ✓ | ✓ | ✓ | 内蔵プラグイン | — |
+| 帯域制限 | — | — | — | ✓ | ✓ | — |
+| 管理 API / Prometheus | — / — | — / — | — / — | ✓ / ✓ | ✓ / ✓ | — / — |
+
+本プロジェクトは**両端で対称な名前付きターゲット設定、1 プロセスでの複数インスタンス管理、複数の HTTP 転送方式**を重視しています。GOST と frp は幅広いプロキシ・運用機能を備え、wstunnel も WebTransport に対応しています。
+
+<details>
+<summary>比較の範囲と公式資料</summary>
+
+- ローカル / 逆方向はアプリケーションの待受位置を指し、TCP の双方向通信とは別です。frp の visitor は非公開サービスへのアクセスを提供し、本プロジェクトの対称な `forwards` / `targets` と同じモデルではありません。
+- 同じ実行ファイルを使えることと、1 プロセスで両方の役割を実行できることは別です。GOST は services / chains を組み合わせて接続の受付と転送先への接続を行います。
+- 通常の HTTP/1.1 は HTTP リクエストでトンネルデータを運ぶ方式です。Web サイトのプロキシと CONNECT は含めません。GOST の PHT は GET / POST を使います。QUIC と WebTransport も別です。frp は QUIC に対応しますが、WebTransport 対応には数えていません。
+- リロード欄は記載のある範囲のみで、すべての設定を無停止で更新できる意味ではありません。本プロジェクトでは変更したインスタンスの既存セッションが切断されます。他ツールと同条件での性能比較は実施していません。
+
+公式資料：[Chisel の機能と認証](https://github.com/jpillora/chisel#readme) · [wstunnel の転送方式と制限](https://github.com/erebe/wstunnel#readme) · [GOST PHT](https://gost.run/en/tutorials/protocols/pht/) / [WebTransport](https://gost.run/en/tutorials/protocols/http3/) / [動的設定](https://gost.run/en/tutorials/api/config/) / [サービスモデル](https://gost.run/en/concepts/service/) · [frp の設定](https://gofrp.org/en/docs/features/common/configure/) / [転送方式](https://gofrp.org/en/docs/reference/client-configures/) / [リロードとプラグイン](https://github.com/fatedier/frp#readme) · [rathole の機能](https://github.com/rathole-org/rathole#readme) / [転送設定](https://github.com/rathole-org/rathole/blob/main/src/config.rs) / [実行モード](https://github.com/rathole-org/rathole/blob/main/src/lib.rs)。
+
+</details>
 
 ## 性能とテスト
 

@@ -21,7 +21,7 @@ Written in Rust. One executable runs multiple client and server instances in a s
 | Proxies and authentication | HTTPS, shared keys, Nginx / Ingress, and path rewriting through multiple proxies |
 | Single-process operation | YAML configuration, multiple roles, heartbeats, reconnection, and manual reload |
 
-[Quick start](#quick-start) · [Configuration](#configuration) · [Performance](#performance-and-tests) · [Deployment and documentation](#more-documentation)
+[Quick start](#quick-start) · [Configuration](#configuration) · [Comparison](#comparison) · [Performance](#performance-and-tests) · [Deployment and documentation](#more-documentation)
 
 ## Quick start
 
@@ -117,6 +117,41 @@ sudo systemctl reload tcpudp-http-tunnel
 On Windows, press **Ctrl+Break** in the program's console to reload, or **Ctrl+C** to exit.
 
 A failed reload keeps the previous service configuration. A successful reload restarts only changed instances and disconnects their existing sessions. Key and certificate changes also require reload; check the logs for the result. After a network interruption, the client reconnects, but applications must reestablish existing TCP connections.
+
+## Comparison
+
+Checked against official documentation and source on **2026-12-11**. ✓ means supported; — means not provided or not documented. Protocol rows describe the **tunnel transport**; TCP / UDP describes the application traffic being forwarded.
+
+| Capability | **This project** | [Chisel](https://github.com/jpillora/chisel) | [wstunnel](https://github.com/erebe/wstunnel) | [GOST](https://gost.run/en/) | [frp](https://github.com/fatedier/frp) | [rathole](https://github.com/rathole-org/rathole) |
+| --- | --- | --- | --- | --- | --- | --- |
+| TCP / UDP forwarding | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Local / reverse port forwarding | ✓ / ✓ | ✓ / ✓ | ✓ / ✓ | ✓ / ✓ | Reverse / visitor | Reverse |
+| WS / WSS transport | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Plain HTTP/1.1 transport (without WS) | ✓ | — | — | ✓ PHT | — | — |
+| HTTP/2 transport | ✓ | — | ✓ | ✓ | — | — |
+| WebTransport (HTTP/3) | ✓ | — | ✓ | ✓ | — | — |
+| Same executable for both ends | ✓ | ✓ | ✓ | ✓ | Separate `frpc` / `frps` | ✓ |
+| Client and server roles in one process | ✓ Multiple instances | — | — | ✓ services / chains | — | — |
+| Connection authentication | Shared key | SSH user auth / fingerprint | mTLS / path restrictions | User auth / plugins | Token / OIDC | Per-service token |
+| Configuration interface | YAML | CLI + JSON auth file | CLI + YAML restrictions | CLI / YAML / JSON | TOML / YAML / JSON | TOML |
+| Dynamic configuration / reload | Manual, per instance | Auth file auto-reload | Restrictions / certificates auto-reload | Web API | `frpc` proxy reload | Service config auto-reload |
+| SOCKS5 proxy | — | ✓ | ✓ | ✓ | Built-in plugin | — |
+| Bandwidth limits | — | — | — | ✓ | ✓ | — |
+| Management API / Prometheus | — / — | — / — | — / — | ✓ / ✓ | ✓ / ✓ | — / — |
+
+This project focuses on **symmetric named-target configuration, multiple instances in one process, and multiple HTTP transports**. GOST and frp offer broader proxy and operations features; wstunnel also supports WebTransport.
+
+<details>
+<summary>Scope and official references</summary>
+
+- Local / reverse describes where an application listener runs, independently of TCP's bidirectional traffic. An frp visitor provides private service access and is not equivalent to this project's symmetric `forwards` / `targets` model.
+- Sharing an executable across both ends does not mean both roles run in one process. GOST combines services / chains to accept connections and initiate forwarding.
+- Plain HTTP/1.1 means tunnel data carried in ordinary HTTP requests; website proxying and CONNECT are excluded. GOST PHT uses GET / POST. Native QUIC is not WebTransport: frp supports QUIC but is not marked as supporting WebTransport.
+- Reload cells describe the documented scope, not uninterrupted updates to every setting. Changed instances in this project lose their existing sessions. This is a feature comparison; competing tools have not been benchmarked in the same environment.
+
+Official references: [Chisel features and authentication](https://github.com/jpillora/chisel#readme) · [wstunnel transports and restrictions](https://github.com/erebe/wstunnel#readme) · [GOST PHT](https://gost.run/en/tutorials/protocols/pht/) / [WebTransport](https://gost.run/en/tutorials/protocols/http3/) / [dynamic configuration](https://gost.run/en/tutorials/api/config/) / [service model](https://gost.run/en/concepts/service/) · [frp configuration](https://gofrp.org/en/docs/features/common/configure/) / [transport](https://gofrp.org/en/docs/reference/client-configures/) / [reload and plugins](https://github.com/fatedier/frp#readme) · [rathole features](https://github.com/rathole-org/rathole#readme) / [transport configuration](https://github.com/rathole-org/rathole/blob/main/src/config.rs) / [run modes](https://github.com/rathole-org/rathole/blob/main/src/lib.rs).
+
+</details>
 
 ## Performance and tests
 

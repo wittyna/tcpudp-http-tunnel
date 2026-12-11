@@ -21,7 +21,7 @@
 | 代理与认证 | HTTPS、共享密钥认证、Nginx / Ingress、多层路径改写 |
 | 单进程管理 | YAML 配置、多角色实例、心跳重连、命令热加载 |
 
-[快速上手](#快速上手) · [配置说明](#配置约定) · [性能实测](#性能与测试) · [部署与文档](#按需阅读)
+[快速上手](#快速上手) · [配置说明](#配置约定) · [竞品对比](#竞品对比) · [性能实测](#性能与测试) · [部署与文档](#按需阅读)
 
 ## 快速上手
 
@@ -117,6 +117,41 @@ sudo systemctl reload tcpudp-http-tunnel
 Windows 在运行程序的控制台按 **Ctrl+Break** 重载，按 **Ctrl+C** 退出。
 
 加载失败保留旧服务；成功后仅重启发生变化的实例，其已有连接会断开。密钥和证书更新同样需要重载，结果以日志为准。网络中断后客户端会重连，已有 TCP 连接需要业务应用重新建立。
+
+## 竞品对比
+
+按 **2026-12-11** 各项目官方文档与源码核对。✓ 表示支持；— 表示未提供或未见官方支持。协议行指**隧道的数据通道**，TCP / UDP 指被转发的业务协议。
+
+| 能力 | **本项目** | [Chisel](https://github.com/jpillora/chisel) | [wstunnel](https://github.com/erebe/wstunnel) | [GOST](https://gost.run/en/) | [frp](https://github.com/fatedier/frp) | [rathole](https://github.com/rathole-org/rathole) |
+| --- | --- | --- | --- | --- | --- | --- |
+| TCP / UDP 转发 | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| 正向 / 反向端口转发 | ✓ / ✓ | ✓ / ✓ | ✓ / ✓ | ✓ / ✓ | 反向 / visitor | 反向 |
+| WS / WSS 数据通道 | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| 普通 HTTP/1.1 数据通道（非 WS） | ✓ | — | — | ✓ PHT | — | — |
+| HTTP/2 数据通道 | ✓ | — | ✓ | ✓ | — | — |
+| WebTransport（HTTP/3） | ✓ | — | ✓ | ✓ | — | — |
+| 同一可执行文件用于两端 | ✓ | ✓ | ✓ | ✓ | `frpc` / `frps` 分开 | ✓ |
+| 单进程混合客户端与服务端 | ✓ 多实例 | — | — | ✓ services / chains | — | — |
+| 连接认证 | 共享密钥 | SSH 用户认证 / 指纹 | mTLS / 路径限制 | 用户认证 / 插件 | Token / OIDC | 服务级 Token |
+| 配置入口 | YAML | CLI + JSON 认证文件 | CLI + YAML 限制规则 | CLI / YAML / JSON | TOML / YAML / JSON | TOML |
+| 动态配置 / 热加载 | 手动，实例级 | 认证文件自动更新 | 限制规则 / 证书自动更新 | Web API | `frpc` 代理规则重载 | 服务配置自动更新 |
+| SOCKS5 代理 | — | ✓ | ✓ | ✓ | 内置插件 | — |
+| 带宽限速 | — | — | — | ✓ | ✓ | — |
+| 管理 API / Prometheus | — / — | — / — | — / — | ✓ / ✓ | ✓ / ✓ | — / — |
+
+本项目侧重**两端对称的命名目标配置、单进程多实例管理，以及多种 HTTP 通道**。GOST 和 frp 提供更丰富的代理与运维能力；wstunnel 的传输协议覆盖也包含 WebTransport。
+
+<details>
+<summary>对比口径与官方资料</summary>
+
+- 正向 / 反向指业务监听的位置，与 TCP 的双向收发无关。frp 的 visitor 提供私有服务访问，不能等同于本项目两端对称的 `forwards` / `targets`。
+- 同一个可执行文件可用于两端，不代表一个进程能同时运行两种角色。GOST 通过 services / chains 组合接受连接与主动转发。
+- 非 WS 的 HTTP/1.1 指普通 HTTP 请求承载隧道数据；不把 HTTP 网站代理或 CONNECT 计入该行。GOST 的 PHT 使用 GET / POST。原生 QUIC 也不等于 WebTransport；frp 支持 QUIC，但未列为支持 WebTransport。
+- 热加载仅列出已说明的范围，不表示所有参数均可无中断更新。本项目变更实例的现有会话会断开。此表为能力对比，尚未做竞品在相同环境下的性能实测。
+
+官方资料：[Chisel 功能与认证](https://github.com/jpillora/chisel#readme) · [wstunnel 协议与限制配置](https://github.com/erebe/wstunnel#readme) · [GOST PHT](https://gost.run/en/tutorials/protocols/pht/) / [WebTransport](https://gost.run/en/tutorials/protocols/http3/) / [动态配置](https://gost.run/en/tutorials/api/config/) / [服务模型](https://gost.run/en/concepts/service/) · [frp 配置](https://gofrp.org/en/docs/features/common/configure/) / [传输](https://gofrp.org/en/docs/reference/client-configures/) / [重载与插件](https://github.com/fatedier/frp#readme) · [rathole 功能](https://github.com/rathole-org/rathole#readme) / [传输配置](https://github.com/rathole-org/rathole/blob/main/src/config.rs) / [运行模式](https://github.com/rathole-org/rathole/blob/main/src/lib.rs)。
+
+</details>
 
 ## 性能与测试
 

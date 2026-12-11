@@ -21,7 +21,7 @@ Escrito en Rust. Un único ejecutable permite ejecutar varias instancias de clie
 | Proxies y autenticación | HTTPS, claves compartidas, Nginx / Ingress y reescritura de rutas a través de varios proxies |
 | Un solo proceso | Configuración YAML, varios roles, latidos de mantenimiento, reconexión y recarga manual |
 
-[Inicio rápido](#inicio-rápido) · [Configuración](#configuración) · [Rendimiento](#rendimiento-y-pruebas) · [Despliegue y documentación](#más-documentación)
+[Inicio rápido](#inicio-rápido) · [Configuración](#configuración) · [Comparación](#comparación) · [Rendimiento](#rendimiento-y-pruebas) · [Despliegue y documentación](#más-documentación)
 
 ## Inicio rápido
 
@@ -117,6 +117,41 @@ sudo systemctl reload tcpudp-http-tunnel
 En Windows, pulsa **Ctrl+Break** en la consola del programa para recargar o **Ctrl+C** para salir.
 
 Si la recarga falla, el servicio conserva la configuración anterior. Si se aplica correctamente, solo se reinician las instancias modificadas y se cierran sus conexiones existentes. Los cambios de claves y certificados también requieren recarga; comprueba el resultado en los registros. Tras una interrupción de red, el cliente vuelve a conectarse, pero las aplicaciones deben restablecer sus conexiones TCP.
+
+## Comparación
+
+Verificado con la documentación y el código oficiales el **2026-12-11**. ✓ indica compatibilidad; — indica que no se ofrece o no está documentado. Las filas de protocolos describen el **transporte del túnel**; TCP / UDP es el tráfico de aplicación reenviado.
+
+| Capacidad | **Este proyecto** | [Chisel](https://github.com/jpillora/chisel) | [wstunnel](https://github.com/erebe/wstunnel) | [GOST](https://gost.run/en/) | [frp](https://github.com/fatedier/frp) | [rathole](https://github.com/rathole-org/rathole) |
+| --- | --- | --- | --- | --- | --- | --- |
+| Reenvío TCP / UDP | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Reenvío local / inverso | ✓ / ✓ | ✓ / ✓ | ✓ / ✓ | ✓ / ✓ | Inverso / visitor | Inverso |
+| Transporte WS / WSS | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Transporte HTTP/1.1 normal (sin WS) | ✓ | — | — | ✓ PHT | — | — |
+| Transporte HTTP/2 | ✓ | — | ✓ | ✓ | — | — |
+| WebTransport (HTTP/3) | ✓ | — | ✓ | ✓ | — | — |
+| Mismo ejecutable para ambos extremos | ✓ | ✓ | ✓ | ✓ | `frpc` / `frps` separados | ✓ |
+| Cliente y servidor en un proceso | ✓ Varias instancias | — | — | ✓ services / chains | — | — |
+| Autenticación de conexión | Clave compartida | Usuario SSH / huella | mTLS / restricciones de ruta | Usuarios / plugins | Token / OIDC | Token por servicio |
+| Interfaz de configuración | YAML | CLI + archivo JSON de autenticación | CLI + restricciones YAML | CLI / YAML / JSON | TOML / YAML / JSON | TOML |
+| Configuración dinámica / recarga | Manual, por instancia | Archivo de autenticación automático | Restricciones / certificados automáticos | API web | Recarga de proxies `frpc` | Recarga automática de servicios |
+| Proxy SOCKS5 | — | ✓ | ✓ | ✓ | Plugin integrado | — |
+| Límites de ancho de banda | — | — | — | ✓ | ✓ | — |
+| API de gestión / Prometheus | — / — | — / — | — / — | ✓ / ✓ | ✓ / ✓ | — / — |
+
+Este proyecto se centra en **destinos con nombre configurados simétricamente, varias instancias en un proceso y distintos transportes HTTP**. GOST y frp ofrecen más funciones de proxy y operación; wstunnel también admite WebTransport.
+
+<details>
+<summary>Alcance y referencias oficiales</summary>
+
+- Local / inverso describe dónde escucha la aplicación, independientemente del tráfico bidireccional TCP. El visitor de frp permite acceder a servicios privados y no equivale al modelo simétrico `forwards` / `targets` de este proyecto.
+- Usar el mismo ejecutable en ambos extremos no implica ejecutar ambos roles en un proceso. GOST combina services / chains para aceptar conexiones e iniciar reenvíos.
+- HTTP/1.1 normal transporta datos del túnel en solicitudes HTTP; se excluyen los proxies de sitios web y CONNECT. PHT de GOST usa GET / POST. QUIC nativo tampoco equivale a WebTransport: frp admite QUIC, pero no figura como compatible con WebTransport.
+- La recarga se limita al alcance documentado; no implica actualizar todos los parámetros sin interrupción. Las instancias modificadas de este proyecto pierden sus sesiones existentes. No se ha comparado el rendimiento de los competidores en el mismo entorno.
+
+Referencias oficiales: [Funciones y autenticación de Chisel](https://github.com/jpillora/chisel#readme) · [Transportes y restricciones de wstunnel](https://github.com/erebe/wstunnel#readme) · [GOST PHT](https://gost.run/en/tutorials/protocols/pht/) / [WebTransport](https://gost.run/en/tutorials/protocols/http3/) / [configuración dinámica](https://gost.run/en/tutorials/api/config/) / [modelo de servicios](https://gost.run/en/concepts/service/) · [Configuración de frp](https://gofrp.org/en/docs/features/common/configure/) / [transporte](https://gofrp.org/en/docs/reference/client-configures/) / [recarga y plugins](https://github.com/fatedier/frp#readme) · [Funciones de rathole](https://github.com/rathole-org/rathole#readme) / [configuración del transporte](https://github.com/rathole-org/rathole/blob/main/src/config.rs) / [modos de ejecución](https://github.com/rathole-org/rathole/blob/main/src/lib.rs).
+
+</details>
 
 ## Rendimiento y pruebas
 
