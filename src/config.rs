@@ -26,6 +26,7 @@ pub enum TunnelProtocol {
     #[default]
     Auto,
     Websocket,
+    Webtransport,
     Http2,
     Http1,
 }
@@ -35,13 +36,14 @@ impl TunnelProtocol {
         match self {
             Self::Auto => TunnelTransport::Auto,
             Self::Websocket => TunnelTransport::Ws,
+            Self::Webtransport => TunnelTransport::Webtransport,
             Self::Http2 | Self::Http1 => TunnelTransport::Http,
         }
     }
 
     pub(crate) fn http_protocol(self) -> Protocol {
         match self {
-            Self::Auto => Protocol::Auto,
+            Self::Auto | Self::Webtransport => Protocol::Auto,
             Self::Websocket | Self::Http1 => Protocol::Http1,
             Self::Http2 => Protocol::Http2,
         }
@@ -396,10 +398,16 @@ impl ServiceConfig {
                 .with_context(|| format!("invalid instance '{name}'"))?;
             if let Some(address) = instance.listen {
                 ensure!(address.port() > 0, "server listener port must be nonzero");
-                bindings
-                    .entry((Network::Tcp, address.port()))
-                    .or_default()
-                    .insert(address, name)?;
+                for network in [Network::Tcp, Network::Udp] {
+                    if (network == Network::Tcp && instance.uses_http())
+                        || (network == Network::Udp && instance.uses_webtransport())
+                    {
+                        bindings
+                            .entry((network, address.port()))
+                            .or_default()
+                            .insert(address, name)?;
+                    }
+                }
             }
             for listener in &instance.listeners {
                 bindings
@@ -534,10 +542,11 @@ impl Config {
             Some(value) => match text(value, &format!("{path}.tunnel_protocol"))? {
                 "auto" => TunnelProtocol::Auto,
                 "websocket" => TunnelProtocol::Websocket,
+                "webtransport" => TunnelProtocol::Webtransport,
                 "http2" => TunnelProtocol::Http2,
                 "http1" => TunnelProtocol::Http1,
                 _ => anyhow::bail!(
-                    "{path}.tunnel_protocol: expected auto, websocket, http2 or http1"
+                    "{path}.tunnel_protocol: expected auto, webtransport, websocket, http2 or http1"
                 ),
             },
         };
@@ -830,9 +839,15 @@ impl Config {
                     self.tls_cert.is_some() == self.tls_key.is_some(),
                     "{path}.tls: cert and key must be configured together"
                 );
+                ensure!(
+                    self.tunnel_protocol != TunnelProtocol::Webtransport || self.tls_cert.is_some(),
+                    "{path}.tls: webtransport requires cert and key"
+                );
                 let minimum = match self.tunnel_protocol {
                     TunnelProtocol::Auto | TunnelProtocol::Http1 => 4,
-                    TunnelProtocol::Websocket | TunnelProtocol::Http2 => 2,
+                    TunnelProtocol::Websocket
+                    | TunnelProtocol::Http2
+                    | TunnelProtocol::Webtransport => 2,
                 };
                 ensure!(
                     (minimum..=400_000).contains(&self.max_http_connections),
@@ -872,6 +887,10 @@ impl Config {
                         && url.password().is_none()
                         && url.fragment().is_none(),
                     "{path}.server: expected an HTTP(S)/WS(S) URL without credentials or fragment"
+                );
+                ensure!(
+                    self.tunnel_protocol != TunnelProtocol::Webtransport || url.scheme() == "https",
+                    "{path}.server: webtransport requires an HTTPS URL"
                 );
                 ensure!(
                     !matches!(url.scheme(), "ws" | "wss")
@@ -920,6 +939,14 @@ impl Config {
         }
         Ok(())
     }
+    /// QUIC uses UDP on the same address as the HTTPS listener.
+    pub(crate) fn uses_webtransport(&self) -> bool {
+        self.tunnel_protocol == TunnelProtocol::Webtransport
+            || (self.tunnel_protocol == TunnelProtocol::Auto && self.tls_cert.is_some())
+    }
+    pub(crate) fn uses_http(&self) -> bool {
+        self.tunnel_protocol != TunnelProtocol::Webtransport
+    }
     pub fn connect_timeout(&self) -> Duration {
         Duration::from_secs(self.connect_timeout_secs)
     }
@@ -957,6 +984,30 @@ mod tests {
                 .err()
                 .expect("must reject invalid YAML")
         )
+    }
+
+    #[test]
+    fn webtransport_requires_tls_and_reserves_udp_listener() {
+        assert!(Config::parse(&format!("{SERVER}tunnel_protocol: webtransport\n")).is_err());
+        assert!(
+            Config::parse(&format!(
+                "{}tunnel_protocol: webtransport\n",
+                CLIENT.replace("https://", "http://")
+            ))
+            .is_err()
+        );
+        let server = format!(
+            "{SERVER}tunnel_protocol: webtransport\ntls: {{cert: cert.pem, key: key.pem}}\n"
+        );
+        assert!(Config::parse(&server).is_ok());
+        assert!(Config::parse(&format!("{CLIENT}tunnel_protocol: webtransport\n")).is_ok());
+        let conflict = format!(
+            "{server}forwards:\n  - {{listen: '127.0.0.1:8080', target: dns, protocol: udp}}\n"
+        );
+        assert!(ServiceConfig::parse(&conflict).is_err());
+        let tcp_allowed = conflict.replace("protocol: udp", "protocol: tcp");
+        assert!(ServiceConfig::parse(&tcp_allowed).is_ok());
+        assert!(ServiceConfig::parse(&tcp_allowed.replace("webtransport", "auto")).is_err());
     }
 
     #[test]

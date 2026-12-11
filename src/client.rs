@@ -31,7 +31,9 @@ use url::{Host, Url};
 
 use crate::stream::{self, BodyReader, BodyWriter, WireBody};
 use crate::tuning::Tuning;
-use crate::{BoxTransport, Protocol, TransportMode, TunnelTransport, auth_header, websocket};
+use crate::{
+    BoxTransport, Protocol, TransportMode, TunnelTransport, auth_header, websocket, webtransport,
+};
 
 type H2Sender = http2::SendRequest<WireBody>;
 const H1_CACHE_DURATION: Duration = Duration::from_secs(60);
@@ -47,10 +49,14 @@ pub struct ClientConfig {
     /// Independent HTTP/2 sessions, opened lazily and selected round-robin.
     pub h2_connections: usize,
     pub transport: TransportMode,
-    /// WS selection for the framed protocol; HTTP CONNECT library callers use Http.
+    /// Framed transport selection; HTTP CONNECT library callers use Http.
     pub tunnel_transport: TunnelTransport,
     /// Stable, non-secret routing identifier for control/data backend affinity.
     pub routing_key: Option<String>,
+    pub max_connections: usize,
+    pub heartbeat: Duration,
+    pub peer_timeout: Duration,
+    pub udp_queue_capacity: usize,
 }
 
 impl ClientConfig {
@@ -66,6 +72,10 @@ impl ClientConfig {
             transport: TransportMode::Auto,
             tunnel_transport: TunnelTransport::Http,
             routing_key: None,
+            max_connections: 1024,
+            heartbeat: Duration::from_secs(15),
+            peer_timeout: Duration::from_secs(90),
+            udp_queue_capacity: 32,
         }
     }
 }
@@ -148,11 +158,16 @@ struct Inner {
     ws_support: std::sync::Mutex<WsSupport>,
     ws_probe: Mutex<()>,
     ws_logged: AtomicBool,
+    quic_config: Option<wtransport::quinn::ClientConfig>,
+    webtransport: Option<webtransport::Pool>,
 }
 
 impl Drop for Inner {
     fn drop(&mut self) {
         self.shutdown.cancel();
+        if let Some(pool) = &self.webtransport {
+            pool.close();
+        }
     }
 }
 
@@ -180,6 +195,10 @@ pub struct TunnelIo {
 }
 
 impl TunnelIo {
+    pub(crate) fn datagrams(&mut self) -> Option<webtransport::Datagrams> {
+        webtransport::take_datagrams(&mut self.inner)
+    }
+
     fn check_cancelled(&mut self, cx: &mut TaskContext<'_>, writing: bool) -> io::Result<()> {
         // Read and write halves can be polled by separate tasks. Each direction
         // needs its own cancellation waiter so neither overwrites the other's waker.
@@ -268,15 +287,18 @@ impl Client {
         let mut endpoint = Endpoint::parse(&config.server)?;
         if endpoint.websocket_url {
             ensure!(
-                config.tunnel_transport != TunnelTransport::Http,
-                "WS(S) URL requires WebSocket transport"
+                matches!(
+                    config.tunnel_transport,
+                    TunnelTransport::Auto | TunnelTransport::Ws
+                ),
+                "WS(S) URL requires auto or WebSocket transport"
             );
             config.tunnel_transport = TunnelTransport::Ws;
         }
         ensure!(
             config.tunnel_transport == TunnelTransport::Http
                 || config.transport == TransportMode::Stream,
-            "WebSocket transport requires the unified framed protocol"
+            "WebSocket/WebTransport selection requires the unified framed protocol"
         );
         match config.transport {
             TransportMode::Connect => {
@@ -292,16 +314,38 @@ impl Client {
             endpoint.tls || config.ca_cert.is_none(),
             "--ca-cert requires an https:// server"
         );
+        ensure!(
+            config.tunnel_transport != TunnelTransport::Webtransport || endpoint.tls,
+            "WebTransport requires HTTPS"
+        );
+        ensure!(
+            (1..=100_000).contains(&config.max_connections),
+            "max_connections must be 1..100000"
+        );
+        ensure!(
+            (1..=1024).contains(&config.udp_queue_capacity),
+            "udp_queue_capacity must be 1..1024"
+        );
         let authorization = auth_header(config.token.as_deref())?;
         let tls = load_tls(&config)?;
         let mut tls_h1 = (*tls).clone();
         tls_h1.alpn_protocols = Protocol::Http1.alpn();
+        let quic = if endpoint.tls
+            && matches!(
+                config.tunnel_transport,
+                TunnelTransport::Auto | TunnelTransport::Webtransport
+            ) {
+            Some(webtransport::client_config(&tls, &config)?)
+        } else {
+            None
+        };
         Ok(Self::from_validated(
             config,
             endpoint,
             authorization,
             tls,
             Arc::new(tls_h1),
+            quic,
         ))
     }
 
@@ -314,6 +358,7 @@ impl Client {
             self.inner.authorization.clone(),
             self.inner.tls.clone(),
             self.inner.tls_h1.clone(),
+            self.inner.quic_config.clone(),
         )
     }
     fn from_validated(
@@ -322,6 +367,7 @@ impl Client {
         authorization: Option<header::HeaderValue>,
         tls: Arc<rustls::ClientConfig>,
         tls_h1: Arc<rustls::ClientConfig>,
+        quic_config: Option<wtransport::quinn::ClientConfig>,
     ) -> Self {
         let pools = (0..config.h2_connections)
             .map(|_| Mutex::new(Pool::Empty))
@@ -332,6 +378,10 @@ impl Client {
                     .map(|_| Mutex::new(Pool::Empty))
                     .collect(),
                 next_upload_pool: AtomicUsize::new(0),
+                webtransport: quic_config
+                    .clone()
+                    .map(|q| webtransport::Pool::new(q, config.udp_queue_capacity)),
+                quic_config,
                 config,
                 endpoint,
                 authorization,
@@ -349,6 +399,15 @@ impl Client {
 
     pub fn close(&self) {
         self.inner.shutdown.cancel();
+        if let Some(pool) = &self.inner.webtransport {
+            pool.close();
+        }
+    }
+
+    pub(crate) fn reset_webtransport(&self) {
+        if let Some(pool) = &self.inner.webtransport {
+            pool.reset();
+        }
     }
 
     /// Open a tunnel without sending application bytes before its handshake succeeds.
@@ -364,12 +423,41 @@ impl Client {
         if let Some(tunnel) = self.select_websocket().await? {
             return Ok(tunnel);
         }
+        if let Some(pool) = &self.inner.webtransport {
+            let required = self.inner.config.tunnel_transport == TunnelTransport::Webtransport;
+            let budget = if required {
+                self.inner.config.connect_timeout
+            } else {
+                (self.inner.config.connect_timeout / 4).min(Duration::from_millis(750))
+            };
+            if let Some(io) = pool
+                .open(
+                    &self.inner.endpoint.uri.to_string(),
+                    self.inner.config.token.as_deref(),
+                    budget,
+                    required,
+                )
+                .await?
+            {
+                return Ok(Tunnel {
+                    protocol: Version::HTTP_3,
+                    websocket: false,
+                    io: TunnelIo {
+                        inner: io,
+                        read_cancelled: Box::pin(self.inner.shutdown.clone().cancelled_owned()),
+                        write_cancelled: Box::pin(self.inner.shutdown.clone().cancelled_owned()),
+                        closed: false,
+                        _owner: self.inner.clone(),
+                    },
+                });
+            }
+        }
         self.connect_http().await
     }
 
     async fn select_websocket(&self) -> Result<Option<Tunnel>> {
         let mode = self.inner.config.tunnel_transport;
-        if mode == TunnelTransport::Http {
+        if !matches!(mode, TunnelTransport::Auto | TunnelTransport::Ws) {
             return Ok(None);
         }
         let budget = if mode == TunnelTransport::Ws {
@@ -440,7 +528,7 @@ impl Client {
                     if !matches!(*support, WsSupport::HttpUntil(until) if until > Instant::now()) {
                         *support = WsSupport::HttpUntil(Instant::now() + H1_CACHE_DURATION);
                         info!(
-                            "WebSocket unavailable; trying HTTP/2 then HTTP/1.1 (WS retry in 60s)"
+                            "WebSocket unavailable; trying remaining transports (WS retry in 60s)"
                         );
                     }
                 }
@@ -544,6 +632,25 @@ impl Client {
                     .chain()
                     .any(|cause| cause.to_string().contains("NoApplicationProtocol"));
                 if no_alpn {
+                    return Ok(None);
+                }
+                // A WebTransport-only endpoint has no TCP listener. Failure to
+                // establish TCP is a capability miss in auto mode; certificate
+                // verification and authenticated HTTP errors remain fatal.
+                if self.inner.config.tunnel_transport == TunnelTransport::Auto
+                    && error.chain().any(|cause| {
+                        cause.downcast_ref::<io::Error>().is_some_and(|error| {
+                            matches!(
+                                error.kind(),
+                                io::ErrorKind::ConnectionRefused
+                                    | io::ErrorKind::ConnectionReset
+                                    | io::ErrorKind::TimedOut
+                                    | io::ErrorKind::NetworkUnreachable
+                                    | io::ErrorKind::HostUnreachable
+                            )
+                        })
+                    })
+                {
                     return Ok(None);
                 }
                 return Err(error);
@@ -1266,6 +1373,320 @@ mod tests {
                 assert!(result.unwrap().unwrap().is_none());
             }
             assert!(peer.attempts.try_recv().is_err());
+        })
+        .await
+        .unwrap();
+    }
+
+    /// A real TLS server with an optional WebTransport endpoint. The UDP relay
+    /// counts distinct client sockets, so retransmissions from one failed probe
+    /// cannot be mistaken for a second capability probe.
+    struct AutoTlsPeer {
+        config: ClientConfig,
+        tls: Arc<rustls::ClientConfig>,
+        udp_sources: Arc<std::sync::Mutex<std::collections::HashSet<std::net::SocketAddr>>>,
+        applications: Arc<AtomicUsize>,
+        shutdown: CancellationToken,
+        tasks: JoinSet<Result<()>>,
+    }
+
+    impl Drop for AutoTlsPeer {
+        fn drop(&mut self) {
+            self.shutdown.cancel();
+        }
+    }
+
+    impl AutoTlsPeer {
+        async fn new(
+            tunnel_transport: TunnelTransport,
+            protocol: Protocol,
+            webtransport: bool,
+        ) -> Self {
+            const KEY: &str = "auto-tls-test-key-0123456789abcdef";
+            let certificate = rcgen::generate_simple_self_signed(vec!["localhost".into()]).unwrap();
+            let pem = certificate.cert.pem();
+            let server_tls = crate::tls::server_config_from_pem(
+                pem.as_bytes(),
+                certificate.signing_key.serialize_pem().as_bytes(),
+                protocol,
+            )
+            .unwrap();
+            let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+            let address = listener.local_addr().unwrap();
+            let udp = Arc::new(tokio::net::UdpSocket::bind(address).await.unwrap());
+            let applications = Arc::new(AtomicUsize::new(0));
+            let mut server = crate::server::ServerConfig::new("");
+            server.tunnel_transport = tunnel_transport;
+            server.protocol = protocol;
+            server.tls = Some(server_tls.clone());
+            server.token = Some(KEY.into());
+            server.application = Some(Arc::new({
+                let applications = applications.clone();
+                move |io| {
+                    applications.fetch_add(1, Ordering::Relaxed);
+                    Box::pin(async move {
+                        let (mut read, mut write) = tokio::io::split(io);
+                        tokio::io::copy(&mut read, &mut write).await?;
+                        write.shutdown().await?;
+                        Ok(())
+                    })
+                }
+            }));
+            let shutdown = CancellationToken::new();
+            let mut tasks = JoinSet::new();
+            let upstream = if webtransport {
+                let socket = std::net::UdpSocket::bind("127.0.0.1:0").unwrap();
+                socket.set_nonblocking(true).unwrap();
+                let settings = crate::config::Config::parse(&format!(
+                    "mode: server\nlisten: '{address}'\nauth_key: '{KEY}'\n"
+                ))
+                .unwrap();
+                server.quic =
+                    Some(crate::webtransport::server_config(&server_tls, &settings).unwrap());
+                let upstream = socket.local_addr().unwrap();
+                tasks.spawn(crate::webtransport::serve(
+                    socket,
+                    server.clone(),
+                    shutdown.clone(),
+                ));
+                Some(upstream)
+            } else {
+                None
+            };
+            tasks.spawn(crate::server::serve(listener, server, shutdown.clone()));
+            let udp_sources = Arc::new(std::sync::Mutex::new(std::collections::HashSet::new()));
+            tasks.spawn({
+                let shutdown = shutdown.clone();
+                let udp_sources = udp_sources.clone();
+                async move {
+                    let mut incoming = vec![0; 65536];
+                    let mut sockets = std::collections::HashMap::new();
+                    let mut replies = JoinSet::new();
+                    loop {
+                        tokio::select! {
+                            _ = shutdown.cancelled() => break,
+                            Some(reply) = replies.join_next(), if !replies.is_empty() => {
+                                reply??;
+                            }
+                            packet = udp.recv_from(&mut incoming) => {
+                                let (length, peer) = packet?;
+                                udp_sources.lock().unwrap().insert(peer);
+                                if let Some(upstream) = upstream {
+                                    if let std::collections::hash_map::Entry::Vacant(entry) = sockets.entry(peer) {
+                                        let socket = Arc::new(tokio::net::UdpSocket::bind("127.0.0.1:0").await?);
+                                        socket.connect(upstream).await?;
+                                        entry.insert(socket.clone());
+                                        let udp = udp.clone();
+                                        let shutdown = shutdown.clone();
+                                        replies.spawn(async move {
+                                            let mut outgoing = vec![0; 65536];
+                                            loop {
+                                                tokio::select! {
+                                                    _ = shutdown.cancelled() => break,
+                                                    packet = socket.recv(&mut outgoing) => {
+                                                        let length = packet?;
+                                                        udp.send_to(&outgoing[..length], peer).await?;
+                                                    }
+                                                }
+                                            }
+                                            Ok::<_, anyhow::Error>(())
+                                        });
+                                    }
+                                    sockets.get(&peer).unwrap().send(&incoming[..length]).await?;
+                                }
+                            }
+                        }
+                    }
+                    replies.abort_all();
+                    while replies.join_next().await.is_some() {}
+                    Ok(())
+                }
+            });
+            let mut config =
+                ClientConfig::new(format!("https://localhost:{}/tunnel", address.port()));
+            config.tunnel_transport = TunnelTransport::Auto;
+            config.transport = TransportMode::Stream;
+            config.token = Some(KEY.into());
+            config.connect_timeout = Duration::from_millis(800);
+            let tls =
+                crate::tls::client_config_from_pem(Some(pem.as_bytes()), Protocol::Auto).unwrap();
+            Self {
+                config,
+                tls,
+                udp_sources,
+                applications,
+                shutdown,
+                tasks,
+            }
+        }
+
+        fn client(&self) -> Client {
+            Client::new_with_tls(self.config.clone(), self.tls.clone()).unwrap()
+        }
+
+        async fn stop(mut self) {
+            self.shutdown.cancel();
+            while let Some(task) = self.tasks.join_next().await {
+                task.unwrap().unwrap();
+            }
+        }
+    }
+
+    async fn echo_selected_tunnel(mut tunnel: Tunnel, version: Version, websocket: bool) {
+        assert_eq!(tunnel.protocol, version);
+        assert_eq!(tunnel.websocket, websocket);
+        tunnel.io.write_all(b"selected transport").await.unwrap();
+        let mut reply = [0; 18];
+        tunnel.io.read_exact(&mut reply).await.unwrap();
+        assert_eq!(&reply, b"selected transport");
+        tunnel.io.shutdown().await.unwrap();
+    }
+
+    #[tokio::test]
+    async fn tls_auto_prefers_ws_without_probing_an_available_webtransport_endpoint() {
+        timeout(Duration::from_secs(10), async {
+            let peer = AutoTlsPeer::new(TunnelTransport::Auto, Protocol::Auto, true).await;
+            let client = peer.client();
+            for _ in 0..8 {
+                echo_selected_tunnel(client.connect().await.unwrap(), Version::HTTP_11, true).await;
+            }
+            assert!(peer.udp_sources.lock().unwrap().is_empty());
+            assert!(matches!(
+                *client.inner.ws_support.lock().unwrap(),
+                WsSupport::Available
+            ));
+            client.close();
+
+            // Prove the unprobed QUIC endpoint really works with the same TLS,
+            // path and shared key, rather than testing against a dummy UDP port.
+            let mut config = peer.config.clone();
+            config.tunnel_transport = TunnelTransport::Webtransport;
+            let explicit = Client::new_with_tls(config, peer.tls.clone()).unwrap();
+            echo_selected_tunnel(explicit.connect().await.unwrap(), Version::HTTP_3, false).await;
+            assert_eq!(peer.udp_sources.lock().unwrap().len(), 1);
+            explicit.close();
+            peer.stop().await;
+        })
+        .await
+        .unwrap();
+    }
+
+    #[tokio::test]
+    async fn tls_auto_udp_timeout_falls_back_to_http_and_reuses_capability_cache() {
+        timeout(Duration::from_secs(10), async {
+            for (protocol, expected) in [
+                (Protocol::Auto, Version::HTTP_2),
+                (Protocol::Http1, Version::HTTP_11),
+            ] {
+                let peer = AutoTlsPeer::new(TunnelTransport::Http, protocol, false).await;
+                let client = peer.client();
+                echo_selected_tunnel(client.connect().await.unwrap(), expected, false).await;
+                assert_eq!(peer.udp_sources.lock().unwrap().len(), 1);
+                assert!(matches!(
+                    *client.inner.ws_support.lock().unwrap(),
+                    WsSupport::HttpUntil(_)
+                ));
+                let mut callers = JoinSet::new();
+                for _ in 0..16 {
+                    let client = client.clone();
+                    callers.spawn(async move {
+                        echo_selected_tunnel(client.connect().await.unwrap(), expected, false)
+                            .await;
+                    });
+                }
+                while let Some(caller) = callers.join_next().await {
+                    caller.unwrap();
+                }
+                assert_eq!(
+                    peer.udp_sources.lock().unwrap().len(),
+                    1,
+                    "cached UDP failure must not create another probe socket"
+                );
+                client.close();
+                peer.stop().await;
+            }
+        })
+        .await
+        .unwrap();
+    }
+
+    #[tokio::test]
+    async fn tls_auto_ws_auth_and_certificate_errors_do_not_probe_alternatives() {
+        timeout(Duration::from_secs(10), async {
+            let peer = AutoTlsPeer::new(TunnelTransport::Auto, Protocol::Auto, true).await;
+            for trust_certificate in [true, false] {
+                let client = if trust_certificate {
+                    let mut config = peer.config.clone();
+                    config.token = Some("wrong-authentication-key".into());
+                    Client::new_with_tls(config, peer.tls.clone()).unwrap()
+                } else {
+                    Client::new(peer.config.clone()).unwrap()
+                };
+                for _ in 0..2 {
+                    let error = client
+                        .connect()
+                        .await
+                        .err()
+                        .expect("reject invalid peer credentials");
+                    let error = format!("{error:#}");
+                    assert!(
+                        error.contains(if trust_certificate { "401" } else { "TLS" }),
+                        "{error}"
+                    );
+                    assert!(matches!(
+                        *client.inner.ws_support.lock().unwrap(),
+                        WsSupport::Unknown
+                    ));
+                }
+                client.close();
+            }
+            assert!(peer.udp_sources.lock().unwrap().is_empty());
+            assert_eq!(peer.applications.load(Ordering::Relaxed), 0);
+            peer.stop().await;
+        })
+        .await
+        .unwrap();
+    }
+
+    #[tokio::test]
+    async fn tls_auto_webtransport_rejections_do_not_reach_available_http_fallback() {
+        timeout(Duration::from_secs(10), async {
+            let peer = AutoTlsPeer::new(TunnelTransport::Auto, Protocol::Auto, true).await;
+            for failure in 0..3 {
+                let mut config = peer.config.clone();
+                if failure == 0 {
+                    config.token = Some("wrong-authentication-key".into());
+                }
+                if failure == 1 {
+                    config.server = config.server.replace("/tunnel", "/wrong");
+                }
+                let client = if failure == 2 {
+                    Client::new(config).unwrap()
+                } else {
+                    Client::new_with_tls(config, peer.tls.clone()).unwrap()
+                };
+                // Simulate a previously established WS capability miss. A
+                // rejection on the next transport must not continue to HTTP.
+                *client.inner.ws_support.lock().unwrap() =
+                    WsSupport::HttpUntil(Instant::now() + H1_CACHE_DURATION);
+                for _ in 0..2 {
+                    let error = client
+                        .connect()
+                        .await
+                        .err()
+                        .expect("reject invalid WebTransport credentials or path");
+                    assert!(format!("{error:#}").contains("WebTransport"), "{error:#}");
+                }
+                client.close();
+            }
+            assert!(!peer.udp_sources.lock().unwrap().is_empty());
+            assert_eq!(peer.applications.load(Ordering::Relaxed), 0);
+            let mut config = peer.config.clone();
+            config.tunnel_transport = TunnelTransport::Http;
+            let http = Client::new_with_tls(config, peer.tls.clone()).unwrap();
+            echo_selected_tunnel(http.connect().await.unwrap(), Version::HTTP_2, false).await;
+            http.close();
+            peer.stop().await;
         })
         .await
         .unwrap();

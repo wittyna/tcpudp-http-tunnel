@@ -1,0 +1,6 @@
+label,mode,rtt_ms,bandwidth_mbps,repeat,workload,connections,samples,p50_ms,p95_ms,p99_ms,upload_bytes,download_bytes,seconds,mbps,cpu_cores,rss_kib
+tcp-wan40-loss1,https2,40,100,0,cold_ready,1,1,138.956167,138.956167,138.956167,0,0,0.000000,0.000,0.000,0
+tcp-wan40-loss1,https2,40,100,0,rtt_64b,1,20,45.453084,190.805541,190.805541,0,0,0.000000,0.000,0.000,0
+tcp-wan40-loss1,https2,40,100,0,rtt_16k,1,20,90.911875,143.302708,143.302708,0,0,0.000000,0.000,0.000,0
+tcp-wan40-loss1,https2,40,100,0,warm_ready,1,10,136.008208,138.364292,138.364292,0,0,0.000000,0.000,0.000,0
+tcp-wan40-loss1,https2,40,100,0,download,1,0,0.000000,0.000000,0.000000,0,5242672,14.928158,2.810,0.034,26848

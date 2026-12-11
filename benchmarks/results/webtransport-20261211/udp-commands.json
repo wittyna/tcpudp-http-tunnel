@@ -1,0 +1,443 @@
+[
+  {
+    "name": "udp-direct-0",
+    "command": [
+      "target/release/examples/udp_perf",
+      "--mode",
+      "direct",
+      "--parallel",
+      "8",
+      "--duration-ms",
+      "3000",
+      "--output",
+      "benchmarks/results/webtransport-20261211/udp-direct-0.json",
+      "--size",
+      "1024",
+      "--rate",
+      "20000"
+    ],
+    "exit_code": 0,
+    "elapsed_seconds": 3.898
+  },
+  {
+    "name": "udp-direct-1",
+    "command": [
+      "target/release/examples/udp_perf",
+      "--mode",
+      "direct",
+      "--parallel",
+      "8",
+      "--duration-ms",
+      "3000",
+      "--output",
+      "benchmarks/results/webtransport-20261211/udp-direct-1.json",
+      "--size",
+      "1024",
+      "--rate",
+      "20000"
+    ],
+    "exit_code": 0,
+    "elapsed_seconds": 3.526
+  },
+  {
+    "name": "udp-direct-2",
+    "command": [
+      "target/release/examples/udp_perf",
+      "--mode",
+      "direct",
+      "--parallel",
+      "8",
+      "--duration-ms",
+      "3000",
+      "--output",
+      "benchmarks/results/webtransport-20261211/udp-direct-2.json",
+      "--size",
+      "1024",
+      "--rate",
+      "20000"
+    ],
+    "exit_code": 0,
+    "elapsed_seconds": 3.531
+  },
+  {
+    "name": "udp-webtransport-0",
+    "command": [
+      "target/release/examples/udp_perf",
+      "--mode",
+      "webtransport",
+      "--parallel",
+      "8",
+      "--duration-ms",
+      "3000",
+      "--output",
+      "benchmarks/results/webtransport-20261211/udp-webtransport-0.json",
+      "--size",
+      "1024",
+      "--rate",
+      "20000"
+    ],
+    "exit_code": 0,
+    "elapsed_seconds": 3.893
+  },
+  {
+    "name": "udp-webtransport-1",
+    "command": [
+      "target/release/examples/udp_perf",
+      "--mode",
+      "webtransport",
+      "--parallel",
+      "8",
+      "--duration-ms",
+      "3000",
+      "--output",
+      "benchmarks/results/webtransport-20261211/udp-webtransport-1.json",
+      "--size",
+      "1024",
+      "--rate",
+      "20000"
+    ],
+    "exit_code": 0,
+    "elapsed_seconds": 3.853
+  },
+  {
+    "name": "udp-webtransport-2",
+    "command": [
+      "target/release/examples/udp_perf",
+      "--mode",
+      "webtransport",
+      "--parallel",
+      "8",
+      "--duration-ms",
+      "3000",
+      "--output",
+      "benchmarks/results/webtransport-20261211/udp-webtransport-2.json",
+      "--size",
+      "1024",
+      "--rate",
+      "20000"
+    ],
+    "exit_code": 0,
+    "elapsed_seconds": 3.878
+  },
+  {
+    "name": "udp-wss-0",
+    "command": [
+      "target/release/examples/udp_perf",
+      "--mode",
+      "wss",
+      "--parallel",
+      "8",
+      "--duration-ms",
+      "3000",
+      "--output",
+      "benchmarks/results/webtransport-20261211/udp-wss-0.json",
+      "--size",
+      "1024",
+      "--rate",
+      "20000"
+    ],
+    "exit_code": 0,
+    "elapsed_seconds": 3.87
+  },
+  {
+    "name": "udp-wss-1",
+    "command": [
+      "target/release/examples/udp_perf",
+      "--mode",
+      "wss",
+      "--parallel",
+      "8",
+      "--duration-ms",
+      "3000",
+      "--output",
+      "benchmarks/results/webtransport-20261211/udp-wss-1.json",
+      "--size",
+      "1024",
+      "--rate",
+      "20000"
+    ],
+    "exit_code": 0,
+    "elapsed_seconds": 3.904
+  },
+  {
+    "name": "udp-wss-2",
+    "command": [
+      "target/release/examples/udp_perf",
+      "--mode",
+      "wss",
+      "--parallel",
+      "8",
+      "--duration-ms",
+      "3000",
+      "--output",
+      "benchmarks/results/webtransport-20261211/udp-wss-2.json",
+      "--size",
+      "1024",
+      "--rate",
+      "20000"
+    ],
+    "exit_code": 0,
+    "elapsed_seconds": 3.91
+  },
+  {
+    "name": "udp-https2-0",
+    "command": [
+      "target/release/examples/udp_perf",
+      "--mode",
+      "https2",
+      "--parallel",
+      "8",
+      "--duration-ms",
+      "3000",
+      "--output",
+      "benchmarks/results/webtransport-20261211/udp-https2-0.json",
+      "--size",
+      "1024",
+      "--rate",
+      "20000"
+    ],
+    "exit_code": 0,
+    "elapsed_seconds": 3.863
+  },
+  {
+    "name": "udp-https2-1",
+    "command": [
+      "target/release/examples/udp_perf",
+      "--mode",
+      "https2",
+      "--parallel",
+      "8",
+      "--duration-ms",
+      "3000",
+      "--output",
+      "benchmarks/results/webtransport-20261211/udp-https2-1.json",
+      "--size",
+      "1024",
+      "--rate",
+      "20000"
+    ],
+    "exit_code": 0,
+    "elapsed_seconds": 3.86
+  },
+  {
+    "name": "udp-https2-2",
+    "command": [
+      "target/release/examples/udp_perf",
+      "--mode",
+      "https2",
+      "--parallel",
+      "8",
+      "--duration-ms",
+      "3000",
+      "--output",
+      "benchmarks/results/webtransport-20261211/udp-https2-2.json",
+      "--size",
+      "1024",
+      "--rate",
+      "20000"
+    ],
+    "exit_code": 0,
+    "elapsed_seconds": 3.854
+  },
+  {
+    "name": "udp-wt-reverse-0",
+    "command": [
+      "target/release/examples/udp_perf",
+      "--mode",
+      "webtransport",
+      "--parallel",
+      "8",
+      "--duration-ms",
+      "3000",
+      "--output",
+      "benchmarks/results/webtransport-20261211/udp-wt-reverse-0.json",
+      "--size",
+      "1024",
+      "--rate",
+      "20000",
+      "--reverse"
+    ],
+    "exit_code": 0,
+    "elapsed_seconds": 3.889
+  },
+  {
+    "name": "udp-wt-reverse-1",
+    "command": [
+      "target/release/examples/udp_perf",
+      "--mode",
+      "webtransport",
+      "--parallel",
+      "8",
+      "--duration-ms",
+      "3000",
+      "--output",
+      "benchmarks/results/webtransport-20261211/udp-wt-reverse-1.json",
+      "--size",
+      "1024",
+      "--rate",
+      "20000",
+      "--reverse"
+    ],
+    "exit_code": 0,
+    "elapsed_seconds": 3.851
+  },
+  {
+    "name": "udp-wt-reverse-2",
+    "command": [
+      "target/release/examples/udp_perf",
+      "--mode",
+      "webtransport",
+      "--parallel",
+      "8",
+      "--duration-ms",
+      "3000",
+      "--output",
+      "benchmarks/results/webtransport-20261211/udp-wt-reverse-2.json",
+      "--size",
+      "1024",
+      "--rate",
+      "20000",
+      "--reverse"
+    ],
+    "exit_code": 0,
+    "elapsed_seconds": 3.887
+  },
+  {
+    "name": "udp-wt-large-0",
+    "command": [
+      "target/release/examples/udp_perf",
+      "--mode",
+      "webtransport",
+      "--parallel",
+      "8",
+      "--duration-ms",
+      "3000",
+      "--output",
+      "benchmarks/results/webtransport-20261211/udp-wt-large-0.json",
+      "--size",
+      "8192",
+      "--rate",
+      "1000"
+    ],
+    "exit_code": 0,
+    "elapsed_seconds": 3.891
+  },
+  {
+    "name": "udp-wt-large-1",
+    "command": [
+      "target/release/examples/udp_perf",
+      "--mode",
+      "webtransport",
+      "--parallel",
+      "8",
+      "--duration-ms",
+      "3000",
+      "--output",
+      "benchmarks/results/webtransport-20261211/udp-wt-large-1.json",
+      "--size",
+      "8192",
+      "--rate",
+      "1000"
+    ],
+    "exit_code": 0,
+    "elapsed_seconds": 3.896
+  },
+  {
+    "name": "udp-wt-large-2",
+    "command": [
+      "target/release/examples/udp_perf",
+      "--mode",
+      "webtransport",
+      "--parallel",
+      "8",
+      "--duration-ms",
+      "3000",
+      "--output",
+      "benchmarks/results/webtransport-20261211/udp-wt-large-2.json",
+      "--size",
+      "8192",
+      "--rate",
+      "1000"
+    ],
+    "exit_code": 0,
+    "elapsed_seconds": 3.862
+  },
+  {
+    "name": "udp-wt-wan40-loss1-0",
+    "command": [
+      "target/release/examples/udp_perf",
+      "--mode",
+      "webtransport",
+      "--parallel",
+      "8",
+      "--duration-ms",
+      "3000",
+      "--output",
+      "benchmarks/results/webtransport-20261211/udp-wt-wan40-loss1-0.json",
+      "--size",
+      "1024",
+      "--rtt-ms",
+      "40",
+      "--bandwidth-mbps",
+      "100",
+      "--quic-loss-ppm",
+      "10000",
+      "--rate",
+      "2000"
+    ],
+    "exit_code": 0,
+    "elapsed_seconds": 16.223
+  },
+  {
+    "name": "udp-wt-wan40-loss1-1",
+    "command": [
+      "target/release/examples/udp_perf",
+      "--mode",
+      "webtransport",
+      "--parallel",
+      "8",
+      "--duration-ms",
+      "3000",
+      "--output",
+      "benchmarks/results/webtransport-20261211/udp-wt-wan40-loss1-1.json",
+      "--size",
+      "1024",
+      "--rtt-ms",
+      "40",
+      "--bandwidth-mbps",
+      "100",
+      "--quic-loss-ppm",
+      "10000",
+      "--rate",
+      "2000"
+    ],
+    "exit_code": 0,
+    "elapsed_seconds": 16.566
+  },
+  {
+    "name": "udp-wt-wan40-loss1-2",
+    "command": [
+      "target/release/examples/udp_perf",
+      "--mode",
+      "webtransport",
+      "--parallel",
+      "8",
+      "--duration-ms",
+      "3000",
+      "--output",
+      "benchmarks/results/webtransport-20261211/udp-wt-wan40-loss1-2.json",
+      "--size",
+      "1024",
+      "--rtt-ms",
+      "40",
+      "--bandwidth-mbps",
+      "100",
+      "--quic-loss-ppm",
+      "10000",
+      "--rate",
+      "2000"
+    ],
+    "exit_code": 0,
+    "elapsed_seconds": 16.425
+  }
+]

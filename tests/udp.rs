@@ -92,8 +92,9 @@ impl Fixture {
     async fn new(mode: &str) -> Self {
         // Hold runtime addresses while target sockets are created, and never
         // recycle a test address during this process's remaining fixtures.
-        let tcp_reservations = vec![reserve_tcp(), reserve_tcp()];
-        let udp_reservations = vec![reserve_udp(false), reserve_udp(false)];
+        let (tunnel_tcp, tunnel_udp) = reserve_tcp_udp();
+        let tcp_reservations = vec![tunnel_tcp, reserve_tcp()];
+        let udp_reservations = vec![reserve_udp(false), reserve_udp(false), tunnel_udp];
         let http = tcp_reservations[0].local_addr().unwrap();
         let ready = tcp_reservations[1].local_addr().unwrap();
         let forward = udp_reservations[0].local_addr().unwrap();
@@ -179,16 +180,24 @@ impl Fixture {
                 route: "fixture-ready".into(),
                 protocol: Network::Tcp,
             });
-        let tls = mode.starts_with("wss") || mode.starts_with("https");
-        f.server.tunnel_protocol = if mode.ends_with('2') {
+        let tls = mode.starts_with("wss") || mode.starts_with("https") || mode == "webtransport";
+        f.server.tunnel_protocol = if mode == "webtransport" {
+            TunnelProtocol::Webtransport
+        } else if mode.ends_with('2') {
             TunnelProtocol::Http2
         } else if mode.starts_with("http") {
             TunnelProtocol::Http1
         } else {
-            TunnelProtocol::Auto
+            TunnelProtocol::Websocket
         };
         // Exercise automatic fallback when the server rejects WebSocket.
-        f.client.tunnel_protocol = TunnelProtocol::Auto;
+        f.client.tunnel_protocol = if mode == "webtransport" {
+            TunnelProtocol::Webtransport
+        } else if mode.starts_with("ws") {
+            TunnelProtocol::Websocket
+        } else {
+            TunnelProtocol::Auto
+        };
         if tls {
             let cert = f.files.path().join("cert.pem");
             let key = f.files.path().join("key.pem");
@@ -242,6 +251,7 @@ impl Fixture {
             .iter()
             .filter(|rule| rule.protocol == Network::Udp)
             .map(|rule| rule.listen)
+            .chain(config.listen)
             .collect();
         self.tcp_reservations
             .retain(|socket| !tcp_addresses.contains(&socket.local_addr().unwrap()));
@@ -319,7 +329,15 @@ async fn exchange(socket: &UdpSocket, data: &[u8]) {
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
 async fn udp_all_transports_boundaries_sources_and_reverse() {
-    for mode in ["ws", "wss", "http1", "http2", "https1", "https2"] {
+    for mode in [
+        "ws",
+        "wss",
+        "http1",
+        "http2",
+        "https1",
+        "https2",
+        "webtransport",
+    ] {
         let mut f = Fixture::new(mode).await;
         f.start();
         f.ready().await;
@@ -356,6 +374,94 @@ async fn udp_all_transports_boundaries_sources_and_reverse() {
         );
         f.stop().await;
     }
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn webtransport_mixed_tcp_udp_concurrency_preserves_streams_and_packets() {
+    let mut f = Fixture::new("webtransport").await;
+    let mut tcp_addresses = Vec::new();
+    for reverse in [false, true] {
+        let target = tcp_listener();
+        let address = target.local_addr().unwrap();
+        let reservation = reserve_tcp();
+        let listen = reservation.local_addr().unwrap();
+        f.tcp_reservations.push(reservation);
+        tcp_addresses.push(listen);
+        let route = if reverse {
+            "mixed-reverse"
+        } else {
+            "mixed-forward"
+        };
+        let rule = tcpudp_http_tunnel::config::Listener {
+            protocol: Network::Tcp,
+            listen,
+            route: route.into(),
+        };
+        let target_rule = tcpudp_http_tunnel::config::Target {
+            protocol: Network::Tcp,
+            name: route.into(),
+            address: address.to_string(),
+        };
+        if reverse {
+            f.server.listeners.push(rule);
+            f.client.targets.push(target_rule);
+        } else {
+            f.client.listeners.push(rule);
+            f.server.targets.push(target_rule);
+        }
+        let cancel = f.cancel.clone();
+        f.tasks.spawn(async move {
+            let mut tasks = JoinSet::new();
+            loop {
+                tokio::select! {
+                    _ = cancel.cancelled() => return Ok(()),
+                    Some(result) = tasks.join_next(), if !tasks.is_empty() => { result??; },
+                    accepted = target.accept() => {
+                        let (mut stream, _) = accepted?;
+                        tasks.spawn(async move {
+                            // Reply only after the peer's FIN to verify half-close
+                            // while native UDP datagrams share the same session.
+                            let mut bytes = Vec::new();
+                            stream.read_to_end(&mut bytes).await?;
+                            stream.write_all(&bytes).await?;
+                            stream.shutdown().await
+                        });
+                    }
+                }
+            }
+        });
+    }
+    f.start();
+    f.ready().await;
+    let mut jobs = JoinSet::new();
+    for id in 0u8..16 {
+        let tcp_address = tcp_addresses[id as usize % 2];
+        let udp_address = if id % 2 == 0 { f.forward } else { f.reverse };
+        jobs.spawn(async move {
+            let mut stream = TcpStream::connect(tcp_address).await.unwrap();
+            let payload = vec![id; 256 * 1024];
+            stream.write_all(&payload).await.unwrap();
+            stream.shutdown().await.unwrap();
+            let mut received = Vec::new();
+            stream.read_to_end(&mut received).await.unwrap();
+            assert_eq!(received, payload);
+        });
+        jobs.spawn(async move {
+            let socket = connected(udp_address).await;
+            for size in [0, 64, 8192, 1, 1200, 8192, 17, 0] {
+                exchange(&socket, &vec![id; size]).await;
+            }
+        });
+    }
+    timeout(Duration::from_secs(15), async {
+        while let Some(result) = jobs.join_next().await {
+            result.unwrap();
+        }
+    })
+    .await
+    .expect("concurrent TCP streams and UDP associations must all make progress");
+    assert_eq!(f.peers.lock().unwrap().len(), 16);
+    f.stop().await;
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
@@ -420,7 +526,13 @@ async fn udp_tcp_same_port_and_multiple_target_replies() {
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
 async fn udp_idle_releases_shared_limit_despite_heartbeats() {
-    let mut f = Fixture::new("ws").await;
+    for mode in ["ws", "webtransport"] {
+        check_udp_idle_releases_shared_limit(mode).await;
+    }
+}
+
+async fn check_udp_idle_releases_shared_limit(mode: &str) {
+    let mut f = Fixture::new(mode).await;
     f.server.max_connections = 1;
     f.client.max_connections = 1;
     f.server.udp_idle_timeout_secs = 2;
@@ -508,27 +620,39 @@ async fn udp_idle_releases_shared_limit_despite_heartbeats() {
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
 async fn udp_reconnect_new_association_no_replay() {
-    let mut f = Fixture::new("wss").await;
-    let first_server = f.cancel.child_token();
-    f.start_server(first_server.clone());
-    f.start_client();
-    f.ready().await;
-    let socket = connected(f.forward).await;
-    exchange(&socket, b"before restart").await;
-    first_server.cancel();
-    sleep(Duration::from_millis(400)).await;
-    socket.send(b"must not replay").await.unwrap();
-    sleep(Duration::from_millis(300)).await;
-    let before = f.packets.load(Ordering::SeqCst);
-    f.start_server(f.cancel.clone());
-    f.ready().await;
-    assert_eq!(f.packets.load(Ordering::SeqCst), before);
-    assert_eq!(f.forbidden_packets.load(Ordering::SeqCst), 0);
-    exchange(&socket, b"after restart").await;
-    assert_eq!(f.packets.load(Ordering::SeqCst), before + 1);
-    assert_eq!(f.forbidden_packets.load(Ordering::SeqCst), 0);
-    assert!(f.peers.lock().unwrap().len() >= 2);
-    f.stop().await;
+    for mode in ["wss", "webtransport"] {
+        let mut f = Fixture::new(mode).await;
+        let first_server = f.cancel.child_token();
+        f.start_server(first_server.clone());
+        f.start_client();
+        f.ready().await;
+        let forward = connected(f.forward).await;
+        let reverse = connected(f.reverse).await;
+        exchange(&forward, b"before restart").await;
+        exchange(&reverse, b"before reverse restart").await;
+        first_server.cancel();
+        timeout(Duration::from_secs(4), f.tasks.join_next())
+            .await
+            .unwrap()
+            .unwrap()
+            .unwrap()
+            .unwrap();
+        // Allow the still-running client's control task to observe disconnect.
+        sleep(Duration::from_millis(400)).await;
+        forward.send(b"must not replay").await.unwrap();
+        sleep(Duration::from_millis(300)).await;
+        let before = f.packets.load(Ordering::SeqCst);
+        f.start_server(f.cancel.clone());
+        f.ready().await;
+        assert_eq!(f.packets.load(Ordering::SeqCst), before);
+        assert_eq!(f.forbidden_packets.load(Ordering::SeqCst), 0);
+        exchange(&forward, b"after restart").await;
+        exchange(&reverse, b"after reverse restart").await;
+        assert_eq!(f.packets.load(Ordering::SeqCst), before + 2);
+        assert_eq!(f.forbidden_packets.load(Ordering::SeqCst), 0);
+        assert!(f.peers.lock().unwrap().len() >= 4);
+        f.stop().await;
+    }
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
@@ -561,7 +685,13 @@ async fn udp_wrong_key_unknown_route_and_protocol_mismatch_rejected() {
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
 async fn udp_ipv6_target_and_maximum_datagram() {
-    let mut f = Fixture::new("ws").await;
+    for mode in ["ws", "webtransport"] {
+        check_udp_ipv6_target_and_maximum_datagram(mode).await;
+    }
+}
+
+async fn check_udp_ipv6_target_and_maximum_datagram(mode: &str) {
+    let mut f = Fixture::new(mode).await;
     let reservation = reserve_udp(true);
     f.forward = reservation.local_addr().unwrap();
     f.udp_reservations.push(reservation);
@@ -607,7 +737,7 @@ async fn udp_nginx_two_hops_idle_and_http_fallback() {
         let key = f.server.tls_key.take().unwrap();
         // HTTP/2 client terminates at Nginx; the backend hop is always HTTP/1.1.
         f.server.tunnel_protocol = if mode == "wss" {
-            TunnelProtocol::Auto
+            TunnelProtocol::Websocket
         } else {
             TunnelProtocol::Http1
         };

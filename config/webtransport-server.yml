@@ -1,0 +1,19 @@
+# WebTransport 直接使用 HTTP/3 + QUIC；开放 4433/UDP，不经普通 Nginx HTTP 反代。
+# 证书须包含客户端 URL 中的域名；所有文件路径相对本 YAML 目录。
+# 两端使用相同的 tunnel.key，保存后手动 reload。
+instances:
+  server:
+    mode: server
+    listen: "0.0.0.0:4433"
+    path: /tunnel
+    tunnel_protocol: webtransport
+    auth_key_file: tunnel.key
+    tls:
+      cert: certs/fullchain.pem
+      key: certs/privkey.pem
+    targets:
+      server-ssh:
+        address: "127.0.0.1:22"
+      server-dns:
+        address: "127.0.0.1:53"
+        protocol: udp

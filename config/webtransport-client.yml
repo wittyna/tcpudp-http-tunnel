@@ -1,0 +1,17 @@
+# 将 tunnel.example.com 改成证书覆盖、且 UDP 端口可达的服务端域名。
+# 两端使用相同的 tunnel.key；HTTPS URL 在此用于 HTTP/3 WebTransport。
+instances:
+  client:
+    mode: client
+    server: "https://tunnel.example.com:4433/tunnel"
+    tunnel_protocol: webtransport
+    auth_key_file: tunnel.key
+    # 公有可信证书不需要配置 tls。使用私有 CA 时取消以下注释：
+    # tls:
+    #   ca_cert: certs/private-ca.pem
+    forwards:
+      - listen: "127.0.0.1:10022"
+        target: server-ssh
+      - listen: "127.0.0.1:15353"
+        target: server-dns
+        protocol: udp

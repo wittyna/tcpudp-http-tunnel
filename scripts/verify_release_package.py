@@ -19,7 +19,8 @@ from release_package import native_platform
 from release_support import ROOT, PLATFORMS, TARGETS, binary_path, verify_executable
 
 CONFIG_TEMPLATES = tuple('config/' + name for name in (
-    'server.yml', 'client.yml', 'udp-server.yml', 'udp-client.yml', 'multi.yml', 'full.yml'))
+    'server.yml', 'client.yml', 'udp-server.yml', 'udp-client.yml', 'multi.yml', 'full.yml',
+    'webtransport-server.yml', 'webtransport-client.yml'))
 
 
 def digest(path):
@@ -42,7 +43,10 @@ def smoke(binary):
     with signal_console(), tempfile.TemporaryDirectory(prefix='release-smoke-') as temporary:
         try:
             with contextlib.redirect_stdout(output):
-                run(binary, Path(temporary).resolve())
+                for protocol in ('auto', 'webtransport'):
+                    scratch = Path(temporary).resolve() / protocol
+                    scratch.mkdir()
+                    run(binary, scratch, protocol)
         finally:
             print(output.getvalue(), end='', flush=True)
     return output.getvalue()
@@ -58,7 +62,7 @@ def verify_binary(binary, platform_name):
               f'Binary SHA-256: {digest(binary)}\n{actual}\n'
               f'Target: {TARGETS[platform_name]}\n'
               f'Execution: native {platform_name}\n'
-              'Scope: binary format/version, simultaneous client/server, forward/reverse TCP/UDP, '
+              'Scope: binary format/version, WebSocket and HTTP/3 WebTransport, simultaneous client/server, forward/reverse TCP/UDP, '
               'TCP half-close, UDP boundaries, authentication keys, manual reload and failed-reload retention.\n'
               'Cargo regression tests run separately in the release workflow.\n' + result)
     record_path = ROOT / 'target' / f'{platform_name}-verification.txt'
@@ -141,24 +145,89 @@ def check_readme(binary):
     print('PASS: README config and generated key work beside the standalone executable')
 
 
+def uncomment_fields(source, fields):
+    pattern = r'^( *)# ( *)(' + '|'.join(fields) + r'):([^\n]*)$'
+    return re.sub(pattern, lambda match: ''.join((match[1], match[2], match[3], ':', match[4])),
+                  source, flags=re.MULTILINE)
+
+
+def template_variants(relative, source):
+    yield 'default', source
+    if relative == 'config/full.yml':
+        # Check the documented alternative, rather than inventing a separate
+        # example that could drift away from full.yml's commented fields.
+        key_files = re.sub(r'^[ ]*auth_key:[^\n]*\n', '', source, flags=re.MULTILINE)
+        key_files = uncomment_fields(key_files, ('auth_key_file',))
+        assert len(re.findall(r'^ +auth_key_file:', key_files, flags=re.MULTILINE)) == 2
+        yield 'key-files', key_files
+        tls = uncomment_fields(key_files, ('tls', 'cert', 'key', 'ca_cert'))
+        assert len(re.findall(r'^ +tls:', tls, flags=re.MULTILINE)) == 2
+        tls = re.sub(r'^( +server: [\'"]?)http://', r'\1https://', tls, flags=re.MULTILINE)
+        yield 'tls-auto', tls
+        webtransport, count = re.subn(r'^( +tunnel_protocol:) auto$', r'\1 webtransport',
+                                     tls, flags=re.MULTILINE)
+        assert count == 2, 'full.yml must describe both tunnel protocol choices'
+        yield 'tls-webtransport', webtransport
+    elif relative == 'config/webtransport-client.yml':
+        tls = uncomment_fields(source, ('tls', 'ca_cert'))
+        assert re.search(r'^ +ca_cert:', tls, flags=re.MULTILINE)
+        yield 'private-ca', tls
+
+
+def prepare_template(source, directory, key, fixtures):
+    placeholder = 'REPLACE_WITH_SAME_RANDOM_SECRET_ON_BOTH_SIDES'
+    active = '\n'.join(line for line in source.splitlines() if not line.lstrip().startswith('#'))
+    inline = re.findall(r'^[ ]*auth_key:[ ]*(.*?)[ ]*$', active, flags=re.MULTILINE)
+    expected = {placeholder, f'"{placeholder}"', f"'{placeholder}'"}
+    assert all(value in expected for value in inline), 'Template contains unexpected inline credentials'
+    # Example resource paths use plain or quoted scalar strings. Reject other
+    # forms instead of accepting a partial parse or touching files outside the
+    # per-variant temporary directory. The binary remains the YAML validator.
+    resource_fields = r'auth_key_file|cert|key|ca_cert'
+    resources = re.findall(
+        rf'^[ \t]*({resource_fields}):[ \t]*(?:"([^"\n]+)"|\'([^\'\n]+)\'|([^#\s]+))[ \t]*(?:#[^\n]*)?$',
+        active, flags=re.MULTILINE)
+    declared_resources = re.findall(rf'^[ \t]*(?:{resource_fields}):', active, flags=re.MULTILINE)
+    assert len(resources) == len(declared_resources), 'Unsupported resource path in repository template'
+    auth_fields = re.findall(r'^[ \t]*auth_key(?:_file)?:', active, flags=re.MULTILINE)
+    file_keys = sum(field == 'auth_key_file' for field, *_ in resources)
+    assert auth_fields and len(auth_fields) == len(inline) + file_keys, 'Missing or unsupported template credentials'
+    written = {}
+    for field, quoted, single_quoted, plain in resources:
+        target = safe_path(directory, quoted or single_quoted or plain)
+        if field == 'auth_key_file':
+            contents = (key + '\n').encode()
+        else:
+            contents = (fixtures / ('localhost.test-key' if field == 'key' else 'localhost.crt')).read_bytes()
+        assert target not in written or written[target] == contents, 'Template reuses a path for incompatible resources'
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(contents)
+        target.chmod(0o600)
+        written[target] = contents
+    return source.replace(placeholder, key)
+
+
 def check_templates(root, binary):
     key = subprocess.check_output([str(binary), '--generate-key'], text=True).strip()
     assert re.fullmatch(r'[a-f0-9]{64}', key), 'Unexpected generated key format'
     templates = (*CONFIG_TEMPLATES, 'deploy/nbfeyy/server.yml', 'deploy/nbfeyy/client.yml')
+    variants = 0
     with tempfile.TemporaryDirectory(prefix='release-templates-') as temporary:
+        other_cwd = Path(temporary) / 'other-cwd'
+        other_cwd.mkdir()
         for index, relative in enumerate(templates):
             original = (root / relative).read_text(encoding='utf-8')
-            placeholder = 'REPLACE_WITH_SAME_RANDOM_SECRET_ON_BOTH_SIDES'
-            active = '\n'.join(line for line in original.splitlines() if not line.lstrip().startswith('#'))
-            values = re.findall(r'^[ ]*auth_key:[ ]*(.*?)[ ]*$', active, flags=re.MULTILINE)
-            keys = re.findall(r"(?<![\w])['\"]?auth_key['\"]?\s*:", active)
-            assert values and len(keys) == len(values) and all(value in {placeholder, f'"{placeholder}"', f"'{placeholder}'"} for value in values), f'Unexpected credentials in {relative}'
-            config = Path(temporary) / f'config-{index}.yml'
-            config.write_text(original.replace('REPLACE_WITH_SAME_RANDOM_SECRET_ON_BOTH_SIDES', key),
-                              encoding='utf-8', newline='\n')
-            checked = subprocess.run([str(binary), '--config', str(config), '--check'], capture_output=True, text=True)
-            assert checked.returncode == 0, f'Repository template failed validation: {relative}\n{checked.stderr}'
-    print(f'PASS: {len(templates)} repository YAML templates passed --check')
+            for name, source in template_variants(relative, original):
+                directory = Path(temporary) / f'config-{index}-{name}'
+                directory.mkdir()
+                config = directory / 'config.yml'
+                prepared = prepare_template(source, directory, key, root / 'scripts/fixtures')
+                config.write_text(prepared, encoding='utf-8', newline='\n')
+                checked = subprocess.run([str(binary), '--config', str(config), '--check'], cwd=other_cwd,
+                                         capture_output=True, text=True)
+                assert checked.returncode == 0, f'Repository template failed validation: {relative} ({name})\n{checked.stderr}'
+                variants += 1
+    print(f'PASS: {len(templates)} repository YAML templates / {variants} variants passed --check with temporary key/TLS files')
 
 
 def verify_archive(archive_path, platform_name):
@@ -177,8 +246,9 @@ def verify_archive(archive_path, platform_name):
         record = (ROOT / 'target' / f'{platform_name}-verification.txt').read_text(encoding='utf-8').splitlines()
         assert f'Binary SHA-256: {digest(binary)}' in record, 'Executable differs from native verification record'
         check_readme(binary)
+        check_templates(ROOT, binary)
         smoke(binary)
-    print(f'PASS: extracted {archive_path.name}; exactly one executable, checksum, README and native bidirectional communication verified')
+    print(f'PASS: extracted {archive_path.name}; exactly one executable, checksum, README and native bidirectional WebSocket/WebTransport communication verified')
 
 
 def main():

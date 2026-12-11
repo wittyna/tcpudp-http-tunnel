@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="480" viewBox="0 0 1200 480" role="img" aria-labelledby="title desc">
   <title id="title">TCP / UDP over HTTP — 双方向転送</title>
-  <desc id="desc">クライアントがトンネルを開始し、サーバーが接続を受け入れます。両端で forwards を待ち受け、相手側の targets にアクセスできます。WebSocket を優先し、HTTP/2、HTTP/1.1、HTTPS、多段 Nginx にも対応します。</desc>
+  <desc id="desc">クライアントがトンネルを開始し、サーバーが接続を受け入れます。両端で forwards を待ち受け、相手側の targets にアクセスできます。WebSocket を優先し、WebTransport、HTTP/2、HTTP/1.1 にも対応します。WS と HTTP は Nginx 経由で転送でき、WebTransport は QUIC と UDP の経路を使います。</desc>
   <defs>
     <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
       <stop stop-color="#ffffff"/>
@@ -52,9 +52,10 @@
     <text x="600" y="215" text-anchor="middle" fill="#60778d" font-size="14">クライアントがトンネル接続を開始</text>
     <path d="M340 233H860" fill="none" stroke="#7a8da3" stroke-width="1.5" stroke-dasharray="5 6" marker-end="url(#connection-arrow)"/>
     <path d="M336 310H864" fill="none" stroke="#087f6c" stroke-width="2" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
-    <rect x="372" y="267" width="456" height="86" rx="16" fill="url(#tunnel)" stroke="#9ccfc2"/>
-    <text x="600" y="302" text-anchor="middle" fill="#174d49" font-size="21" font-weight="600">WebSocket · HTTP/2 · HTTP/1.1</text>
-    <text x="600" y="331" text-anchor="middle" fill="#4d706f" font-size="16">HTTP / HTTPS · 多段 Nginx に対応</text>
+    <rect x="372" y="263" width="456" height="96" rx="16" fill="url(#tunnel)" stroke="#9ccfc2"/>
+    <text x="600" y="290" text-anchor="middle" fill="#174d49" font-size="20" font-weight="600">WebSocket · WebTransport</text>
+    <text x="600" y="317" text-anchor="middle" fill="#174d49" font-size="19" font-weight="600">HTTP/2 · HTTP/1.1</text>
+    <text x="600" y="342" text-anchor="middle" fill="#4d706f" font-size="13">WS / HTTP: Nginx · WebTransport: QUIC / UDP</text>
     <text x="600" y="384" text-anchor="middle" fill="#4e687d" font-size="16">TCP 全二重通信 · UDP 要求 / 応答</text>
 
     <path d="M40 423H1160" stroke="#dfe6ed"/>

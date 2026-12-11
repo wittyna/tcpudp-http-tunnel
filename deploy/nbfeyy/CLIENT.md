@@ -6,7 +6,7 @@
 
 ```sh
 mkdir -p config
-curl -fL https://raw.githubusercontent.com/wittyna/tcpudp-http-tunnel/v0.6.3/deploy/nbfeyy/client.yml -o config/client.yml
+curl -fL https://raw.githubusercontent.com/wittyna/tcpudp-http-tunnel/v0.7.0/deploy/nbfeyy/client.yml -o config/client.yml
 ```
 
 将 `config/client.yml` 中的认证密钥设置成与服务器一致，然后执行下面的启动命令。已有部署继续使用自己的配置。Windows 的命令语法见 [PowerShell 指南](../WINDOWS-AMD64.md)，模板使用本页的 nbfeyy 客户端模板。
@@ -18,7 +18,7 @@ curl -fL https://raw.githubusercontent.com/wittyna/tcpudp-http-tunnel/v0.6.3/dep
 ./tcpudp-http-tunnel --config config/client.yml
 ```
 
-入口已设为 `https://nbfeyy.scibooks.net:3001/helloworld`，`tunnel_protocol: auto` 默认优先 WSS，代理不支持升级时回退 HTTP/2、HTTP/1.1。`tunnel_protocol: websocket` 强制使用 WSS，`tunnel_protocol: http2` 或 `tunnel_protocol: http1` 分别强制 HTTP/2 或 HTTP/1.1，均不尝试 WS，也不切换到另一种 HTTP 版本。不要在路径末尾额外添加 `/`。
+入口已设为 `https://nbfeyy.scibooks.net:3001/helloworld`，`tunnel_protocol: auto` 默认优先 WSS，代理不支持升级时会先探测 WebTransport，UDP 不可达或探测超时后再回退 HTTP/2、HTTP/1.1；普通 Nginx HTTP 部署不提供 WebTransport UDP 通路，具体要求见 [部署说明](../WEBTRANSPORT.md)。`tunnel_protocol: websocket` 强制使用 WSS，`tunnel_protocol: http2` 或 `tunnel_protocol: http1` 分别强制 HTTP/2 或 HTTP/1.1，均不尝试 WS，也不切换到另一种 HTTP 版本。不要在路径末尾额外添加 `/`。
 
 | 本地端口 | 服务器目标 |
 | --- | --- |

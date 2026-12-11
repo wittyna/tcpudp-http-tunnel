@@ -6,7 +6,7 @@
 - **Linux / macOS 客户端**：按 [客户端步骤](CLIENT.md) 下载配置并填入服务端使用的密钥。
 - **Windows 客户端**：参照 [PowerShell 指南](../WINDOWS-AMD64.md)，配置使用这里的 [client.yml](client.yml)。
 
-客户端入口为 `https://nbfeyy.scibooks.net:3001/helloworld`，默认优先 WSS，再回退 HTTP/2、HTTP/1.1。
+客户端入口为 `https://nbfeyy.scibooks.net:3001/helloworld`，默认优先 WSS，再探测 WebTransport，UDP 不可达或探测超时后回退 HTTP/2、HTTP/1.1。本模板使用 Nginx TCP/HTTP 通路；WebTransport 的 UDP/TLS 要求见 [部署说明](../WEBTRANSPORT.md)。
 
 | 客户端本地监听 | 服务端目标 |
 | --- | --- |

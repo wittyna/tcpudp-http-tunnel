@@ -20,11 +20,11 @@ WS 模式通过 HTTP/1.1 Upgrade 在每一层建立双向通道；HTTP 回退时
 用 `uname -m` 确认架构：`x86_64` 选择 `linux-amd64`，`aarch64` / `arm64` 选择 `linux-arm64`。上传对应压缩包。以下为新部署，在空目录操作；已有部署保留自己的配置。以 ARM64 为例，amd64 将文件名中的 `arm64` 替换为 `amd64`：
 
 ```sh
-tar -xzf tcpudp-http-tunnel-0.6.3-linux-arm64.tar.gz
+tar -xzf tcpudp-http-tunnel-0.7.0-linux-arm64.tar.gz
 ./tcpudp-http-tunnel --version
 ./tcpudp-http-tunnel --generate-key
 mkdir -p config deploy/nbfeyy
-template_base=https://raw.githubusercontent.com/wittyna/tcpudp-http-tunnel/v0.6.3
+template_base=https://raw.githubusercontent.com/wittyna/tcpudp-http-tunnel/v0.7.0
 curl -fL "$template_base/deploy/nbfeyy/server.yml" -o config/server.yml
 curl -fL "$template_base/deploy/nbfeyy/client.yml" -o config/client.yml
 curl -fL "$template_base/deploy/tcpudp-http-tunnel.service" -o deploy/tcpudp-http-tunnel.service
@@ -168,7 +168,7 @@ instances:
 ./tcpudp-http-tunnel --config config/client.yml
 ```
 
-默认 `tunnel_protocol: auto` 优先 WSS，地址无需修改。不支持升级时自动回退 HTTP；如果希望不允许回退，改为 `tunnel_protocol: websocket`，或使用 `wss://nbfeyy.scibooks.net:3001/helloworld`。通信两端都需要使用本版程序和 YAML 配置。
+默认 `tunnel_protocol: auto` 优先 WSS，地址无需修改。不支持升级时先探测 WebTransport，UDP 不可达或探测超时后再回退 HTTP；此 Nginx 模板仅配置 TCP/HTTP 通路，启用 WebTransport 另见 [部署说明](../WEBTRANSPORT.md)。如果希望不允许回退，改为 `tunnel_protocol: websocket`，或使用 `wss://nbfeyy.scibooks.net:3001/helloworld`。通信两端都需要使用本版程序和 YAML 配置。
 
 这里的地址没有尾部 `/`；`/helloworld/` 与精确匹配的 `/helloworld` 不同。公有可信证书无需 `tls.ca_cert`；若使用私有 CA，配置其证书文件，程序不会跳过证书校验。看到 `authenticated server connected; forward and reverse routes ready` 后，通过以下本地地址访问服务端：
 

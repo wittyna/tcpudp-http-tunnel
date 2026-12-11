@@ -57,6 +57,7 @@ struct Fixture {
     accepted: Arc<AtomicUsize>,
     files: tempfile::TempDir,
     reservations: Vec<std::net::TcpListener>,
+    tunnel_udp_reservation: Option<std::net::UdpSocket>,
     runtime_failures: Arc<Mutex<Vec<String>>>,
 }
 impl Drop for Fixture {
@@ -67,7 +68,16 @@ impl Drop for Fixture {
 impl Fixture {
     async fn new(protocol: Protocol, tls: bool) -> Self {
         let files = tempfile::tempdir().unwrap();
-        let reservations: Vec<_> = (0..5).map(|_| reserve_listener()).collect();
+        // TLS auto mode can also bind UDP for HTTP/3. Reserve both protocols
+        // before creating any target or concurrently running another fixture.
+        let (tunnel, tunnel_udp_reservation) = loop {
+            let tcp = reserve_listener();
+            if let Ok(udp) = std::net::UdpSocket::bind(tcp.local_addr().unwrap()) {
+                break (tcp, Some(udp));
+            }
+        };
+        let mut reservations = vec![tunnel];
+        reservations.extend((0..4).map(|_| reserve_listener()));
         let addresses: Vec<_> = reservations
             .iter()
             .map(|listener| listener.local_addr().unwrap())
@@ -87,6 +97,7 @@ impl Fixture {
             accepted: Arc::new(AtomicUsize::new(0)),
             files,
             reservations,
+            tunnel_udp_reservation,
             runtime_failures: Arc::new(Mutex::new(Vec::new())),
         };
         for (i, prefix) in [(0, b'A'), (1, b'B')] {
@@ -190,6 +201,9 @@ impl Fixture {
         address
     }
     fn release_ports(&mut self, server: bool) {
+        if server {
+            self.tunnel_udp_reservation.take();
+        }
         let config = if server { &self.server } else { &self.client };
         let addresses: HashSet<_> = config
             .listen
@@ -633,30 +647,40 @@ async fn route_mismatch_rejects_registration() {
 }
 #[tokio::test]
 async fn server_restart_closes_old_connections_and_restores_both_directions() {
-    let mut f = Fixture::new(Protocol::Auto, false).await;
-    let server_cancel = f.cancel.child_token();
-    f.start_server(server_cancel.clone());
-    f.start_client();
-    let mut old_forward = f.connected(f.forwards[0], b'A').await;
-    let mut old_reverse = f.connected(f.reverses[0], b'C').await;
-    server_cancel.cancel();
-    assert!(
-        timeout(Duration::from_secs(2), old_forward.read_u8())
-            .await
-            .unwrap()
-            .is_err()
-    );
-    assert!(
-        timeout(Duration::from_secs(2), old_reverse.read_u8())
-            .await
-            .unwrap()
-            .is_err()
-    );
-    sleep(Duration::from_millis(100)).await;
-    f.start_server(f.cancel.clone());
-    check_payload(f.connected(f.forwards[0], b'A').await).await;
-    check_payload(f.connected(f.reverses[0], b'C').await).await;
-    f.stop().await;
+    for transport in [TunnelProtocol::Websocket, TunnelProtocol::Webtransport] {
+        let mut f = Fixture::new(Protocol::Auto, transport == TunnelProtocol::Webtransport).await;
+        f.server.tunnel_protocol = transport;
+        f.client.tunnel_protocol = transport;
+        let mut server_cancel = f.cancel.child_token();
+        f.start_server(server_cancel.clone());
+        f.start_client();
+        for _ in 0..3 {
+            let mut old_forward = f.connected(f.forwards[0], b'A').await;
+            let mut old_reverse = f.connected(f.reverses[0], b'C').await;
+            server_cancel.cancel();
+            // Only the server is cancelled: collect its completion before reusing
+            // its port. Echo targets and the reconnecting client remain running.
+            timeout(Duration::from_secs(3), f.tasks.join_next())
+                .await
+                .unwrap()
+                .unwrap()
+                .unwrap()
+                .unwrap();
+            for old in [&mut old_forward, &mut old_reverse] {
+                assert!(
+                    timeout(Duration::from_secs(2), old.read_u8())
+                        .await
+                        .unwrap()
+                        .is_err()
+                );
+            }
+            server_cancel = f.cancel.child_token();
+            f.start_server(server_cancel.clone());
+            check_payload(f.connected(f.forwards[1], b'B').await).await;
+            check_payload(f.connected(f.reverses[1], b'D').await).await;
+        }
+        f.stop().await;
+    }
 }
 #[tokio::test]
 async fn second_client_cannot_replace_an_authenticated_client() {
@@ -1002,6 +1026,32 @@ async fn websocket_physical_limit_covers_forward_and_handed_off_reverse_streams(
         drop(active);
         // A new stream must be accepted after the old one is dropped.
         check_payload(f.connected(f.forwards[0], b'A').await).await;
+        f.stop().await;
+    }
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn webtransport_bidirectional_concurrent_half_close() {
+    for auto in [false, true] {
+        let mut f = Fixture::new(Protocol::Auto, true).await;
+        f.server.tunnel_protocol = TunnelProtocol::Webtransport;
+        f.client.tunnel_protocol = if auto {
+            TunnelProtocol::Auto
+        } else {
+            TunnelProtocol::Webtransport
+        };
+        f.start();
+        let mut tasks = JoinSet::new();
+        for i in 0..32 {
+            let index = i % 2;
+            let forward = f.connected(f.forwards[index], b'A' + index as u8).await;
+            let reverse = f.connected(f.reverses[index], b'C' + index as u8).await;
+            tasks.spawn(check_payload(forward));
+            tasks.spawn(check_payload(reverse));
+        }
+        while let Some(result) = tasks.join_next().await {
+            result.unwrap();
+        }
         f.stop().await;
     }
 }

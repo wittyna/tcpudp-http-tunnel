@@ -10,14 +10,14 @@ Rust 製。1 つの実行ファイルで、複数のクライアントとサー�
 
 <p align="center">
   <a href="docs/assets/tunnel-overview.ja.svg">
-    <img src="docs/assets/tunnel-overview.ja.svg" width="100%" alt="双方向転送：クライアントがトンネルを開始し、両端が WebSocket、HTTP/2、HTTP/1.1 経由で相手側の TCP/UDP サービスにアクセスします。">
+    <img src="docs/assets/tunnel-overview.ja.svg" width="100%" alt="双方向転送：クライアントがトンネルを開始し、両端が WebSocket、WebTransport、HTTP/2、HTTP/1.1 経由で相手側の TCP/UDP サービスにアクセスします。">
   </a>
 </p>
 
 | 機能 | 対応内容 |
 | --- | --- |
 | 双方向転送 | 複数の TCP / UDP ポート。TCP の全二重通信とハーフクローズ、UDP のデータグラム境界と応答を維持 |
-| プロトコルの自動選択 | **WS / WSS** を優先し、利用できない場合は HTTP/2、HTTP/1.1 にフォールバック |
+| プロトコルの自動選択 | **WS / WSS** → WebTransport（HTTPS）→ HTTP/2 → HTTP/1.1 |
 | プロキシと認証 | HTTPS、共有鍵認証、Nginx / Ingress、多段プロキシでのパス書き換え |
 | 単一プロセスで管理 | YAML 設定、複数の役割、ハートビート、再接続、手動リロード |
 
@@ -94,11 +94,13 @@ ssh -p 10022 your-user@127.0.0.1
 
 - **`mode`** はトンネルを開始する側だけを決めます。`client` が接続し、`server` が受け入れます。
 - **`forwards`** は自分側で待ち受けます。`target` には**相手側**の `targets` の名前を指定します。**`targets`** は相手側からのアクセスを許可する自分側のサービスです。どちらの役割でも両方を設定できます。
-- **既定は TCP、UDP は明示指定**：対応する `forwards` と `targets` の両方に `protocol: udp` を追加します。UDP も TCP ベースのトンネルで運ばれます。
+- **既定は TCP、UDP は明示指定**：対応する `forwards` と `targets` の両方に `protocol: udp` を追加します。WebTransport は UDP データグラムをネイティブに転送でき、他のモードでは信頼性のあるストリームを使います。
 - **`instances` には複数のインスタンスを指定可能**で、両方の役割を同時に実行できます。各サーバーインスタンスが受け入れるアクティブなクライアントは 1 つです。複数のクライアントには複数のサーバーインスタンスを用意してください。
 - **鍵の指定はどちらか一方**：`auth_key_file` または `auth_key` を指定します。ファイルパスは YAML ファイルのあるディレクトリを基準とし、両端で同じ鍵を使います。
 
-`tunnel_protocol` の既定値は `auto` です。固定する場合は `websocket`、`http2`、`http1` を指定します。クライアントの URL にはパスを含められます。プロキシで書き換えた後のパスが、サーバーの `path`（既定：`/tunnel`）と一致する必要があります。
+`tunnel_protocol` の既定値は `auto` です。固定する場合は `websocket`、`webtransport`、`http2`、`http1` を指定します。クライアントの URL にはパスを含められます。プロキシで書き換えた後のパスが、サーバーの `path`（既定：`/tunnel`）と一致する必要があります。
+
+**WebTransport** を使う場合は、両端で `tunnel_protocol: webtransport` を指定し、クライアントには `https://` URL を設定します。サーバー側で TLS を設定し、対応する UDP ポートを開放してください。通常の Nginx HTTP リバースプロキシでは直接転送できません。詳しくは [WebTransport のデプロイ](deploy/WEBTRANSPORT.md) を参照してください。既定の `auto` は引き続き WebSocket を優先します。WebTransport の探測がタイムアウトした場合はフォールバックしますが、明示的な拒否や認証・TLS エラーでは停止します。
 
 ## 設定のリロード
 
@@ -122,9 +124,11 @@ Windows では、プログラムを実行しているコンソールで **Ctrl+B
 | --- | --- |
 | 両端を個別に設定 | [サーバー](config/server.yml) · [クライアント](config/client.yml) |
 | 複数インスタンスやパラメーターの調整 | [同時実行](config/multi.yml) · [全設定（TLS を含む）](config/full.yml) |
+| WebTransport を有効化 | [デプロイと制限](deploy/WEBTRANSPORT.md) · [サーバー](config/webtransport-server.yml) · [クライアント](config/webtransport-client.yml) |
 | UDP を転送 | [UDP の設定と制限](deploy/UDP.md) |
 | Linux で常駐実行 | [デプロイと systemd](deploy/LINUX.md) |
 | Windows で実行 | [PowerShell での起動とリロード](deploy/WINDOWS-AMD64.md) |
+| 性能の測定結果を確認 | [WebTransport の性能と制限](docs/WEBTRANSPORT-PERFORMANCE.md) |
 | ソースからビルド | [ビルド手順](docs/BUILDING.md) |
 | リバースプロキシを使用 | [多段 Nginx](deploy/nginx-chain.conf) · [Ingress](deploy/ingress-nginx.yaml) |
 | `/helloworld` 経由で 22 / 3000 / 3306 にアクセス | [デプロイ例](deploy/nbfeyy/DEPLOY.md) |

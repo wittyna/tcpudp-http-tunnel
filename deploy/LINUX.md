@@ -17,8 +17,8 @@ chmod +x tcpudp-http-tunnel
 ./tcpudp-http-tunnel --version
 ./tcpudp-http-tunnel --generate-key
 mkdir -p config
-curl -fL https://raw.githubusercontent.com/wittyna/tcpudp-http-tunnel/v0.6.3/config/server.yml -o config/server.yml
-curl -fL https://raw.githubusercontent.com/wittyna/tcpudp-http-tunnel/v0.6.3/config/client.yml -o config/client.yml
+curl -fL https://raw.githubusercontent.com/wittyna/tcpudp-http-tunnel/v0.7.0/config/server.yml -o config/server.yml
+curl -fL https://raw.githubusercontent.com/wittyna/tcpudp-http-tunnel/v0.7.0/config/client.yml -o config/client.yml
 ```
 
 将生成的密钥填入 `config/server.yml` 的 `auth_key`，客户端配置同一个密钥。不要保留示例占位符。编辑 `listen`、`targets`、`forwards`，使 `forwards[].target` 与另一端 `targets` 名称和业务协议对应。建议配置文件权限设为 `600`。
@@ -36,7 +36,7 @@ chmod 600 config/server.yml
 以下命令使用 root 权限，在解压目录执行。先按上文编辑好配置。示例适用于提供 `useradd` 和 systemd 的发行版；已有同名服务用户时跳过创建。
 
 ```sh
-curl -fL https://raw.githubusercontent.com/wittyna/tcpudp-http-tunnel/v0.6.3/deploy/tcpudp-http-tunnel.service -o tcpudp-http-tunnel.service
+curl -fL https://raw.githubusercontent.com/wittyna/tcpudp-http-tunnel/v0.7.0/deploy/tcpudp-http-tunnel.service -o tcpudp-http-tunnel.service
 sudo useradd --system --user-group --no-create-home --shell /usr/sbin/nologin tcpudp-http-tunnel
 sudo install -d -m 755 /opt/tcpudp-http-tunnel
 sudo install -d -o root -g tcpudp-http-tunnel -m 750 /etc/tcpudp-http-tunnel
@@ -64,6 +64,8 @@ sudo journalctl -u tcpudp-http-tunnel -f
 完整参数见 [`config/full.yml`](../config/full.yml)，路由关系见 [README.md](../README.md)。这些文档与模板位于仓库，构建和验证记录保留在 GitHub Actions。
 
 同一程序还支持 UDP 业务转发。配置见 `deploy/UDP.md`；已有 TCP 规则省略业务 `protocol` 时继续按 TCP 工作。
+
+使用 WebTransport 时，本程序直接处理 TLS 和 QUIC，需要开放对应 UDP 端口；普通 Nginx HTTP 反代无法直接承载它。TLS `auto` 服务端会在同一端口号同时绑定 TCP 与 UDP，显式 `webtransport` 仅绑定 UDP。配置示例和代理要求见 [WebTransport 部署](WEBTRANSPORT.md)。
 
 同一进程多角色示例见 `config/multi.yml`，将需要的实例合并到 `/etc/tcpudp-http-tunnel/config.yml` 的 `instances` 后，只运行这一个 systemd 服务。systemd 的配置路径需与实际 YAML 文件一致。
 

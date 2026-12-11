@@ -4,7 +4,7 @@ use crate::{
     client::{Client, ClientConfig},
     config::{Config, Mode, Network, validate_auth_key},
     server::{self, ServerConfig},
-    tls, udp, wire,
+    tls, udp, webtransport, wire,
 };
 use anyhow::{Context, Result, bail, ensure};
 use ring::digest::{Context as Digest, SHA256};
@@ -89,6 +89,14 @@ enum Event {
     Open { id: String, route: String },
     OpenUdp { id: String, route: String },
     Rejected { id: String },
+}
+fn reject_reverse(sender: &mpsc::Sender<Event>, id: String) -> Result<()> {
+    // A saturated queue must not disconnect established sessions. The server's
+    // setup deadline and PendingGuard clean up requests without a rejection.
+    match sender.try_send(Event::Rejected { id }) {
+        Ok(()) | Err(mpsc::error::TrySendError::Full(_)) => Ok(()),
+        Err(mpsc::error::TrySendError::Closed(_)) => bail!("control connection closed"),
+    }
 }
 #[derive(Clone)]
 struct Session {
@@ -184,7 +192,12 @@ impl SocketPool {
         let mut udp = HashSet::new();
         for config in configs {
             if let Some(address) = config.listen {
-                tcp.insert(address);
+                if config.uses_http() {
+                    tcp.insert(address);
+                }
+                if config.uses_webtransport() {
+                    udp.insert(address);
+                }
             }
             for listener in &config.listeners {
                 match listener.protocol {
@@ -204,7 +217,7 @@ impl SocketPool {
 
 #[derive(Clone)]
 pub(crate) enum TransportTemplate {
-    Server(ServerConfig),
+    Server(Box<ServerConfig>),
     Client(Client),
 }
 
@@ -312,7 +325,11 @@ impl ResourceSnapshot {
 }
 
 enum PreparedRole {
-    Server(TcpListener, ServerConfig),
+    Server(
+        Option<TcpListener>,
+        Option<std::net::UdpSocket>,
+        Box<ServerConfig>,
+    ),
     Client(Client),
 }
 /// All fallible local startup work completes here, before a reload commits.
@@ -342,7 +359,12 @@ impl Prepared {
         // Library callers also get the same duplicate-listen protection as the CLI.
         let mut addresses = HashSet::new();
         if let Some(address) = config.listen {
-            addresses.insert((Network::Tcp, address));
+            if config.uses_http() {
+                addresses.insert((Network::Tcp, address));
+            }
+            if config.uses_webtransport() {
+                addresses.insert((Network::Udp, address));
+            }
         }
         for listener in &config.listeners {
             ensure!(
@@ -372,7 +394,17 @@ impl Prepared {
         let config = Arc::new(config);
         let role = match template {
             TransportTemplate::Server(http) => {
-                PreparedRole::Server(sockets.tcp(config.listen.unwrap()).await?, http)
+                let tcp = if config.uses_http() {
+                    Some(sockets.tcp(config.listen.unwrap()).await?)
+                } else {
+                    None
+                };
+                let quic = if config.uses_webtransport() {
+                    Some(sockets.udp(config.listen.unwrap()).await?.into_std()?)
+                } else {
+                    None
+                };
+                PreparedRole::Server(tcp, quic, http)
             }
             TransportTemplate::Client(client) => PreparedRole::Client(client.fresh()),
         };
@@ -397,7 +429,7 @@ impl Prepared {
     }
     pub(crate) fn template(&self) -> TransportTemplate {
         match &self.role {
-            PreparedRole::Server(_, http) => TransportTemplate::Server(http.clone()),
+            PreparedRole::Server(_, _, http) => TransportTemplate::Server(http.clone()),
             PreparedRole::Client(client) => TransportTemplate::Client(client.fresh()),
         }
     }
@@ -415,8 +447,17 @@ impl Prepared {
             }
         }
         match self.role {
-            PreparedRole::Server(listener, http) => {
-                run_server(self.config, shutdown, listener, http, self.tcp, self.udp).await
+            PreparedRole::Server(listener, quic, http) => {
+                run_server(
+                    self.config,
+                    shutdown,
+                    listener,
+                    quic,
+                    *http,
+                    self.tcp,
+                    self.udp,
+                )
+                .await
             }
             PreparedRole::Client(client) => {
                 run_client(self.config, shutdown, client, self.tcp, self.udp).await
@@ -486,9 +527,9 @@ pub(crate) fn transport_template(
     config.validate()?;
     validate_auth_key(&config.auth_key)?;
     match config.mode {
-        Mode::Server => Ok(TransportTemplate::Server(server_transport(
+        Mode::Server => Ok(TransportTemplate::Server(Box::new(server_transport(
             config, snapshot,
-        )?)),
+        )?))),
         Mode::Client => Ok(TransportTemplate::Client(client_transport(
             config, snapshot,
         )?)),
@@ -504,6 +545,7 @@ fn server_transport(config: &Config, snapshot: &ResourceSnapshot) -> Result<Serv
     http.connect_timeout = config.connect_timeout();
     http.tuning = config.tuning.clone();
     http.max_tunnels = config.max_connections + 1;
+    http.udp_queue_capacity = config.udp_queue_capacity;
     http.max_connections = config.max_http_connections;
     if config.tls_cert.is_some() {
         http.tls = Some(tls::server_config_from_pem(
@@ -518,12 +560,19 @@ fn server_transport(config: &Config, snapshot: &ResourceSnapshot) -> Result<Serv
             config.tunnel_protocol.http_protocol(),
         )?);
     }
+    if config.uses_webtransport() {
+        http.quic = Some(webtransport::server_config(
+            http.tls.as_ref().context("WebTransport requires TLS")?,
+            config,
+        )?);
+    }
     Ok(http)
 }
 async fn run_server(
     config: Arc<Config>,
     shutdown: CancellationToken,
-    listener: TcpListener,
+    listener: Option<TcpListener>,
+    quic: Option<std::net::UdpSocket>,
     mut http: ServerConfig,
     bound: Vec<(TcpListener, String)>,
     udp_bound: Vec<(UdpSocket, String)>,
@@ -539,8 +588,18 @@ async fn run_server(
     http.application = Some(Arc::new(move |io| {
         Box::pin(handle_server(io, application_state.clone()))
     }));
+    // Both listeners belong to one instance: switching transports must not
+    // multiply its physical connection or unauthenticated stream allowance.
+    http.connection_permits = Some(Arc::new(Semaphore::new(http.max_connections)));
+    http.tunnel_permits = Some(Arc::new(Semaphore::new(http.max_tunnels)));
     let mut workers = JoinSet::new();
-    workers.spawn(server::serve(listener, http, shutdown.clone()).in_current_span());
+    if let Some(socket) = quic {
+        workers
+            .spawn(webtransport::serve(socket, http.clone(), shutdown.clone()).in_current_span());
+    }
+    if let Some(listener) = listener {
+        workers.spawn(server::serve(listener, http, shutdown.clone()).in_current_span());
+    }
     for (listener, route) in bound {
         let state = state.clone();
         let cancel = shutdown.clone();
@@ -847,6 +906,10 @@ fn client_transport(config: &Config, snapshot: &ResourceSnapshot) -> Result<Clie
     transport.tuning = config.tuning.clone();
     transport.h2_connections = config.h2_connections;
     transport.routing_key = Some(wire::routing_key(&config.auth_key));
+    transport.max_connections = config.max_connections;
+    transport.heartbeat = config.heartbeat();
+    transport.peer_timeout = config.peer_timeout();
+    transport.udp_queue_capacity = config.udp_queue_capacity;
     let tls = tls::client_config_from_pem(snapshot.ca.as_deref(), transport.protocol)?;
     Client::new_with_tls(transport, tls)
 }
@@ -959,7 +1022,7 @@ async fn run_client(
                         _ => bail!("unexpected control event from server"),
                     };
                     let Ok(permit) = permits.clone().try_acquire_owned() else {
-                        sender.try_send(Event::Rejected { id: request_id }).context("control event queue full")?;
+                        reject_reverse(&sender, request_id)?;
                         return Ok(());
                     };
                     let client = client.clone();
@@ -980,7 +1043,7 @@ async fn run_client(
                             Ok((io, LocalEndpoint::Tcp(tcp))) => wire::relay(io, tcp, &config).await,
                             Ok((io, LocalEndpoint::Udp(udp))) => udp::relay(io, udp, &config).await,
                             Err(error) => {
-                                let _ = sender.try_send(Event::Rejected { id: request_id });
+                                let _ = reject_reverse(&sender, request_id);
                                 Err(error)
                             }
                         }
@@ -993,6 +1056,7 @@ async fn run_client(
                 result = attempt => result,
             };
             active_tx.send_replace(None);
+            client.reset_webtransport();
             if let Err(error) = result { warn!(error = %format!("{error:#}"), "control disconnected; reconnecting"); }
             if started.elapsed() >= config.peer_timeout() { delay_ms = config.reconnect_min_ms; }
             // Bounded jitter keeps multiple deployments from reconnecting in lockstep.
@@ -1014,6 +1078,112 @@ mod tests {
     use super::*;
 
     const TEST_KEY: &str = "resource-key-private-0123456789abcdef";
+
+    #[tokio::test]
+    async fn saturated_rejections_preserve_control_and_existing_relay() {
+        use tokio::io::{AsyncReadExt, AsyncWriteExt};
+
+        timeout(Duration::from_secs(5), async {
+            let config = Arc::new(
+                Config::parse(&format!(
+                    "mode: server\nauth_key: '{TEST_KEY}'\nlisten: '127.0.0.1:8080'\n"
+                ))
+                .unwrap(),
+            );
+            // Keep the control writer blocked while the reader receives more
+            // reverse requests than its bounded rejection queue can hold.
+            let (io, peer) = tokio::io::duplex(1);
+            let (mut peer_read, mut peer_write) = tokio::io::split(peer);
+            let (sender, receiver) = mpsc::channel(256);
+            let queued = sender.clone();
+            let exhausted = Arc::new(Semaphore::new(0));
+            let (processed, mut observed) = watch::channel(0usize);
+            let session = CancellationToken::new();
+            let control_task = tokio::spawn({
+                let config = config.clone();
+                let session = session.clone();
+                async move {
+                    let _guard = session.drop_guard();
+                    let mut count = 0;
+                    control(io, receiver, &config, move |event| {
+                        let Event::Open { id, .. } = event else {
+                            bail!("unexpected test control event");
+                        };
+                        assert!(exhausted.clone().try_acquire_owned().is_err());
+                        reject_reverse(&sender, id)?;
+                        count += 1;
+                        processed.send_replace(count);
+                        Ok(())
+                    })
+                    .await
+                }
+            });
+            let (data, mut remote) = tokio::io::duplex(1024);
+            let (tcp, mut application) = tokio::io::duplex(1024);
+            let relay = tokio::spawn({
+                let config = config.clone();
+                let session = session.clone();
+                async move {
+                    tokio::select! {
+                        _ = session.cancelled() => bail!("existing relay was cancelled"),
+                        result = wire::relay(data, tcp, &config) => result,
+                    }
+                }
+            });
+            for id in 0..300 {
+                wire::send_message(
+                    &mut peer_write,
+                    &Event::Open {
+                        id: id.to_string(),
+                        route: "busy".into(),
+                    },
+                )
+                .await
+                .unwrap();
+            }
+            observed.wait_for(|count| *count == 300).await.unwrap();
+            assert_eq!(queued.capacity(), 0, "rejection queue must be full");
+            assert!(!session.is_cancelled());
+            assert!(!control_task.is_finished());
+
+            wire::write_frame(&mut remote, wire::DATA, b"still connected")
+                .await
+                .unwrap();
+            let mut received = [0; 15];
+            application.read_exact(&mut received).await.unwrap();
+            assert_eq!(&received, b"still connected");
+            application.write_all(b"reply").await.unwrap();
+            let mut payload = Vec::new();
+            assert_eq!(
+                wire::read_frame(&mut remote, &mut payload).await.unwrap(),
+                wire::DATA
+            );
+            assert_eq!(payload, b"reply");
+
+            // Clearing backpressure resumes the same control connection.
+            let mut rejected = 0;
+            while rejected < 256 {
+                if wire::read_frame(&mut peer_read, &mut payload)
+                    .await
+                    .unwrap()
+                    == wire::MESSAGE
+                {
+                    assert!(matches!(
+                        serde_json::from_slice::<Event>(&payload).unwrap(),
+                        Event::Rejected { .. }
+                    ));
+                    rejected += 1;
+                }
+            }
+            assert!(!session.is_cancelled());
+            assert!(!control_task.is_finished());
+            control_task.abort();
+            let _ = control_task.await;
+            assert!(relay.await.unwrap().is_err());
+        })
+        .await
+        .unwrap();
+    }
 
     #[test]
     fn key_file_limits_single_line_and_redacted_errors() {

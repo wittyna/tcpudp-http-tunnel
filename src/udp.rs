@@ -17,7 +17,7 @@ use std::{
     time::Duration,
 };
 use tokio::{
-    io::{AsyncRead, AsyncWrite, AsyncWriteExt},
+    io::AsyncWriteExt,
     net::{UdpSocket, lookup_host},
     sync::mpsc,
     task::JoinSet,
@@ -149,10 +149,15 @@ where
     }
 }
 
-pub(crate) async fn relay<S>(io: S, endpoint: Endpoint, config: &Config) -> Result<()>
-where
-    S: AsyncRead + AsyncWrite + Unpin,
-{
+pub(crate) async fn relay(
+    mut io: crate::BoxTransport,
+    endpoint: Endpoint,
+    config: &Config,
+) -> Result<()> {
+    let mut datagrams = crate::webtransport::take_datagrams(&mut io);
+    let mut datagram_receiver = datagrams
+        .as_mut()
+        .map(|d| std::mem::replace(&mut d.receiver, mpsc::channel(1).1));
     let Endpoint {
         socket,
         peer,
@@ -199,10 +204,16 @@ where
                     (wire::DATAGRAM, len)
                 }
             };
+            if kind == wire::DATAGRAM
+                && let Some(datagrams) = &datagrams
+                && datagrams.send(&packet[5..5 + len])?
+            {
+                continue;
+            }
             packet[0] = kind;
             packet[1..5].copy_from_slice(&(len as u32).to_be_bytes());
             let mut used = 5 + len;
-            if kind == wire::DATAGRAM {
+            if kind == wire::DATAGRAM && datagrams.is_none() {
                 for _ in 1..16 {
                     if used >= 65_536 {
                         break;
@@ -263,6 +274,25 @@ where
             }
         }
     };
+    let datagram_download = async {
+        let Some(receiver) = &mut datagram_receiver else {
+            return std::future::pending::<Result<()>>().await;
+        };
+        while let Some(data) = receiver.recv().await {
+            let sent = timeout(config.peer_timeout(), async {
+                if let Some(peer) = peer {
+                    socket.send_to(&data, peer).await
+                } else {
+                    socket.send(&data).await
+                }
+            })
+            .await
+            .context("UDP socket write stalled")??;
+            ensure!(sent == data.len(), "partial UDP datagram send");
+            touch();
+        }
+        Ok(())
+    };
     let expire = async {
         let idle = Duration::from_secs(config.udp_idle_timeout_secs);
         loop {
@@ -279,6 +309,7 @@ where
     tokio::select! {
         result = upload => result,
         result = download => result,
+        result = datagram_download => result,
         _ = expire => Ok(()),
     }
 }

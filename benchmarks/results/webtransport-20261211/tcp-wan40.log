@@ -1,0 +1,14 @@
+tcp-wan40 https2 rtt=40 rate=100 repeat=0 cold_ready: p50=136.589ms p95=136.589ms 0.0Mbps CPU=0.00 cores RSS=0.0MiB
+tcp-wan40 https2 rtt=40 rate=100 repeat=0 rtt_64b: p50=45.279ms p95=47.246ms 0.0Mbps CPU=0.00 cores RSS=0.0MiB
+tcp-wan40 https2 rtt=40 rate=100 repeat=0 rtt_16k: p50=48.386ms p95=78.692ms 0.0Mbps CPU=0.00 cores RSS=0.0MiB
+tcp-wan40 https2 rtt=40 rate=100 repeat=0 warm_ready: p50=134.753ms p95=137.218ms 0.0Mbps CPU=0.00 cores RSS=0.0MiB
+tcp-wan40 https2 rtt=40 rate=100 repeat=0 download: p50=0.000ms p95=0.000ms 90.0Mbps CPU=0.44 cores RSS=36.1MiB
+tcp-wan40 https2 rtt=40 rate=100 repeat=0 mixed: p50=401.506ms p95=618.044ms 94.4Mbps CPU=0.43 cores RSS=40.9MiB
+tcp-wan40 https2 rtt=40 rate=100 repeat=0 slowreader: p50=45.397ms p95=135.284ms 0.0Mbps CPU=0.00 cores RSS=47.2MiB
+tcp-wan40 https2 rtt=40 rate=100 repeat=1 cold_ready: p50=135.920ms p95=135.920ms 0.0Mbps CPU=0.00 cores RSS=0.0MiB
+tcp-wan40 https2 rtt=40 rate=100 repeat=1 rtt_64b: p50=44.788ms p95=49.239ms 0.0Mbps CPU=0.00 cores RSS=0.0MiB
+tcp-wan40 https2 rtt=40 rate=100 repeat=1 rtt_16k: p50=47.730ms p95=79.014ms 0.0Mbps CPU=0.00 cores RSS=0.0MiB
+tcp-wan40 https2 rtt=40 rate=100 repeat=1 warm_ready: p50=136.892ms p95=139.496ms 0.0Mbps CPU=0.00 cores RSS=0.0MiB
+tcp-wan40 https2 rtt=40 rate=100 repeat=1 download: p50=0.000ms p95=0.000ms 89.6Mbps CPU=0.43 cores RSS=39.5MiB
+tcp-wan40 https2 rtt=40 rate=100 repeat=1 mixed: p50=278.104ms p95=626.985ms 94.2Mbps CPU=0.43 cores RSS=45.5MiB
+tcp-wan40 https2 rtt=40 rate=100 repeat=1 slowreader: p50=44.923ms p95=130.139ms 0.0Mbps CPU=0.00 cores RSS=51.0MiB

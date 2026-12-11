@@ -10,14 +10,14 @@
 
 <p align="center">
   <a href="docs/assets/tunnel-overview.svg">
-    <img src="docs/assets/tunnel-overview.svg" width="100%" alt="双向转发架构：客户端主动建立隧道，双方通过 WebSocket、HTTP/2 或 HTTP/1.1 访问对端的 TCP/UDP 服务。">
+    <img src="docs/assets/tunnel-overview.svg" width="100%" alt="双向转发架构：客户端主动建立隧道，双方通过 WebSocket、WebTransport、HTTP/2 或 HTTP/1.1 访问对端的 TCP/UDP 服务。">
   </a>
 </p>
 
 | 能力 | 支持 |
 | --- | --- |
 | 双向转发 | 多端口 TCP / UDP；TCP 全双工与半关闭，UDP 保留报文边界与回复 |
-| 自动选协议 | 优先 **WS / WSS**，不支持时回退 HTTP/2、HTTP/1.1 |
+| 自动选协议 | **WS / WSS** → WebTransport（HTTPS）→ HTTP/2 → HTTP/1.1 |
 | 代理与认证 | HTTPS、共享密钥认证、Nginx / Ingress、多层路径改写 |
 | 单进程管理 | YAML 配置、多角色实例、心跳重连、命令热加载 |
 
@@ -94,11 +94,13 @@ ssh -p 10022 your-user@127.0.0.1
 
 - **`mode`** 只决定谁建立隧道：`client` 主动连接，`server` 接受连接。
 - **`forwards`** 在本端监听，`target` 引用**对端** `targets` 的名称；**`targets`** 声明本端允许对方访问的服务。两种角色都能同时配置两者。
-- **TCP 默认，UDP 显式指定**：在对应的 `forwards` 和 `targets` 条目都加 `protocol: udp`。UDP 仍通过基于 TCP 的隧道传输。
+- **TCP 默认，UDP 显式指定**：在对应的 `forwards` 和 `targets` 条目都加 `protocol: udp`。WebTransport 可原生传输 UDP 数据报，其他模式通过可靠流承载。
 - **`instances` 可添加多个实例**，混合运行两种角色。每个服务端实例接受一个活跃客户端；多个客户端使用多个服务端实例。
 - **密钥二选一**：`auth_key_file` 或 `auth_key`。文件路径相对 YAML 所在目录；两端的密钥必须相同。
 
-`tunnel_protocol` 默认为 `auto`，也可设为 `websocket`、`http2` 或 `http1` 固定协议。客户端 URL 支持路径；经过代理改写后，需匹配服务端 `path`（默认 `/tunnel`）。
+`tunnel_protocol` 默认为 `auto`，也可设为 `websocket`、`webtransport`、`http2` 或 `http1` 固定协议。客户端 URL 支持路径；经过代理改写后，需匹配服务端 `path`（默认 `/tunnel`）。
+
+使用 **WebTransport** 时，两端指定 `tunnel_protocol: webtransport`，客户端使用 `https://`，服务端直接配置 TLS 并开放对应 UDP 端口。普通 Nginx HTTP 反代不能直接转发它；参见 [WebTransport 部署](deploy/WEBTRANSPORT.md)。默认 `auto` 仍优先 WebSocket；WebTransport 探测超时可回退，明确拒绝或认证/TLS 错误会停止回退。
 
 ## 更新配置
 
@@ -120,9 +122,11 @@ Windows 在运行程序的控制台按 **Ctrl+Break** 重载，按 **Ctrl+C** �
 | --- | --- |
 | 分别配置两端 | [服务端](config/server.yml) · [客户端](config/client.yml) |
 | 配置多实例或调整参数 | [混合运行](config/multi.yml) · [完整配置（含 TLS）](config/full.yml) |
+| 启用 WebTransport | [部署与限制](deploy/WEBTRANSPORT.md) · [服务端](config/webtransport-server.yml) · [客户端](config/webtransport-client.yml) |
 | 转发 UDP | [UDP 配置与限制](deploy/UDP.md) |
 | Linux 常驻运行 | [部署与 systemd](deploy/LINUX.md) |
 | Windows 运行 | [PowerShell 启动与重载](deploy/WINDOWS-AMD64.md) |
+| 查看性能实测 | [WebTransport 性能与限制](docs/WEBTRANSPORT-PERFORMANCE.md) |
 | 自行编译 | [源码构建](docs/BUILDING.md) |
 | 经过反向代理 | [多层 Nginx](deploy/nginx-chain.conf) · [Ingress](deploy/ingress-nginx.yaml) |
 | 使用 `/helloworld` 入口访问 22 / 3000 / 3306 | [部署示例](deploy/nbfeyy/DEPLOY.md) |

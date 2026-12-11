@@ -10,14 +10,14 @@ Escrito en Rust. Un único ejecutable permite ejecutar varias instancias de clie
 
 <p align="center">
   <a href="docs/assets/tunnel-overview.es.svg">
-    <img src="docs/assets/tunnel-overview.es.svg" width="100%" alt="Reenvío bidireccional: el cliente abre el túnel y ambos extremos acceden a servicios TCP/UDP del otro extremo mediante WebSocket, HTTP/2 o HTTP/1.1.">
+    <img src="docs/assets/tunnel-overview.es.svg" width="100%" alt="Reenvío bidireccional: el cliente abre el túnel y ambos extremos acceden a servicios TCP/UDP del otro extremo mediante WebSocket, WebTransport, HTTP/2 o HTTP/1.1.">
   </a>
 </p>
 
 | Función | Compatibilidad |
 | --- | --- |
 | Reenvío bidireccional | Varios puertos TCP / UDP; TCP con dúplex completo y cierre parcial; conserva los límites de datagrama y las respuestas UDP |
-| Selección automática del protocolo | Prioriza **WS / WSS** y, si no está disponible, recurre a HTTP/2 y HTTP/1.1 |
+| Selección automática del protocolo | **WS / WSS** → WebTransport (HTTPS) → HTTP/2 → HTTP/1.1 |
 | Proxies y autenticación | HTTPS, claves compartidas, Nginx / Ingress y reescritura de rutas a través de varios proxies |
 | Un solo proceso | Configuración YAML, varios roles, latidos de mantenimiento, reconexión y recarga manual |
 
@@ -94,11 +94,13 @@ Para usar dos máquinas, coloca cada instancia en la configuración de su máqui
 
 - **`mode`** solo determina quién abre el túnel: `client` inicia la conexión y `server` la acepta.
 - **`forwards`** escucha localmente; su `target` hace referencia a un nombre de `targets` del **otro extremo**. **`targets`** declara los servicios locales a los que puede acceder el otro extremo. Ambos roles admiten los dos campos.
-- **TCP es el valor predeterminado; UDP se indica expresamente**: añade `protocol: udp` a las entradas correspondientes de `forwards` y `targets`. UDP también viaja por un túnel basado en TCP.
+- **TCP es el valor predeterminado; UDP se indica expresamente**: añade `protocol: udp` a las entradas correspondientes de `forwards` y `targets`. WebTransport puede transportar datagramas UDP nativos; los demás modos usan flujos fiables.
 - **`instances` admite varias instancias** de ambos roles en un solo proceso. Cada instancia de servidor acepta un cliente activo; para varios clientes, utiliza varias instancias de servidor.
 - **Elige una sola opción para la clave**: `auth_key_file` o `auth_key`. Las rutas de archivo son relativas al directorio del YAML. Ambos extremos deben utilizar la misma clave.
 
-`tunnel_protocol` usa `auto` de forma predeterminada. Para fijar un protocolo, selecciona `websocket`, `http2` o `http1`. La URL del cliente puede incluir una ruta; después de la reescritura del proxy, debe coincidir con `path` del servidor (por defecto, `/tunnel`).
+`tunnel_protocol` usa `auto` de forma predeterminada. Para fijar un protocolo, selecciona `websocket`, `webtransport`, `http2` o `http1`. La URL del cliente puede incluir una ruta; después de la reescritura del proxy, debe coincidir con `path` del servidor (por defecto, `/tunnel`).
+
+Para usar **WebTransport**, configura `tunnel_protocol: webtransport` en ambos extremos, usa una URL `https://` en el cliente y configura TLS y un puerto UDP abierto en el servidor. Un proxy HTTP convencional de Nginx no puede reenviarlo directamente; consulta el [despliegue de WebTransport](deploy/WEBTRANSPORT.md). El modo predeterminado `auto` sigue dando prioridad a WebSocket. Si la prueba de WebTransport agota el tiempo, se permite el cambio de protocolo; un rechazo explícito o un error de autenticación/TLS lo detiene.
 
 ## Recargar la configuración
 
@@ -122,9 +124,11 @@ Las guías detalladas y los comentarios de los ejemplos siguientes están actual
 | --- | --- |
 | Configurar cada extremo | [Servidor](config/server.yml) · [Cliente](config/client.yml) |
 | Ejecutar varias instancias o ajustar parámetros | [Uso mixto](config/multi.yml) · [Configuración completa, con TLS](config/full.yml) |
+| Activar WebTransport | [Despliegue y límites](deploy/WEBTRANSPORT.md) · [Servidor](config/webtransport-server.yml) · [Cliente](config/webtransport-client.yml) |
 | Reenviar UDP | [Configuración y límites de UDP](deploy/UDP.md) |
 | Mantener el programa en ejecución en Linux | [Despliegue y systemd](deploy/LINUX.md) |
 | Ejecutar en Windows | [Inicio y recarga con PowerShell](deploy/WINDOWS-AMD64.md) |
+| Consultar las mediciones | [Rendimiento y límites de WebTransport](docs/WEBTRANSPORT-PERFORMANCE.md) |
 | Compilar desde el código fuente | [Instrucciones de compilación](docs/BUILDING.md) |
 | Usar proxies inversos | [Varias capas de Nginx](deploy/nginx-chain.conf) · [Ingress](deploy/ingress-nginx.yaml) |
 | Acceder a los puertos 22 / 3000 / 3306 mediante `/helloworld` | [Ejemplo de despliegue](deploy/nbfeyy/DEPLOY.md) |

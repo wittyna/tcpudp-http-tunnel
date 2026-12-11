@@ -9,6 +9,8 @@ instances:
     # auth_key_file: secrets/tunnel.key
     listen: "127.0.0.1:18080"
     path: /tunnel
+    # auto: WS/WSS → WebTransport（HTTPS）→ HTTP/2 → HTTP/1.1。
+    # 固定协议可选 websocket / webtransport / http2 / http1。
     tunnel_protocol: auto
     connect_timeout: 10s
     heartbeat_interval: 15s
@@ -16,8 +18,10 @@ instances:
     udp_idle_timeout: 60s
     udp_queue_capacity: 32
     max_connections: 1024
-    max_http_connections: 4096
+    max_http_connections: 4096  # HTTP 物理连接 + WebTransport QUIC 会话共享总上限
     # 服务端直接启用 TLS 时同时填写 cert/key，并将下方客户端 server 改为 https://。
+    # TLS + auto 同时监听 18080/TCP 与 18080/UDP；两个端口均须可绑定。
+    # webtransport 强制要求 TLS，仅监听 UDP；部署见 deploy/WEBTRANSPORT.md。
     # tls:
     #   cert: certs/fullchain.pem
     #   key: certs/privkey.pem
@@ -37,6 +41,7 @@ instances:
         protocol: udp
     tuning:
       buffer_size: 65536
+      # h2_* 仅调节 HTTP/2，不用于 WebTransport。
       h2_stream_window: 16777216
       h2_connection_window: 33554432
       h2_max_frame_size: 65536
@@ -53,11 +58,11 @@ instances:
     udp_idle_timeout: 60s
     udp_queue_capacity: 32
     max_connections: 1024
-    h2_connections: 1
+    h2_connections: 1        # 只用于 HTTP/2，不调节 WebTransport 连接数
     reconnect:
       min_interval: 250ms
       max_interval: 10s
-    # HTTPS/WSS 使用私有 CA 时填写；公有可信证书不需要配置 tls。
+    # HTTPS/WSS/WebTransport 使用私有 CA 时填写；公有可信证书不需要配置 tls。
     # tls:
     #   ca_cert: certs/private-ca.pem
     forwards:

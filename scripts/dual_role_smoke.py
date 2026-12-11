@@ -9,6 +9,7 @@ import contextlib
 import os
 from pathlib import Path
 import signal
+import shutil
 import socket
 import socketserver
 import subprocess
@@ -101,7 +102,7 @@ def check_udp(port, marker):
     with socket.socket(type=socket.SOCK_DGRAM) as connection:
         connection.bind(('127.0.0.1', 0))
         connection.settimeout(0.5)
-        for payload in (b'', b'smoke-datagram', bytes(range(256)) * 5):
+        for payload in (b'', b'smoke-datagram', bytes(range(256)) * 5, bytes(range(256)) * 32):
             connection.sendto(payload, ('127.0.0.1', port))
             received, _ = connection.recvfrom(65536)
             assert received == marker + payload, 'UDP boundary or target mismatch'
@@ -122,11 +123,19 @@ def until(check, process, timeout=12):
     raise AssertionError(f'condition did not become ready: {last_error}')
 
 
-def document(http_port, forwards, targets):
+def document(http_port, forwards, targets, tunnel_protocol='auto'):
+    server_options = client_options = ''
+    scheme = 'http'
+    if tunnel_protocol != 'auto':
+        server_options = client_options = f'    tunnel_protocol: {tunnel_protocol}\n'
+    if tunnel_protocol == 'webtransport':
+        scheme = 'https'
+        server_options += '    tls:\n      cert: tls/localhost.crt\n      key: tls/localhost.test-key\n'
+        client_options += '    tls:\n      ca_cert: tls/localhost.crt\n'
     return f'''instances:
   smoke-server:
     mode: server
-    auth_key_file: secrets/shared.key
+{server_options}    auth_key_file: secrets/shared.key
     listen: "127.0.0.1:{http_port}"
     heartbeat_interval: 15s
     forwards:
@@ -143,8 +152,8 @@ def document(http_port, forwards, targets):
         protocol: udp
   smoke-client:
     mode: client
-    auth_key_file: secrets/shared.key
-    server: "http://127.0.0.1:{http_port}/tunnel"
+{client_options}    auth_key_file: secrets/shared.key
+    server: "{scheme}://127.0.0.1:{http_port}/tunnel"
     heartbeat_interval: 15s
     forwards:
       - listen: "127.0.0.1:{forwards[0]}"
@@ -161,7 +170,9 @@ def document(http_port, forwards, targets):
 '''
 
 
-def run(binary, scratch):
+def run(binary, scratch, tunnel_protocol='auto'):
+    assert tunnel_protocol in ('auto', 'websocket', 'webtransport')
+    webtransport = tunnel_protocol == 'webtransport'
     servers, threads = [], []
     process = None
     log = None
@@ -175,7 +186,8 @@ def run(binary, scratch):
             threads.append(thread)
         ports = []
         while len(ports) < 5:
-            candidate = unused_port(socket.SOCK_DGRAM if len(ports) in (2, 4) else socket.SOCK_STREAM)
+            udp_indices = (0, 2, 4) if webtransport else (2, 4)
+            candidate = unused_port(socket.SOCK_DGRAM if len(ports) in udp_indices else socket.SOCK_STREAM)
             if candidate not in ports and all(candidate != target.server_address[1] for target in servers):
                 ports.append(candidate)
         http_port, *forwards = ports
@@ -184,8 +196,17 @@ def run(binary, scratch):
         key = subprocess.check_output([str(binary), '--generate-key'], text=True).strip()
         key_file.write_text(key + '\n', encoding='utf-8', newline='\n')
         key_file.chmod(0o600)
+        if webtransport:
+            # Public, loopback-only test credentials. They are never packaged or
+            # installed as system trust roots, and require no runtime TLS tool.
+            fixture = Path(__file__).resolve().parent / 'fixtures'
+            tls = scratch / 'tls'
+            tls.mkdir()
+            for name in ('localhost.crt', 'localhost.test-key'):
+                shutil.copyfile(fixture / name, tls / name)
+            (tls / 'localhost.test-key').chmod(0o600)
         config = scratch / 'service.yml'
-        current = document(http_port, forwards, [target.server_address[1] for target in servers])
+        current = document(http_port, forwards, [target.server_address[1] for target in servers], tunnel_protocol)
         config.write_text(current, encoding='utf-8', newline='\n')
         config.chmod(0o600)
         other_cwd = scratch / 'other-cwd'
@@ -212,7 +233,8 @@ def run(binary, scratch):
                     task.result(timeout=20)
 
         until(lambda: count('authenticated server connected') >= 1, process)
-        assert 'using WebSocket' in log_path.read_text(encoding='utf-8')
+        selected_transport = 'WebTransport HTTP/3' if webtransport else 'WebSocket'
+        assert f'using {selected_transport}' in log_path.read_text(encoding='utf-8')
         routes()
         authenticated_before = count('authenticated server connected')
         started_before = count('instance started')
@@ -238,6 +260,22 @@ def run(binary, scratch):
         until(lambda: count('authenticated server connected') > authenticated_before, process)
         routes()
 
+        if webtransport:
+            # Resource reloads must also be transactional after extraction: a
+            # broken certificate cannot displace the accepted TLS snapshot.
+            certificate = scratch / 'tls/localhost.crt'
+            accepted_certificate = certificate.read_bytes()
+            rejected_before = count('configuration reload rejected')
+            certificate.write_text('invalid test certificate\n', encoding='utf-8')
+            rejected = subprocess.run([str(binary), '--config', str(config), '--check'], cwd=other_cwd,
+                                      capture_output=True, text=True)
+            assert rejected.returncode != 0
+            assert key not in rejected.stderr and second_key not in rejected.stderr
+            reload_process(process)
+            until(lambda: count('configuration reload rejected') > rejected_before, process)
+            routes()
+            certificate.write_bytes(accepted_certificate)
+
         # A malformed reload must leave real forward/reverse TCP and UDP traffic working.
         rejected_before = count('configuration reload rejected')
         config.write_text('instances: [invalid\n', encoding='utf-8', newline='\n')
@@ -257,10 +295,11 @@ def run(binary, scratch):
         status = process.wait(timeout=8)
         if os.name != 'nt':
             assert status == 0
-        print('PASS: same packaged executable ran server and client simultaneously in ONE process; '
-              'real forward/reverse TCP 64 KiB binary echo with half-close and UDP empty/short/1280-byte datagrams; '
+        print(f'PASS [{selected_transport}]: same packaged executable ran server and client simultaneously in ONE process; '
+              'real forward/reverse TCP 64 KiB binary echo with half-close and UDP empty/short/1280/8192-byte datagrams; '
               'relative auth_key_file; saved YAML stayed inactive for 3 seconds; same-port manual reload; '
               'key-file rotation with unchanged YAML; invalid YAML retained working TCP/UDP routes; '
+              + ('invalid TLS reload retained accepted certificate and TCP/UDP routes; ' if webtransport else '')
               + ('Windows Ctrl+Break reload and process cleanup' if os.name == 'nt' else 'SIGHUP reload and clean SIGTERM'))
     except Exception:
         if log is not None:
@@ -282,12 +321,13 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--binary', required=True, type=Path)
     parser.add_argument('--scratch', type=Path, help='Parent directory for temporary fixtures; defaults to system temp')
+    parser.add_argument('--tunnel-protocol', choices=('auto', 'websocket', 'webtransport'), default='auto')
     args = parser.parse_args()
     binary = args.binary.resolve(strict=True)
     if args.scratch:
         args.scratch.mkdir(parents=True, exist_ok=True)
     with signal_console(), tempfile.TemporaryDirectory(prefix='dual-role-smoke-', dir=args.scratch) as temporary:
-        run(binary, Path(temporary).resolve())
+        run(binary, Path(temporary).resolve(), args.tunnel_protocol)
 
 
 if __name__ == '__main__':

@@ -1,0 +1,9 @@
+{
+  "date": "2026-12-11",
+  "platform": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+  "machine": "arm64",
+  "rust": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "cpu": "Apple M1 Max",
+  "commit_base": "dcaa00290fa14f1a65af5cd284b185693503c937",
+  "note": "Working tree with WebTransport; loopback; 4 Tokio workers per process; no other builds/tests during sampling."
+}

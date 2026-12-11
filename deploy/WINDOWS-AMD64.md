@@ -14,8 +14,8 @@
 
 ```powershell
 New-Item -ItemType Directory -Force .\config | Out-Null
-Invoke-WebRequest https://raw.githubusercontent.com/wittyna/tcpudp-http-tunnel/v0.6.3/config/client.yml -OutFile .\config\client.yml
-Invoke-WebRequest https://raw.githubusercontent.com/wittyna/tcpudp-http-tunnel/v0.6.3/config/server.yml -OutFile .\config\server.yml
+Invoke-WebRequest https://raw.githubusercontent.com/wittyna/tcpudp-http-tunnel/v0.7.0/config/client.yml -OutFile .\config\client.yml
+Invoke-WebRequest https://raw.githubusercontent.com/wittyna/tcpudp-http-tunnel/v0.7.0/config/server.yml -OutFile .\config\server.yml
 ```
 
 客户端启动命令：
@@ -49,3 +49,5 @@ New-Item -ItemType Directory -Force .\config\secrets | Out-Null
 ## 更多配置
 
 公网连接使用 HTTPS。完整参数见 [config/full.yml](../config/full.yml)，UDP 见 [转发说明](UDP.md)，`/helloworld` 入口与 22 / 3000 / 3306 映射见 [部署示例](nbfeyy/DEPLOY.md)。
+
+WebTransport 使用同一个 `.exe`，需要 TLS 与 UDP 通路；Windows 防火墙也需允许对应 UDP 端口。配置和代理要求见 [WebTransport 部署](WEBTRANSPORT.md)。

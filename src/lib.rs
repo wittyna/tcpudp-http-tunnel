@@ -1,5 +1,5 @@
-//! Bidirectional TCP/UDP forwarding over WebSocket or HTTP tunnels.
-//! WS/WSS, pooled HTTP/2 connections, HTTP/1.1 and TLS are supported.
+//! Bidirectional TCP/UDP forwarding over WebSocket, WebTransport or HTTP tunnels.
+//! WS/WSS, HTTP/3 WebTransport, pooled HTTP/2, HTTP/1.1 and TLS are supported.
 
 pub mod client;
 pub mod config;
@@ -12,6 +12,7 @@ pub mod tls;
 pub mod tuning;
 mod udp;
 mod websocket;
+mod webtransport;
 mod wire;
 
 use std::time::Duration;
@@ -42,14 +43,16 @@ pub enum TransportMode {
     Stream,
 }
 
-/// Unified transport selection. WebSocket always uses an HTTP/1.1 Upgrade;
-/// `protocol` selects the HTTP fallback, independently of WebSocket.
+/// Auto prefers WebSocket, then HTTPS WebTransport, then the HTTP fallback.
+/// WebSocket uses HTTP/1.1 Upgrade; WebTransport uses HTTP/3 over QUIC.
+/// `protocol` selects the HTTP fallback version.
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq, serde::Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum TunnelTransport {
     #[default]
     Auto,
     Ws,
+    Webtransport,
     Http,
 }
 
@@ -63,8 +66,14 @@ impl Protocol {
     }
 }
 
-pub(crate) trait Transport: AsyncRead + AsyncWrite + Unpin + Send {}
-impl<T: AsyncRead + AsyncWrite + Unpin + Send> Transport for T {}
+pub(crate) trait Transport: AsyncRead + AsyncWrite + Unpin + Send {
+    fn as_any_mut(&mut self) -> &mut dyn std::any::Any;
+}
+impl<T: AsyncRead + AsyncWrite + Unpin + Send + 'static> Transport for T {
+    fn as_any_mut(&mut self) -> &mut dyn std::any::Any {
+        self
+    }
+}
 pub(crate) type BoxTransport = Box<dyn Transport>;
 
 pub(crate) fn auth_header(token: Option<&str>) -> Result<Option<hyper::header::HeaderValue>> {

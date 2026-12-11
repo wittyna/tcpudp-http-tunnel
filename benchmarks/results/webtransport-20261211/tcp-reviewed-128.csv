@@ -1,0 +1,10 @@
+label,mode,rtt_ms,bandwidth_mbps,repeat,workload,connections,samples,p50_ms,p95_ms,p99_ms,upload_bytes,download_bytes,seconds,mbps,cpu_cores,rss_kib,tunnel_protocol,reverse,quic_loss_ppm
+tcp-reviewed-128,https2,0,0,0,cold_ready,1,1,2.237875,2.237875,2.237875,0,0,0.000000,0.000,0.000,0,webtransport,false,0
+tcp-reviewed-128,https2,0,0,0,parallel,128,0,0.000000,0.000000,0.000000,0,726335488,5.514519,1053.706,2.486,58880,webtransport,false,0
+tcp-reviewed-128,https2,0,0,0,mixed,128,17,110.266917,379.681417,379.681417,0,710082560,5.315310,1068.735,2.523,71904,webtransport,false,0
+tcp-reviewed-128,https2,0,0,1,cold_ready,1,1,1.642916,1.642916,1.642916,0,0,0.000000,0.000,0.000,0,webtransport,false,0
+tcp-reviewed-128,https2,0,0,1,parallel,128,0,0.000000,0.000000,0.000000,0,711065600,5.297283,1073.857,2.492,58368,webtransport,false,0
+tcp-reviewed-128,https2,0,0,1,mixed,128,11,149.111833,511.247666,511.247666,0,703266816,5.218447,1078.124,2.483,66784,webtransport,false,0
+tcp-reviewed-128,https2,0,0,2,cold_ready,1,1,1.636583,1.636583,1.636583,0,0,0.000000,0.000,0.000,0,webtransport,false,0
+tcp-reviewed-128,https2,0,0,2,parallel,128,0,0.000000,0.000000,0.000000,0,710541312,5.263680,1079.916,2.500,59104,webtransport,false,0
+tcp-reviewed-128,https2,0,0,2,mixed,128,24,87.885916,212.666834,280.847750,0,713424896,5.268496,1083.307,2.532,64304,webtransport,false,0

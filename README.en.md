@@ -10,14 +10,14 @@ Written in Rust. One executable runs multiple client and server instances in a s
 
 <p align="center">
   <a href="docs/assets/tunnel-overview.en.svg">
-    <img src="docs/assets/tunnel-overview.en.svg" width="100%" alt="Bidirectional forwarding: the client opens the tunnel; both ends access peer TCP/UDP services over WebSocket, HTTP/2, or HTTP/1.1.">
+    <img src="docs/assets/tunnel-overview.en.svg" width="100%" alt="Bidirectional forwarding: the client opens the tunnel; both ends access peer TCP/UDP services over WebSocket, WebTransport, HTTP/2, or HTTP/1.1.">
   </a>
 </p>
 
 | Feature | Support |
 | --- | --- |
 | Bidirectional forwarding | Multiple TCP / UDP ports; TCP full duplex and half-close; UDP datagram boundaries and replies |
-| Automatic protocol selection | Prefers **WS / WSS**, then falls back to HTTP/2 and HTTP/1.1 |
+| Automatic protocol selection | **WS / WSS** → WebTransport (HTTPS) → HTTP/2 → HTTP/1.1 |
 | Proxies and authentication | HTTPS, shared keys, Nginx / Ingress, and path rewriting through multiple proxies |
 | Single-process operation | YAML configuration, multiple roles, heartbeats, reconnection, and manual reload |
 
@@ -94,11 +94,13 @@ To deploy on two machines, put each instance in its own machine's configuration,
 
 - **`mode`** only determines who opens the tunnel: `client` initiates it, and `server` accepts it.
 - **`forwards`** listens locally; its `target` refers to a name in the **peer's** `targets`. **`targets`** declares local services the peer may access. Both roles can configure both fields.
-- **TCP is the default; UDP is explicit**: add `protocol: udp` to the matching `forwards` and `targets` entries. UDP still travels through a TCP-based tunnel.
+- **TCP is the default; UDP is explicit**: add `protocol: udp` to the matching `forwards` and `targets` entries. WebTransport can carry native UDP datagrams; other modes use reliable streams.
 - **`instances` supports multiple instances** of either role in one process. Each server instance accepts one active client; use multiple server instances for multiple clients.
 - **Choose one key setting**: `auth_key_file` or `auth_key`. File paths are relative to the YAML file's directory. Both ends must use the same key.
 
-`tunnel_protocol` defaults to `auto`. Set `websocket`, `http2`, or `http1` to use a fixed protocol. Client URLs may contain a path; after proxy rewriting, it must match the server's `path` (default: `/tunnel`).
+`tunnel_protocol` defaults to `auto`. Set `websocket`, `webtransport`, `http2`, or `http1` to use a fixed protocol. Client URLs may contain a path; after proxy rewriting, it must match the server's `path` (default: `/tunnel`).
+
+To use **WebTransport**, set `tunnel_protocol: webtransport` on both ends, use an `https://` client URL, and configure TLS plus an open UDP port on the server. Ordinary Nginx HTTP proxying cannot forward it directly; see [WebTransport deployment](deploy/WEBTRANSPORT.md). The default `auto` mode still prefers WebSocket. A WebTransport probe timeout permits fallback; explicit rejection or authentication/TLS errors stop it.
 
 ## Reload configuration
 
@@ -122,9 +124,11 @@ The detailed guides and configuration comments below are currently in **Simplifi
 | --- | --- |
 | Configure each end | [Server](config/server.yml) · [Client](config/client.yml) |
 | Run multiple instances or tune settings | [Mixed operation](config/multi.yml) · [Full configuration, including TLS](config/full.yml) |
+| Enable WebTransport | [Deployment and limits](deploy/WEBTRANSPORT.md) · [Server](config/webtransport-server.yml) · [Client](config/webtransport-client.yml) |
 | Forward UDP | [UDP configuration and limits](deploy/UDP.md) |
 | Run persistently on Linux | [Deployment and systemd](deploy/LINUX.md) |
 | Run on Windows | [PowerShell startup and reload](deploy/WINDOWS-AMD64.md) |
+| Review performance measurements | [WebTransport performance and limits](docs/WEBTRANSPORT-PERFORMANCE.md) |
 | Build from source | [Build instructions](docs/BUILDING.md) |
 | Use reverse proxies | [Multiple Nginx layers](deploy/nginx-chain.conf) · [Ingress](deploy/ingress-nginx.yaml) |
 | Access ports 22 / 3000 / 3306 through `/helloworld` | [Deployment example](deploy/nbfeyy/DEPLOY.md) |

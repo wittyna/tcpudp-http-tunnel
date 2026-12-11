@@ -1,0 +1,4 @@
+label,mode,rtt_ms,bandwidth_mbps,repeat,workload,connections,samples,p50_ms,p95_ms,p99_ms,upload_bytes,download_bytes,seconds,mbps,cpu_cores,rss_kib,tunnel_protocol,reverse,quic_loss_ppm
+tcp-review-loss1,https2,40,100,0,cold_ready,1,1,134.266500,134.266500,134.266500,0,0,0.000000,0.000,0.000,0,webtransport,false,10000
+tcp-review-loss1,https2,40,100,0,download,1,0,0.000000,0.000000,0.000000,0,4653056,12.568427,2.962,0.033,26544,webtransport,false,10000
+tcp-review-loss1,https2,40,100,0,mixed,4,4,285.131500,1157.091917,1157.091917,0,13565952,36.897122,2.941,0.036,28272,webtransport,false,10000

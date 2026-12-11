@@ -42,10 +42,14 @@ pub struct ServerConfig {
     pub protocol: Protocol,
     pub tunnel_transport: TunnelTransport,
     pub tls: Option<Arc<rustls::ServerConfig>>,
+    pub(crate) quic: Option<wtransport::quinn::ServerConfig>,
     pub token: Option<String>,
     pub connect_timeout: Duration,
     pub max_tunnels: usize,
+    pub(crate) udp_queue_capacity: usize,
     pub max_connections: usize,
+    pub(crate) connection_permits: Option<Arc<Semaphore>>,
+    pub(crate) tunnel_permits: Option<Arc<Semaphore>>,
     pub tuning: Tuning,
     /// Exact path accepted by the paired POST transport (query does not affect matching).
     pub path: String,
@@ -59,10 +63,14 @@ impl ServerConfig {
             protocol: Protocol::Auto,
             tunnel_transport: TunnelTransport::Http,
             tls: None,
+            quic: None,
             token: None,
             connect_timeout: Duration::from_secs(10),
             max_tunnels: 1024,
+            udp_queue_capacity: 32,
             max_connections: 1024,
+            connection_permits: None,
+            tunnel_permits: None,
             tuning: Tuning::default(),
             path: "/tunnel".to_owned(),
         }
@@ -117,14 +125,21 @@ pub async fn serve(
     let shutdown = shutdown.child_token();
     let _cancel_on_drop = shutdown.clone().drop_guard();
     let state = Arc::new(State {
-        tunnels: Arc::new(Semaphore::new(config.max_tunnels)),
+        tunnels: config
+            .tunnel_permits
+            .clone()
+            .unwrap_or_else(|| Arc::new(Semaphore::new(config.max_tunnels))),
         authorization,
         config,
         shutdown: shutdown.clone(),
         tasks: TaskTracker::new(),
         pending: Mutex::new(HashMap::new()),
     });
-    let connections = Arc::new(Semaphore::new(state.config.max_connections));
+    let connections = state
+        .config
+        .connection_permits
+        .clone()
+        .unwrap_or_else(|| Arc::new(Semaphore::new(state.config.max_connections)));
     info!(listen = %listener.local_addr()?, target = %state.config.target, tls = state.config.tls.is_some(), "tunnel server listening");
     let accept_result = loop {
         let accepted = tokio::select! {
@@ -264,7 +279,7 @@ fn response(status: StatusCode, message: &'static str) -> Response<WireBody> {
 }
 
 // Avoid early exit based on token content. Length is not a secret.
-fn token_matches(actual: &[u8], expected: &[u8]) -> bool {
+pub(crate) fn token_matches(actual: &[u8], expected: &[u8]) -> bool {
     if actual.len() != expected.len() {
         return false;
     }

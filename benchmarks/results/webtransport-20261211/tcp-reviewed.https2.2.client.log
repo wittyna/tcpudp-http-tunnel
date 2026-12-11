@@ -1,0 +1,5 @@
+2026-12-11T02:55:51.175879Z  INFO tcpudp_http_tunnel::service: instance started instance="default"
+2026-12-11T02:55:51.175890Z  INFO instance{name="default"}: tcpudp_http_tunnel::runtime: TCP listener ready listen=127.0.0.1:61366 route=bench
+2026-12-11T02:55:51.175931Z  INFO tcpudp_http_tunnel::service: service configuration applied instances=1 started=1 stopped=0
+2026-12-11T02:55:51.179134Z  INFO instance{name="default"}: tcpudp_http_tunnel::webtransport: using WebTransport HTTP/3; independent streams share one QUIC session
+2026-12-11T02:55:51.179463Z  INFO instance{name="default"}: tcpudp_http_tunnel::runtime: authenticated server connected; forward and reverse routes ready

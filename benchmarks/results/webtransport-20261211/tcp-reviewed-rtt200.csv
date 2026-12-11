@@ -1,0 +1,7 @@
+label,mode,rtt_ms,bandwidth_mbps,repeat,workload,connections,samples,p50_ms,p95_ms,p99_ms,upload_bytes,download_bytes,seconds,mbps,cpu_cores,rss_kib,tunnel_protocol,reverse,quic_loss_ppm
+tcp-reviewed-rtt200,https2,200,100,0,cold_ready,1,1,619.156917,619.156917,619.156917,0,0,0.000000,0.000,0.000,0,webtransport,false,0
+tcp-reviewed-rtt200,https2,200,100,0,download,1,0,0.000000,0.000000,0.000000,0,21692416,3.653440,47.500,0.318,35600,webtransport,false,0
+tcp-reviewed-rtt200,https2,200,100,0,mixed,8,10,278.864167,588.210792,588.210792,0,70320128,6.424845,87.560,0.641,60752,webtransport,false,0
+tcp-reviewed-rtt200,https2,200,100,1,cold_ready,1,1,617.078625,617.078625,617.078625,0,0,0.000000,0.000,0.000,0,webtransport,false,0
+tcp-reviewed-rtt200,https2,200,100,1,download,1,0,0.000000,0.000000,0.000000,0,25100288,3.927041,51.133,0.321,35792,webtransport,false,0
+tcp-reviewed-rtt200,https2,200,100,1,mixed,8,8,326.929125,1126.877708,1126.877708,0,71041024,6.391856,88.914,0.541,74432,webtransport,false,0

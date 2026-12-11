@@ -1,6 +1,7 @@
 //! Process-level coverage of YAML multi-instance startup and transactional reload.
 //! These tests use loopback peers only and never contact deployment endpoints.
 use std::{
+    cell::RefCell,
     fs::{self, File},
     net::SocketAddr,
     path::{Path, PathBuf},
@@ -17,12 +18,17 @@ use tokio::{
 const KEY: &str = "service-test-0123456789abcdef0123456789";
 const MESSAGE: &[u8; 8] = b"reload!!";
 const LIMIT: Duration = Duration::from_secs(15);
-#[cfg(unix)]
 const APPLIED: &str = "service configuration applied";
 #[cfg(unix)]
 const REJECTED: &str = "configuration reload rejected; active instances retained";
 #[cfg(unix)]
 const READ_FAILED: &str = "configuration read failed; active instances retained";
+
+// Child processes cannot inherit the application's prepared listener pool.
+// Serialize this process-level suite so another fixture (including a --check
+// fixture) cannot bind :0 between releasing a reservation and the child's bind.
+// Actual protocol/concurrency behavior is exercised inside each service process.
+static TEST_PORTS: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
 
 fn binary() -> PathBuf {
     std::env::var_os("TCPUDP_HTTP_TUNNEL_TEST_BINARY")
@@ -30,17 +36,45 @@ fn binary() -> PathBuf {
         .unwrap_or_else(|| PathBuf::from(env!("CARGO_BIN_EXE_tcpudp-http-tunnel")))
 }
 
-fn tcp_port() -> SocketAddr {
-    std::net::TcpListener::bind("127.0.0.1:0")
-        .unwrap()
-        .local_addr()
-        .unwrap()
+#[derive(Default)]
+struct ReservedPorts {
+    tcp: RefCell<Vec<std::net::TcpListener>>,
+    udp: RefCell<Vec<std::net::UdpSocket>>,
 }
-fn udp_port() -> SocketAddr {
-    std::net::UdpSocket::bind("127.0.0.1:0")
-        .unwrap()
-        .local_addr()
-        .unwrap()
+impl ReservedPorts {
+    fn tcp(&self) -> SocketAddr {
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let address = listener.local_addr().unwrap();
+        self.tcp.borrow_mut().push(listener);
+        address
+    }
+    fn udp(&self) -> SocketAddr {
+        let socket = std::net::UdpSocket::bind("127.0.0.1:0").unwrap();
+        let address = socket.local_addr().unwrap();
+        self.udp.borrow_mut().push(socket);
+        address
+    }
+    fn tunnel(&self) -> SocketAddr {
+        // TLS auto and WebTransport can use UDP at the same numeric port. Hold
+        // both protocols even when the first configuration happens to use WS.
+        loop {
+            let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+            let address = listener.local_addr().unwrap();
+            match std::net::UdpSocket::bind(address) {
+                Ok(socket) => {
+                    self.tcp.borrow_mut().push(listener);
+                    self.udp.borrow_mut().push(socket);
+                    return address;
+                }
+                Err(error) if error.kind() == std::io::ErrorKind::AddrInUse => continue,
+                Err(error) => panic!("cannot reserve UDP tunnel address {address}: {error}"),
+            }
+        }
+    }
+    fn handoff(&self) {
+        self.tcp.borrow_mut().clear();
+        self.udp.borrow_mut().clear();
+    }
 }
 
 struct Process {
@@ -50,10 +84,27 @@ struct Process {
     _files: tempfile::TempDir,
 }
 impl Process {
-    fn start(source: &str, extension: &str) -> Self {
-        Self::start_with_files(source, extension, &[])
+    async fn start(source: &str, extension: &str, reservations: &[&ReservedPorts]) -> Self {
+        Self::start_with_files(source, extension, &[], reservations).await
     }
-    fn start_with_files(source: &str, extension: &str, additional: &[(&str, String)]) -> Self {
+    async fn start_with_files(
+        source: &str,
+        extension: &str,
+        additional: &[(&str, String)],
+        reservations: &[&ReservedPorts],
+    ) -> Self {
+        let mut process = Self::spawn_with_files(source, extension, additional, reservations);
+        // All sockets are prepared before APPLIED is logged. Do not create
+        // readiness-probe source sockets while the child is still binding.
+        process.wait_log_since(0, APPLIED).await;
+        process
+    }
+    fn spawn_with_files(
+        source: &str,
+        extension: &str,
+        additional: &[(&str, String)],
+        reservations: &[&ReservedPorts],
+    ) -> Self {
         let files = tempfile::tempdir().unwrap();
         for (name, contents) in additional {
             let path = files.path().join(name);
@@ -64,6 +115,9 @@ impl Process {
         fs::write(&path, source).unwrap();
         let log = files.path().join("service.log");
         let output = File::create(&log).unwrap();
+        for reservation in reservations {
+            reservation.handoff();
+        }
         let child = Command::new(binary())
             .arg("--config")
             .arg(&path)
@@ -108,7 +162,6 @@ impl Process {
                 .success()
         );
     }
-    #[cfg(unix)]
     async fn wait_log_since(&mut self, offset: usize, expected: &str) {
         timeout(LIMIT, async {
             loop {
@@ -129,9 +182,16 @@ impl Process {
     }
     #[cfg(unix)]
     async fn reload(&mut self, expected: &str) {
+        self.reload_with_ports(expected, &[]).await;
+    }
+    #[cfg(unix)]
+    async fn reload_with_ports(&mut self, expected: &str, reservations: &[&ReservedPorts]) {
         // Do not mistake the startup message for the result of this signal.
         self.wait_log_since(0, APPLIED).await;
         let offset = self.logs().len();
+        for reservation in reservations {
+            reservation.handoff();
+        }
         self.signal("-HUP");
         self.wait_log_since(offset, expected).await;
     }
@@ -213,6 +273,7 @@ impl Echoes {
 }
 
 struct Pair {
+    reservations: ReservedPorts,
     name: &'static str,
     http: SocketAddr,
     forward: SocketAddr,
@@ -227,18 +288,20 @@ struct Pair {
 }
 impl Pair {
     async fn new(name: &'static str, marker: u8, echoes: &mut Echoes) -> Self {
+        let reservations = ReservedPorts::default();
         Self {
             name,
-            http: tcp_port(),
-            forward: tcp_port(),
-            reverse: tcp_port(),
-            udp_forward: udp_port(),
-            udp_reverse: udp_port(),
+            http: reservations.tunnel(),
+            forward: reservations.tcp(),
+            reverse: reservations.tcp(),
+            udp_forward: reservations.udp(),
+            udp_reverse: reservations.udp(),
             target: echoes.tcp(marker).await,
             reverse_target: echoes.tcp(marker + 1).await,
             udp_target: echoes.udp(marker + 2).await,
             udp_reverse_target: echoes.udp(marker + 3).await,
             marker,
+            reservations,
         }
     }
     fn yaml(&self, tunnel_protocol: &str) -> String {
@@ -354,12 +417,44 @@ async fn closed(address: SocketAddr) {
     .unwrap_or_else(|_| panic!("removed TCP listener still accepts at {address}"));
 }
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn fixture_holds_business_and_tunnel_ports_until_handoff() {
+    let _ports = TEST_PORTS.lock().await;
+    let mut echoes = Echoes::new();
+    let pair = Pair::new("reserved", b'A', &mut echoes).await;
+    for address in [pair.http, pair.forward, pair.reverse] {
+        let error = std::net::TcpListener::bind(address).unwrap_err();
+        assert_eq!(error.kind(), std::io::ErrorKind::AddrInUse);
+    }
+    for address in [pair.http, pair.udp_forward, pair.udp_reverse] {
+        let error = std::net::UdpSocket::bind(address).unwrap_err();
+        assert_eq!(error.kind(), std::io::ErrorKind::AddrInUse);
+    }
+    pair.reservations.handoff();
+    let tcp: Vec<_> = [pair.http, pair.forward, pair.reverse]
+        .into_iter()
+        .map(|address| std::net::TcpListener::bind(address).unwrap())
+        .collect();
+    let udp: Vec<_> = [pair.http, pair.udp_forward, pair.udp_reverse]
+        .into_iter()
+        .map(|address| std::net::UdpSocket::bind(address).unwrap())
+        .collect();
+    assert_eq!(tcp.len(), 3);
+    assert_eq!(udp.len(), 3);
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn one_process_runs_multiple_tcp_udp_pairs_over_ws_h1_h2() {
+    let _ports = TEST_PORTS.lock().await;
     for tunnel_protocol in ["websocket", "http1", "http2", "auto"] {
         let mut echoes = Echoes::new();
         let a = Pair::new("alpha", b'A', &mut echoes).await;
         let b = Pair::new("bravo", b'K', &mut echoes).await;
-        let mut process = Process::start(&document(&[&a, &b], tunnel_protocol), "yml");
+        let mut process = Process::start(
+            &document(&[&a, &b], tunnel_protocol),
+            "yml",
+            &[&a.reservations, &b.reservations],
+        )
+        .await;
         a.check().await;
         b.check().await;
         process.assert_alive();
@@ -371,10 +466,16 @@ async fn one_process_runs_multiple_tcp_udp_pairs_over_ws_h1_h2() {
 #[cfg(unix)]
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn reload_reuses_ports_and_keeps_unchanged_instance_connections() {
+    let _ports = TEST_PORTS.lock().await;
     let mut echoes = Echoes::new();
     let mut a = Pair::new("alpha", b'A', &mut echoes).await;
     let b = Pair::new("bravo", b'K', &mut echoes).await;
-    let mut process = Process::start(&document(&[&a, &b], "websocket"), "yaml");
+    let mut process = Process::start(
+        &document(&[&a, &b], "websocket"),
+        "yaml",
+        &[&a.reservations, &b.reservations],
+    )
+    .await;
     a.check().await;
     let mut unchanged = tcp_ready(b.forward, b.marker).await;
     a.target = echoes.tcp(b'X').await;
@@ -402,10 +503,16 @@ async fn reload_reuses_ports_and_keeps_unchanged_instance_connections() {
 #[cfg(unix)]
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn reload_changes_tunnel_protocol_on_same_ports_without_interrupting_other_instances() {
+    let _ports = TEST_PORTS.lock().await;
     let mut echoes = Echoes::new();
     let a = Pair::new("alpha", b'A', &mut echoes).await;
     let b = Pair::new("bravo", b'K', &mut echoes).await;
-    let mut process = Process::start(&document(&[&a, &b], "websocket"), "yml");
+    let mut process = Process::start(
+        &document(&[&a, &b], "websocket"),
+        "yml",
+        &[&a.reservations, &b.reservations],
+    )
+    .await;
     a.check().await;
     b.check().await;
     let mut unchanged = tcp_ready(b.forward, b.marker).await;
@@ -441,13 +548,15 @@ async fn reload_changes_tunnel_protocol_on_same_ports_without_interrupting_other
 #[cfg(unix)]
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn add_remove_empty_and_missing_configuration_preserve_expected_instances() {
+    let _ports = TEST_PORTS.lock().await;
     let mut echoes = Echoes::new();
     let a = Pair::new("alpha", b'A', &mut echoes).await;
     let b = Pair::new("bravo", b'K', &mut echoes).await;
-    let mut process = Process::start(&document(&[&a], "websocket"), "yml");
+    let mut process =
+        Process::start(&document(&[&a], "websocket"), "yml", &[&a.reservations]).await;
     let mut unchanged = tcp_ready(a.forward, a.marker).await;
     process.replace(&document(&[&a, &b], "websocket"));
-    process.reload(APPLIED).await;
+    process.reload_with_ports(APPLIED, &[&b.reservations]).await;
     b.check().await;
     persistent_ok(&mut unchanged, a.marker).await;
     process.replace(&document(&[&a], "websocket"));
@@ -482,11 +591,12 @@ async fn add_remove_empty_and_missing_configuration_preserve_expected_instances(
 #[cfg(unix)]
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn rejected_reload_keeps_old_instances_and_retries_after_resource_repair() {
+    let _ports = TEST_PORTS.lock().await;
     let mut echoes = Echoes::new();
     let a = Pair::new("alpha", b'A', &mut echoes).await;
     let b = Pair::new("bravo", b'K', &mut echoes).await;
     let original = document(&[&a, &b], "websocket");
-    let mut process = Process::start(&original, "yml");
+    let mut process = Process::start(&original, "yml", &[&a.reservations, &b.reservations]).await;
     let mut first = tcp_ready(a.forward, a.marker).await;
     let mut second = tcp_ready(b.forward, b.marker).await;
     let occupied = TcpListener::bind("127.0.0.1:0").await.unwrap();
@@ -497,9 +607,10 @@ async fn rejected_reload_keeps_old_instances_and_retries_after_resource_repair()
         "{changed}  zzz-conflicting-server:\n    mode: server\n    auth_key: '{KEY}'\n    listen: '{}'\n",
         conflicting_address
     );
+    let missing_tls_ports = ReservedPorts::default();
     let failed_tls = format!(
         "{changed}  zzz-bad-cert:\n    mode: server\n    auth_key: '{KEY}'\n    listen: '{}'\n    tls:\n      cert: missing.pem\n      key: missing.key\n",
-        tcp_port()
+        missing_tls_ports.tcp()
     );
     let duplicate = format!("{changed}  alpha-server: {{ mode: invalid }}\n");
     let malformed = format!("instances:\n  broken:\n    auth_key: ['{KEY}'\n");
@@ -541,10 +652,11 @@ async fn rejected_reload_keeps_old_instances_and_retries_after_resource_repair()
 #[cfg(unix)]
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn saving_configuration_does_not_reload_until_sighup() {
+    let _ports = TEST_PORTS.lock().await;
     let mut echoes = Echoes::new();
     let mut a = Pair::new("alpha", b'A', &mut echoes).await;
     let source = document(&[&a], "websocket");
-    let mut process = Process::start(&source, "yml");
+    let mut process = Process::start(&source, "yml", &[&a.reservations]).await;
     let mut previous = tcp_ready(a.forward, a.marker).await;
     process.wait_log_since(0, APPLIED).await;
     let initial_applications = process.logs().matches(APPLIED).count();
@@ -568,6 +680,7 @@ async fn saving_configuration_does_not_reload_until_sighup() {
 #[cfg(unix)]
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn auth_key_files_rotate_only_on_hup_and_invalid_files_keep_accepted_instances() {
+    let _ports = TEST_PORTS.lock().await;
     let mut echoes = Echoes::new();
     let a = Pair::new("alpha", b'A', &mut echoes).await;
     let b = Pair::new("bravo", b'K', &mut echoes).await;
@@ -577,8 +690,13 @@ async fn auth_key_files_rotate_only_on_hup_and_invalid_files_keep_accepted_insta
     );
     let old_key = "old-file-key-0123456789abcdef0123456789abcdef";
     let new_key = "new-file-key-fedcba9876543210fedcba9876543210";
-    let mut process =
-        Process::start_with_files(&source, "yml", &[("secrets/alpha.key", old_key.into())]);
+    let mut process = Process::start_with_files(
+        &source,
+        "yml",
+        &[("secrets/alpha.key", old_key.into())],
+        &[&a.reservations, &b.reservations],
+    )
+    .await;
     let key_path = process.path.parent().unwrap().join("secrets/alpha.key");
     // The relative file lives next to YAML, not under the process working directory.
     assert!(check(&process.path).status.success());
@@ -650,6 +768,7 @@ async fn auth_key_files_rotate_only_on_hup_and_invalid_files_keep_accepted_insta
 #[cfg(unix)]
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn sighup_rotates_wss_certificates_at_unchanged_paths_and_rejects_invalid_pem() {
+    let _ports = TEST_PORTS.lock().await;
     let mut echoes = Echoes::new();
     let a = Pair::new("alpha", b'A', &mut echoes).await;
     let b = Pair::new("bravo", b'K', &mut echoes).await;
@@ -679,7 +798,9 @@ async fn sighup_rotates_wss_certificates_at_unchanged_paths_and_rejects_invalid_
             ("ca.pem", first.cert.pem()),
             ("first-ca.pem", first.cert.pem()),
         ],
-    );
+        &[&a.reservations, &b.reservations],
+    )
+    .await;
     let mut tls_connection = tcp_ready(a.forward, a.marker).await;
     let mut unchanged = tcp_ready(b.forward, b.marker).await;
     let directory = process.path.parent().unwrap().to_path_buf();
@@ -767,10 +888,12 @@ fn check(path: &Path) -> std::process::Output {
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn single_instance_yaml_starts_and_validates() {
+    let _ports = TEST_PORTS.lock().await;
     for extension in ["yml", "yaml"] {
-        let address = tcp_port();
+        let reservations = ReservedPorts::default();
+        let address = reservations.tcp();
         let source = format!("mode: server\nauth_key: '{KEY}'\nlisten: '{address}'\n");
-        let mut process = Process::start(&source, extension);
+        let mut process = Process::start(&source, extension, &[&reservations]).await;
         listener_ready(address, &mut process).await;
         assert!(check(&process.path).status.success());
         #[cfg(unix)]
@@ -780,13 +903,15 @@ async fn single_instance_yaml_starts_and_validates() {
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn startup_failure_releases_prepared_listeners_and_exits_unsuccessfully() {
-    let first = tcp_port();
+    let _ports = TEST_PORTS.lock().await;
+    let reservations = ReservedPorts::default();
+    let first = reservations.tcp();
     let occupied = TcpListener::bind("127.0.0.1:0").await.unwrap();
     let source = format!(
         "instances:\n  aaa-valid:\n    mode: server\n    auth_key: '{KEY}'\n    listen: '{first}'\n  zzz-occupied:\n    mode: server\n    auth_key: '{KEY}'\n    listen: '{}'\n",
         occupied.local_addr().unwrap()
     );
-    let mut process = Process::start(&source, "yml");
+    let mut process = Process::spawn_with_files(&source, "yml", &[], &[&reservations]);
     let status = timeout(LIMIT, async {
         loop {
             if let Some(status) = process.child.try_wait().unwrap() {
@@ -804,6 +929,7 @@ async fn startup_failure_releases_prepared_listeners_and_exits_unsuccessfully() 
 
 #[test]
 fn yaml_check_loads_relative_auth_and_tls_files_without_binding_ports() {
+    let _ports = TEST_PORTS.blocking_lock();
     let files = tempfile::tempdir().unwrap();
     let secrets = files.path().join("secrets");
     fs::create_dir(&secrets).unwrap();
@@ -845,6 +971,7 @@ fn yaml_check_loads_relative_auth_and_tls_files_without_binding_ports() {
 
 #[test]
 fn yaml_check_rejects_duplicates_unknown_fields_and_redacts_error_context() {
+    let _ports = TEST_PORTS.blocking_lock();
     let files = tempfile::tempdir().unwrap();
     let path = files.path().join("check.yml");
     for invalid in [
@@ -891,4 +1018,100 @@ fn yaml_check_rejects_duplicates_unknown_fields_and_redacts_error_context() {
         assert!(!String::from_utf8_lossy(&output.stderr).contains(KEY));
         assert!(!String::from_utf8_lossy(&output.stdout).contains(KEY));
     }
+}
+
+#[cfg(unix)]
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn webtransport_manual_reload_rotation_and_udp_bind_rollback() {
+    let _ports = TEST_PORTS.lock().await;
+    let mut echoes = Echoes::new();
+    let a = Pair::new("wt", b'A', &mut echoes).await;
+    let b = Pair::new("ws", b'K', &mut echoes).await;
+    let first = rcgen::generate_simple_self_signed(vec!["localhost".into()]).unwrap();
+    let second = rcgen::generate_simple_self_signed(vec!["localhost".into()]).unwrap();
+    let pair = a
+        .yaml("webtransport")
+        .replace(
+            "    mode: server\n",
+            "    mode: server\n    tls:\n      cert: cert.pem\n      key: key.pem\n",
+        )
+        .replace(
+            "    mode: client\n",
+            "    mode: client\n    tls:\n      ca_cert: ca.pem\n",
+        )
+        .replace(
+            &format!("http://{}", a.http),
+            &format!("https://localhost:{}", a.http.port()),
+        );
+    let source = format!("instances:\n{pair}{}", b.yaml("websocket"));
+    let mut process = Process::start_with_files(
+        &source,
+        "yml",
+        &[
+            ("cert.pem", first.cert.pem()),
+            ("key.pem", first.signing_key.serialize_pem()),
+            ("ca.pem", first.cert.pem()),
+        ],
+        &[&a.reservations, &b.reservations],
+    )
+    .await;
+    a.check().await;
+    assert!(process.logs().contains("using WebTransport HTTP/3"));
+    let mut current = tcp_ready(a.forward, a.marker).await;
+    let mut unchanged = tcp_ready(b.forward, b.marker).await;
+    // A failed UDP bind, invalid config or damaged TLS file must retain the old session.
+    let occupied = std::net::UdpSocket::bind("127.0.0.1:0").unwrap();
+    process.replace(&source.replace(
+        &a.http.to_string(),
+        &occupied.local_addr().unwrap().to_string(),
+    ));
+    process.reload(REJECTED).await;
+    persistent_ok(&mut current, a.marker).await;
+    process.replace(&source);
+    let directory = process.path.parent().unwrap().to_path_buf();
+    fs::write(directory.join("cert.pem"), "invalid certificate").unwrap();
+    process.reload(REJECTED).await;
+    persistent_ok(&mut current, a.marker).await;
+    fs::write(directory.join("cert.pem"), second.cert.pem()).unwrap();
+    fs::write(
+        directory.join("key.pem"),
+        second.signing_key.serialize_pem(),
+    )
+    .unwrap();
+    fs::write(directory.join("ca.pem"), second.cert.pem()).unwrap();
+    sleep(Duration::from_secs(2)).await;
+    persistent_ok(&mut current, a.marker).await;
+    // File changes take effect only with HUP, including on the same UDP port.
+    process.reload(APPLIED).await;
+    a.check().await;
+    persistent_ok(&mut unchanged, b.marker).await;
+    assert!(timeout(LIMIT, current.read_u8()).await.unwrap().is_err());
+    // Repeated rotations exercise the old QUIC endpoint's shutdown before a
+    // replacement starts reading the retained UDP socket on the very same port.
+    for _ in 0..3 {
+        let mut old_forward = tcp_ready(a.forward, a.marker).await;
+        let mut old_reverse = tcp_ready(a.reverse, a.marker + 1).await;
+        let rotated = rcgen::generate_simple_self_signed(vec!["localhost".into()]).unwrap();
+        fs::write(directory.join("cert.pem"), rotated.cert.pem()).unwrap();
+        fs::write(
+            directory.join("key.pem"),
+            rotated.signing_key.serialize_pem(),
+        )
+        .unwrap();
+        fs::write(directory.join("ca.pem"), rotated.cert.pem()).unwrap();
+        process.reload(APPLIED).await;
+        a.check().await;
+        persistent_ok(&mut unchanged, b.marker).await;
+        for stream in [&mut old_forward, &mut old_reverse] {
+            assert!(timeout(LIMIT, stream.read_u8()).await.unwrap().is_err());
+        }
+    }
+    process.replace(&source.replace(
+        &format!("auth_key: '{KEY}-wt'"),
+        "auth_key: 'rotated-secret-0123456789abcdef0123456789'",
+    ));
+    process.reload(APPLIED).await;
+    a.check().await;
+    persistent_ok(&mut unchanged, b.marker).await;
+    process.stop().await;
 }

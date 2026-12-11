@@ -1,0 +1,6 @@
+tcp-reviewed-rtt200 https2 rtt=200 rate=100 repeat=0 cold_ready: p50=619.157ms p95=619.157ms 0.0Mbps CPU=0.00 cores RSS=0.0MiB
+tcp-reviewed-rtt200 https2 rtt=200 rate=100 repeat=0 download: p50=0.000ms p95=0.000ms 47.5Mbps CPU=0.32 cores RSS=34.8MiB
+tcp-reviewed-rtt200 https2 rtt=200 rate=100 repeat=0 mixed: p50=278.864ms p95=588.211ms 87.6Mbps CPU=0.64 cores RSS=59.3MiB
+tcp-reviewed-rtt200 https2 rtt=200 rate=100 repeat=1 cold_ready: p50=617.079ms p95=617.079ms 0.0Mbps CPU=0.00 cores RSS=0.0MiB
+tcp-reviewed-rtt200 https2 rtt=200 rate=100 repeat=1 download: p50=0.000ms p95=0.000ms 51.1Mbps CPU=0.32 cores RSS=35.0MiB
+tcp-reviewed-rtt200 https2 rtt=200 rate=100 repeat=1 mixed: p50=326.929ms p95=1126.878ms 88.9Mbps CPU=0.54 cores RSS=72.7MiB

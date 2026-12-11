@@ -1,12 +1,14 @@
 //! Black-box benchmark of the current YAML-configured executable, with a direct TCP control.
-//! The optional link emulator pipelines bytes with shared per-direction pacing;
+//! The optional TCP link emulator pipelines bytes with shared per-direction pacing;
 //! it does not emulate TCP congestion control, packet loss, or TCP handshakes.
+//! WebTransport uses a separate bounded UDP packet relay, retaining real QUIC
+//! congestion control and allowing packet loss. Neither model replaces WAN tests.
 use std::{
     fs::{self, File, OpenOptions},
     io::Write,
     net::SocketAddr,
     path::{Path, PathBuf},
-    process::{Child, Command, Stdio},
+    process::{Child, Command},
     sync::{Arc, Mutex},
     time::Duration,
 };
@@ -24,13 +26,15 @@ use tokio_util::sync::CancellationToken;
 
 #[path = "../tests/support/nginx.rs"]
 mod nginx_support;
+#[path = "support/udp_link.rs"]
+mod udp_link;
 
 #[derive(Parser)]
 struct Args {
     #[arg(long, default_value = "target/release")]
     binary_dir: PathBuf,
     /// Override the tunnel protocol; otherwise the HTTP version follows each mode.
-    #[arg(long, value_parser = ["auto", "websocket", "http2", "http1"])]
+    #[arg(long, value_parser = ["auto", "webtransport", "websocket", "http2", "http1"])]
     tunnel_protocol: Option<String>,
     /// Measure server-side listeners forwarding to client targets.
     #[arg(long)]
@@ -44,6 +48,9 @@ struct Args {
     /// Shared capacity in each direction, 0 = unlimited.
     #[arg(long, default_value = "0")]
     bandwidth_mbps: u64,
+    /// QUIC packet loss per direction in parts per million (10000 = 1%).
+    #[arg(long, default_value = "0", value_parser = clap::value_parser!(u32).range(0..=100000))]
+    quic_loss_ppm: u32,
     #[arg(long, default_value = "1500")]
     duration_ms: u64,
     #[arg(long, default_value = "3")]
@@ -234,9 +241,10 @@ fn available_port() -> Result<u16> {
 }
 
 async fn start(command: &mut Command, log: &Path, marker: &str) -> Result<Process> {
+    let log_file = File::create(log)?;
     command
-        .stdout(File::create(log)?)
-        .stderr(Stdio::null())
+        .stdout(log_file.try_clone()?)
+        .stderr(log_file)
         .env("RUST_LOG", "info");
     let mut process = Process(command.spawn().context("start release CLI")?);
     timeout(Duration::from_secs(10), async {
@@ -254,7 +262,7 @@ async fn start(command: &mut Command, log: &Path, marker: &str) -> Result<Proces
 }
 
 impl Fixture {
-    async fn new(args: &Args, mode: &str) -> Result<Self> {
+    async fn new(args: &Args, mode: &str, repeat: usize) -> Result<Self> {
         let tunnel_protocol = args
             .tunnel_protocol
             .as_deref()
@@ -263,6 +271,16 @@ impl Fixture {
             } else {
                 "http2"
             });
+        if tunnel_protocol == "webtransport" && mode != "direct" {
+            ensure!(
+                mode.starts_with("https"),
+                "WebTransport benchmark requires an HTTPS mode"
+            );
+            ensure!(
+                args.nginx.is_none(),
+                "Nginx HTTP proxy cannot carry WebTransport"
+            );
+        }
         let server_protocol =
             if args.nginx.is_some() && matches!(tunnel_protocol, "http1" | "http2") {
                 "http1"
@@ -336,8 +354,14 @@ impl Fixture {
             processes.push(
                 start(
                     &mut command,
-                    &files.path().join("server.log"),
-                    "tunnel server listening",
+                    &args
+                        .output
+                        .with_extension(format!("{mode}.{repeat}.server.log")),
+                    if server_protocol == "webtransport" {
+                        "WebTransport UDP listener ready"
+                    } else {
+                        "tunnel server listening"
+                    },
                 )
                 .await?,
             );
@@ -372,7 +396,22 @@ impl Fixture {
             proxies.extend([inner, outer]);
             remote = outer_address;
         }
-        if args.rtt_ms != 0 || args.bandwidth_mbps != 0 {
+        if tunnel_protocol == "webtransport"
+            && mode != "direct"
+            && (args.rtt_ms != 0 || args.bandwidth_mbps != 0 || args.quic_loss_ppm != 0)
+        {
+            remote = udp_link::start(
+                remote,
+                udp_link::Settings {
+                    rtt_ms: args.rtt_ms,
+                    bandwidth_mbps: args.bandwidth_mbps,
+                    loss_ppm: args.quic_loss_ppm,
+                },
+                shutdown.clone(),
+                &mut tasks,
+            )
+            .await?;
+        } else if args.rtt_ms != 0 || args.bandwidth_mbps != 0 {
             let listener = TcpListener::bind("127.0.0.1:0").await?;
             let destination = remote;
             remote = listener.local_addr()?;
@@ -453,7 +492,9 @@ impl Fixture {
             processes.push(
                 start(
                     &mut command,
-                    &files.path().join("client.log"),
+                    &args
+                        .output
+                        .with_extension(format!("{mode}.{repeat}.client.log")),
                     "authenticated server connected",
                 )
                 .await?,
@@ -583,7 +624,7 @@ fn emit(output: &mut File, args: &Args, mode: &str, repeat: usize, row: Row<'_>)
     let mbps = (row.up + row.down) as f64 * 8.0 / row.seconds.max(1e-9) / 1e6;
     writeln!(
         output,
-        "{},{},{},{},{},{},{},{},{:.6},{:.6},{:.6},{},{},{:.6},{:.3},{:.3},{}",
+        "{},{},{},{},{},{},{},{},{:.6},{:.6},{:.6},{},{},{:.6},{:.3},{:.3},{},{},{},{}",
         args.label,
         mode,
         args.rtt_ms,
@@ -600,7 +641,10 @@ fn emit(output: &mut File, args: &Args, mode: &str, repeat: usize, row: Row<'_>)
         row.seconds,
         mbps,
         row.cpu / row.seconds.max(1e-9),
-        row.rss
+        row.rss,
+        args.tunnel_protocol.as_deref().unwrap_or("by-mode"),
+        args.reverse,
+        args.quic_loss_ppm
     )?;
     output.flush()?;
     eprintln!(
@@ -621,7 +665,7 @@ fn emit(output: &mut File, args: &Args, mode: &str, repeat: usize, row: Row<'_>)
 }
 
 async fn measure(args: &Args, mode: &str, repeat: usize, output: &mut File) -> Result<()> {
-    let fixture = Fixture::new(args, mode).await?;
+    let fixture = Fixture::new(args, mode, repeat).await?;
     let duration = Duration::from_millis(args.duration_ms);
     let started = Instant::now();
     let mut echo = prepare(fixture.address, b'E', duration).await?;
@@ -738,7 +782,12 @@ async fn measure(args: &Args, mode: &str, repeat: usize, output: &mut File) -> R
         let barrier = Arc::new(Barrier::new(concurrency + 1));
         let mut tasks = JoinSet::new();
         for _ in 0..concurrency {
-            let stream = prepare(fixture.address, operation, duration).await?;
+            let stream = timeout(
+                Duration::from_secs(30),
+                prepare(fixture.address, operation, duration),
+            )
+            .await
+            .with_context(|| format!("{workload}: prepare timed out"))??;
             tasks.spawn(transfer(stream, operation, duration, barrier.clone()));
         }
         let before = fixture.usage();
@@ -747,11 +796,18 @@ async fn measure(args: &Args, mode: &str, repeat: usize, output: &mut File) -> R
         let mut samples = Vec::new();
         if mixed {
             while started.elapsed() < duration {
-                samples.push(rtt(&mut echo, 64).await?);
+                samples.push(
+                    timeout(Duration::from_secs(30), rtt(&mut echo, 64))
+                        .await
+                        .context("mixed: echo timed out under load")??,
+                );
             }
         }
         let (mut up, mut down) = (0, 0);
-        while let Some(result) = tasks.join_next().await {
+        while let Some(result) = timeout(Duration::from_secs(30), tasks.join_next())
+            .await
+            .with_context(|| format!("{workload}: data did not drain within 30 seconds"))?
+        {
             let (u, d) = result??;
             up += u;
             down += d;
@@ -785,6 +841,12 @@ async fn measure(args: &Args, mode: &str, repeat: usize, output: &mut File) -> R
 async fn main() -> Result<()> {
     let args = Args::parse();
     ensure!(
+        args.quic_loss_ppm == 0
+            || (args.tunnel_protocol.as_deref() == Some("webtransport")
+                && !args.modes.iter().any(|mode| mode == "direct")),
+        "QUIC packet loss requires only WebTransport tunnel modes"
+    );
+    ensure!(
         args.parallel > 0 && args.duration_ms > 0 && args.samples > 0 && args.repeats > 0,
         "counts and duration must be positive"
     );
@@ -796,7 +858,7 @@ async fn main() -> Result<()> {
     if fresh {
         writeln!(
             output,
-            "label,mode,rtt_ms,bandwidth_mbps,repeat,workload,connections,samples,p50_ms,p95_ms,p99_ms,upload_bytes,download_bytes,seconds,mbps,cpu_cores,rss_kib"
+            "label,mode,rtt_ms,bandwidth_mbps,repeat,workload,connections,samples,p50_ms,p95_ms,p99_ms,upload_bytes,download_bytes,seconds,mbps,cpu_cores,rss_kib,tunnel_protocol,reverse,quic_loss_ppm"
         )?;
     }
     for repeat in 0..args.repeats {
