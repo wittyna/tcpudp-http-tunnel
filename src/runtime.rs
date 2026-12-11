@@ -1080,6 +1080,158 @@ mod tests {
     const TEST_KEY: &str = "resource-key-private-0123456789abcdef";
 
     #[tokio::test]
+    async fn stalled_ws_cold_open_authenticates_within_one_setup_deadline() {
+        use crate::{Protocol, config::TunnelProtocol};
+        use std::sync::atomic::{AtomicUsize, Ordering};
+        use tokio::io::{AsyncReadExt, AsyncWriteExt};
+
+        for connect_secs in [1, 2] {
+            for protocol in [Protocol::Http1, Protocol::Http2] {
+                for secure in [false, true] {
+                    // Bind every listener before starting the measured open.
+                    // A Windows connect to an as-yet-unbound port can spend
+                    // most of a second waiting for a refusal unrelated to the
+                    // protocol-selection/authentication setup deadline.
+                    let backend = TcpListener::bind("127.0.0.1:0").await.unwrap();
+                    let upstream = backend.local_addr().unwrap();
+                    let proxy = TcpListener::bind("127.0.0.1:0").await.unwrap();
+                    let address = proxy.local_addr().unwrap();
+                    // No QUIC service is present: drop received packets while
+                    // retaining the port, making WT fallback independent of
+                    // OS-specific ICMP refusal behavior.
+                    let blackhole = UdpSocket::bind(address).await.unwrap();
+                    let mut server_config = Config::parse(&format!(
+                        "mode: server\nauth_key: '{TEST_KEY}'\nlisten: '{upstream}'\n"
+                    ))
+                    .unwrap();
+                    server_config.tunnel_protocol = match protocol {
+                        Protocol::Http1 => TunnelProtocol::Http1,
+                        Protocol::Http2 => TunnelProtocol::Http2,
+                        _ => unreachable!(),
+                    };
+                    let server = server_transport(
+                        &server_config,
+                        &ResourceCache::default().read(&server_config).unwrap(),
+                    )
+                    .unwrap();
+                    let mut config = Config::parse(&format!(
+                        "mode: client\nauth_key: '{TEST_KEY}'\nserver: '{}://localhost:{}/tunnel'\nconnect_timeout: {connect_secs}s\n",
+                        if secure { "https" } else { "http" }, address.port()
+                    ))
+                    .unwrap();
+                    let files = tempfile::tempdir().unwrap();
+                    let acceptor = if secure {
+                        let certificate =
+                            rcgen::generate_simple_self_signed(vec!["localhost".into()]).unwrap();
+                        let pem = certificate.cert.pem();
+                        let tls = tls::server_config_from_pem(
+                            pem.as_bytes(),
+                            certificate.signing_key.serialize_pem().as_bytes(),
+                            if protocol == Protocol::Http1 {
+                                Protocol::Http1
+                            } else {
+                                Protocol::Auto
+                            },
+                        )
+                        .unwrap();
+                        let ca = files.path().join("ca.pem");
+                        std::fs::write(&ca, pem).unwrap();
+                        config.ca_cert = Some(ca);
+                        Some(tokio_rustls::TlsAcceptor::from(tls))
+                    } else {
+                        None
+                    };
+                    let client =
+                        client_transport(&config, &ResourceCache::default().read(&config).unwrap())
+                            .unwrap();
+                    let cancel = CancellationToken::new();
+                    let _cancel_on_drop = cancel.clone().drop_guard();
+                    let mut tasks = JoinSet::new();
+                    tasks.spawn(run_server(
+                        Arc::new(server_config),
+                        cancel.clone(),
+                        Some(backend),
+                        None,
+                        server,
+                        Vec::new(),
+                        Vec::new(),
+                    ));
+                    let attempts = Arc::new(AtomicUsize::new(0));
+                    let observed = attempts.clone();
+                    let stopping = cancel.clone();
+                    tasks.spawn(async move {
+                        let mut relays = JoinSet::new();
+                        let mut packet = [0u8; 2048];
+                        loop {
+                            tokio::select! {
+                                _ = stopping.cancelled() => return Ok(()),
+                                Some(result) = relays.join_next(), if !relays.is_empty() => { result?; },
+                                result = blackhole.recv(&mut packet) => { result?; },
+                                accepted = proxy.accept() => {
+                                    let (tcp, _) = accepted?;
+                                    let acceptor = acceptor.clone();
+                                    let observed = observed.clone();
+                                    relays.spawn(async move {
+                                        let _ = async {
+                                            tcp.set_nodelay(true)?;
+                                            let mut io: BoxTransport = if let Some(acceptor) = acceptor {
+                                                Box::new(acceptor.accept(tcp).await?)
+                                            } else { Box::new(tcp) };
+                                            let mut prefix = [0; 4];
+                                            io.read_exact(&mut prefix).await?;
+                                            if &prefix == b"GET " {
+                                                observed.fetch_add(1, Ordering::Relaxed);
+                                                tokio::io::copy(&mut io, &mut tokio::io::sink()).await?;
+                                            } else {
+                                                let mut remote = TcpStream::connect(upstream).await?;
+                                                remote.set_nodelay(true)?;
+                                                remote.write_all(&prefix).await?;
+                                                tokio::io::copy_bidirectional(&mut io, &mut remote).await?;
+                                            }
+                                            Ok::<_, anyhow::Error>(())
+                                        }.await;
+                                    });
+                                }
+                            }
+                        }
+                    });
+                    let request = Request::Control {
+                        targets: Vec::new(),
+                        forwards: Vec::new(),
+                        udp_targets: Vec::new(),
+                        udp_forwards: Vec::new(),
+                        heartbeat_secs: config.heartbeat_secs,
+                        peer_timeout_secs: config.peer_timeout_secs,
+                    };
+                    // Exactly one production open, with its own strict deadline;
+                    // no retry or capability cache from a previous attempt.
+                    let started = Instant::now();
+                    let (io, session) = open(&client, &config, &request).await
+                        .unwrap_or_else(|error| panic!(
+                            "cold open failed: timeout={connect_secs}s protocol={protocol:?} TLS={secure}: {error:#}"
+                        ));
+                    assert!(session.is_some());
+                    assert_eq!(attempts.load(Ordering::Relaxed), 1);
+                    eprintln!(
+                        "timeout={connect_secs}s protocol={protocol:?} TLS={secure}: authenticated cold open {:?}",
+                        started.elapsed()
+                    );
+                    drop(io);
+                    client.close();
+                    cancel.cancel();
+                    timeout(Duration::from_secs(3), async {
+                        while let Some(result) = tasks.join_next().await {
+                            result.unwrap().unwrap();
+                        }
+                    })
+                    .await
+                    .unwrap();
+                }
+            }
+        }
+    }
+
+    #[tokio::test]
     async fn saturated_rejections_preserve_control_and_existing_relay() {
         use tokio::io::{AsyncReadExt, AsyncWriteExt};
 
