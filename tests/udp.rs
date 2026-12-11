@@ -377,8 +377,82 @@ async fn udp_all_transports_boundaries_sources_and_reverse() {
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
-async fn webtransport_mixed_tcp_udp_concurrency_preserves_streams_and_packets() {
+async fn webtransport_mixed_tcp_udp_preserves_streams_and_recovers_from_packet_loss() {
+    // UDP and QUIC Datagram do not guarantee delivery. Under mixed load,
+    // especially with small OS socket buffers, assert bounded progress and
+    // exact received contents rather than requiring every first send to arrive.
+    // The dedicated boundary test still exercises empty and one-byte datagrams.
+    async fn exchange_with_retries(socket: &UdpSocket, id: u8, packets: &[Vec<u8>], seq: usize) {
+        let size = packets[seq].len();
+        timeout(Duration::from_secs(3), async {
+            let mut sends = 0;
+            let mut ticks = tokio::time::interval(Duration::from_millis(250));
+            ticks.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
+            let mut reply = vec![0; 65_536];
+            loop {
+                tokio::select! {
+                    _ = ticks.tick(), if sends < 6 => {
+                        let sent = socket.send(&packets[seq]).await.unwrap_or_else(|error|
+                            panic!("UDP source={id} seq={seq} size={size} send failed: {error}"));
+                        assert_eq!(sent, size);
+                        sends += 1;
+                    }
+                    received = socket.recv(&mut reply) => {
+                        let len = received.unwrap_or_else(|error|
+                            panic!("UDP source={id} seq={seq} size={size} receive failed: {error}"));
+                        assert!(len >= 8, "UDP source={id} seq={seq}: truncated header ({len} bytes)");
+                        assert_eq!(&reply[..4], b"MUDP", "UDP source={id} seq={seq}: invalid header");
+                        assert_eq!(reply[4], id, "UDP source={id} seq={seq}: crossed source");
+                        let received_seq = usize::from(reply[5]);
+                        assert!(received_seq <= seq, "UDP source={id}: unsent sequence {received_seq}, current={seq}");
+                        assert_eq!(&reply[..len], packets[received_seq],
+                            "UDP source={id} seq={received_seq}: changed length or contents");
+                        if received_seq == seq {
+                            return;
+                        }
+                        // A retried old request may arrive late or out of order.
+                        // Validate it before discarding it; it cannot satisfy
+                        // the current request's progress assertion.
+                    }
+                }
+            }
+        })
+        .await
+        .unwrap_or_else(|_| panic!("UDP source={id} seq={seq} size={size}: no reply within 3s / at most 6 sends"));
+    }
+
     let mut f = Fixture::new("webtransport").await;
+    let dropped = Arc::new(AtomicUsize::new(0));
+    for reverse in [false, true] {
+        let target = udp_socket(false);
+        let address = target.local_addr().unwrap().to_string();
+        if reverse {
+            f.client.targets[0].address = address;
+        } else {
+            f.server.targets[0].address = address;
+        }
+        let cancel = f.cancel.clone();
+        let peers = f.peers.clone();
+        let dropped = dropped.clone();
+        f.tasks.spawn(async move {
+            let mut seen = HashSet::new();
+            let mut data = vec![0; 65_536];
+            loop {
+                let (len, peer) = tokio::select! {
+                    _ = cancel.cancelled() => return Ok(()),
+                    result = target.recv_from(&mut data) => result?,
+                };
+                peers.lock().unwrap().insert(peer);
+                // Deliberately lose the first request from every source to
+                // exercise application retry on the same UDP association.
+                if seen.insert(peer) {
+                    dropped.fetch_add(1, Ordering::Relaxed);
+                    continue;
+                }
+                target.send_to(&data[..len], peer).await?;
+            }
+        });
+    }
     let mut tcp_addresses = Vec::new();
     for reverse in [false, true] {
         let target = tcp_listener();
@@ -447,9 +521,24 @@ async fn webtransport_mixed_tcp_udp_concurrency_preserves_streams_and_packets() 
             assert_eq!(received, payload);
         });
         jobs.spawn(async move {
-            let socket = connected(udp_address).await;
-            for size in [0, 64, 8192, 1, 1200, 8192, 17, 0] {
-                exchange(&socket, &vec![id; size]).await;
+            let socket = udp_socket(false);
+            socket.connect(udp_address).await.unwrap();
+            let packets: Vec<_> = [16, 64, 8192, 32, 1200, 8192, 17, 48]
+                .into_iter()
+                .enumerate()
+                .map(|(seq, size)| {
+                    let mut bytes = (0..size)
+                        .map(|index| id.wrapping_mul(31) ^ index as u8 ^ seq as u8)
+                        .collect::<Vec<_>>();
+                    bytes[..4].copy_from_slice(b"MUDP");
+                    bytes[4] = id;
+                    bytes[5] = seq as u8;
+                    bytes[6..8].copy_from_slice(&(size as u16).to_be_bytes());
+                    bytes
+                })
+                .collect();
+            for seq in 0..packets.len() {
+                exchange_with_retries(&socket, id, &packets, seq).await;
             }
         });
     }
@@ -461,6 +550,7 @@ async fn webtransport_mixed_tcp_udp_concurrency_preserves_streams_and_packets() 
     .await
     .expect("concurrent TCP streams and UDP associations must all make progress");
     assert_eq!(f.peers.lock().unwrap().len(), 16);
+    assert_eq!(dropped.load(Ordering::Relaxed), 16);
     f.stop().await;
 }
 
