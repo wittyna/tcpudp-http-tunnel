@@ -1,0 +1,2 @@
+final-smoke https2 rtt=0 rate=0 repeat=0 cold_ready: p50=2.602ms p95=2.602ms 0.0Mbps CPU=0.00 cores RSS=0.0MiB
+final-smoke https2 rtt=0 rate=0 repeat=0 mixed: p50=3.738ms p95=6.711ms 1040.9Mbps CPU=2.58 cores RSS=34.7MiB

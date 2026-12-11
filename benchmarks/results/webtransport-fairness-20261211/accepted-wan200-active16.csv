@@ -1,0 +1,4 @@
+label,mode,rtt_ms,bandwidth_mbps,repeat,workload,connections,samples,p50_ms,p95_ms,p99_ms,upload_bytes,download_bytes,seconds,mbps,cpu_cores,rss_kib,tunnel_protocol,reverse,quic_loss_ppm
+accepted-wan200-active16,https2,200,100,0,cold_ready,1,1,615.146750,615.146750,615.146750,0,0,0.000000,0.000,0.000,0,webtransport,false,0
+accepted-wan200-active16,https2,200,100,0,download,1,0,0.000000,0.000000,0.000000,0,24051712,3.861277,49.832,0.184,35504,webtransport,false,0
+accepted-wan200-active16,https2,200,100,0,mixed,8,9,278.961583,575.910250,575.910250,0,72089600,6.412029,89.943,0.342,70016,webtransport,false,0

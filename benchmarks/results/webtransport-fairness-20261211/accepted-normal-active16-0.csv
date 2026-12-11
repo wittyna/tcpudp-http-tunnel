@@ -1,0 +1,9 @@
+label,mode,rtt_ms,bandwidth_mbps,repeat,workload,connections,samples,p50_ms,p95_ms,p99_ms,upload_bytes,download_bytes,seconds,mbps,cpu_cores,rss_kib,tunnel_protocol,reverse,quic_loss_ppm
+accepted-normal-active16-0,https2,0,0,0,cold_ready,1,1,2.051083,2.051083,2.051083,0,0,0.000000,0.000,0.000,0,webtransport,false,0
+accepted-normal-active16-0,https2,0,0,0,rtt_64b,1,200,0.131708,0.227250,0.342667,0,0,0.000000,0.000,0.000,0,webtransport,false,0
+accepted-normal-active16-0,https2,0,0,0,rtt_16k,1,200,0.445959,0.569875,0.619375,0,0,0.000000,0.000,0.000,0,webtransport,false,0
+accepted-normal-active16-0,https2,0,0,0,warm_ready,1,10,1.669458,1.712500,1.712500,0,0,0.000000,0.000,0.000,0,webtransport,false,0
+accepted-normal-active16-0,https2,0,0,0,download,1,0,0.000000,0.000000,0.000000,0,583204864,5.028442,927.850,2.194,27392,webtransport,false,0
+accepted-normal-active16-0,https2,0,0,0,duplex,1,0,0.000000,0.000000,0.000000,448724992,281149440,5.056911,1154.656,2.852,56512,webtransport,false,0
+accepted-normal-active16-0,https2,0,0,0,mixed,32,1311,3.656500,6.459709,8.353958,0,762183680,5.723373,1065.363,2.658,50800,webtransport,false,0
+accepted-normal-active16-0,https2,0,0,0,slowreader,2,200,0.124542,0.338042,0.505083,0,0,0.000000,0.000,0.000,53712,webtransport,false,0

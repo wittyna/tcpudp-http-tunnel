@@ -1,0 +1,8 @@
+accepted-normal-active16-0 https2 rtt=0 rate=0 repeat=0 cold_ready: p50=2.051ms p95=2.051ms 0.0Mbps CPU=0.00 cores RSS=0.0MiB
+accepted-normal-active16-0 https2 rtt=0 rate=0 repeat=0 rtt_64b: p50=0.132ms p95=0.227ms 0.0Mbps CPU=0.00 cores RSS=0.0MiB
+accepted-normal-active16-0 https2 rtt=0 rate=0 repeat=0 rtt_16k: p50=0.446ms p95=0.570ms 0.0Mbps CPU=0.00 cores RSS=0.0MiB
+accepted-normal-active16-0 https2 rtt=0 rate=0 repeat=0 warm_ready: p50=1.669ms p95=1.713ms 0.0Mbps CPU=0.00 cores RSS=0.0MiB
+accepted-normal-active16-0 https2 rtt=0 rate=0 repeat=0 download: p50=0.000ms p95=0.000ms 927.8Mbps CPU=2.19 cores RSS=26.8MiB
+accepted-normal-active16-0 https2 rtt=0 rate=0 repeat=0 duplex: p50=0.000ms p95=0.000ms 1154.7Mbps CPU=2.85 cores RSS=55.2MiB
+accepted-normal-active16-0 https2 rtt=0 rate=0 repeat=0 mixed: p50=3.656ms p95=6.460ms 1065.4Mbps CPU=2.66 cores RSS=49.6MiB
+accepted-normal-active16-0 https2 rtt=0 rate=0 repeat=0 slowreader: p50=0.125ms p95=0.338ms 0.0Mbps CPU=0.00 cores RSS=52.5MiB

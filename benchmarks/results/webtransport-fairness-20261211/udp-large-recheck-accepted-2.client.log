@@ -1,0 +1,1 @@
+2026-12-11T05:33:01.113916Z  WARN tcpudp_http_tunnel::udp: UDP datagrams dropped: queue full, limit reached, oversized or tunnel unavailable dropped=1

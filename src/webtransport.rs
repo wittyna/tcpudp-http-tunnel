@@ -14,7 +14,7 @@ use std::{
     pin::Pin,
     sync::{
         Arc, Mutex, Weak,
-        atomic::{AtomicU64, Ordering},
+        atomic::{AtomicU64, AtomicUsize, Ordering},
     },
     task::{Context as TaskContext, Poll},
     time::{Duration, Instant},
@@ -25,7 +25,10 @@ use tokio::{
     task::JoinSet,
     time::timeout,
 };
-use tokio_util::{sync::CancellationToken, task::TaskTracker};
+use tokio_util::{
+    sync::{CancellationToken, ReusableBoxFuture},
+    task::TaskTracker,
+};
 use tracing::{debug, info, warn};
 use wtransport::{Connection, Endpoint, VarInt, endpoint::ConnectOptions, quinn};
 
@@ -39,6 +42,9 @@ const DATAGRAM_QUEUE_OVERHEAD: usize = 128;
 
 const MIN_SEND_WINDOW: u64 = 512 * 1024;
 const MIN_RATE_SAMPLE: Duration = Duration::from_millis(250);
+// Bound each writer's turn before competing streams try the shared send window.
+// QUIC's frame scheduler is fair only after writes have entered that window.
+const WRITE_QUANTUM: usize = 16 * 1024;
 
 /// Estimates queue headroom over at least two current RTTs. A single quiet
 /// interval can mean waiting for ACKs, not an idle application: shrink only
@@ -369,6 +375,7 @@ impl Drop for ClientEndpoint {
 
 struct Session {
     connection: Connection,
+    active_writers: AtomicUsize,
     routes: Arc<Mutex<HashMap<u64, mpsc::Sender<Bytes>>>>,
     receiver: tokio::task::JoinHandle<()>,
     _endpoint: Option<ClientEndpoint>,
@@ -432,6 +439,7 @@ impl Session {
         });
         Arc::new(Self {
             connection,
+            active_writers: AtomicUsize::new(0),
             routes,
             receiver,
             _endpoint: endpoint,
@@ -451,6 +459,9 @@ impl Session {
             id,
             receiver: Some(receiver),
             finished: false,
+            writing: false,
+            write_budget: WRITE_QUANTUM,
+            write_yield: ReusableBoxFuture::new(tokio::task::yield_now()),
         }
     }
     fn close(&self) {
@@ -471,8 +482,17 @@ pub(crate) struct StreamIo {
     id: u64,
     receiver: Option<mpsc::Receiver<Bytes>>,
     finished: bool,
+    writing: bool,
+    write_budget: usize,
+    write_yield: ReusableBoxFuture<'static, ()>,
 }
 impl StreamIo {
+    fn stop_writing(&mut self) {
+        if self.writing {
+            self.session.active_writers.fetch_sub(1, Ordering::Relaxed);
+            self.writing = false;
+        }
+    }
     fn datagrams(&mut self) -> Option<Datagrams> {
         self.receiver.take().map(|receiver| Datagrams {
             session: self.session.clone(),
@@ -483,6 +503,7 @@ impl StreamIo {
 }
 impl Drop for StreamIo {
     fn drop(&mut self) {
+        self.stop_writing();
         self.session.routes.lock().unwrap().remove(&self.id);
         // A cancelled relay must release flow-control/stream credits promptly.
         if !self.finished {
@@ -505,12 +526,43 @@ impl AsyncWrite for StreamIo {
         cx: &mut TaskContext<'_>,
         buf: &[u8],
     ) -> Poll<io::Result<usize>> {
-        Pin::new(&mut self.stream).poll_write(cx, buf)
+        if buf.is_empty() {
+            let result = Pin::new(&mut self.stream).poll_write(cx, buf);
+            if matches!(result, Poll::Ready(Err(_))) {
+                self.stop_writing();
+            }
+            return result;
+        }
+        if !self.writing {
+            self.session.active_writers.fetch_add(1, Ordering::Relaxed);
+            self.writing = true;
+        }
+        if self.write_budget == 0 {
+            if self.session.active_writers.load(Ordering::Relaxed) > 1 {
+                std::task::ready!(self.write_yield.poll(cx));
+            }
+            // Reuse the allocation for every turn; yielding does not add a timer.
+            self.write_yield.set(tokio::task::yield_now());
+            self.write_budget = WRITE_QUANTUM;
+        }
+        let length = buf.len().min(self.write_budget);
+        let result = Pin::new(&mut self.stream).poll_write(cx, &buf[..length]);
+        if let Poll::Ready(Ok(written)) = &result {
+            self.write_budget -= written;
+        } else if matches!(result, Poll::Ready(Err(_))) {
+            self.stop_writing();
+        }
+        result
     }
     fn poll_flush(mut self: Pin<&mut Self>, cx: &mut TaskContext<'_>) -> Poll<io::Result<()>> {
-        Pin::new(&mut self.stream).poll_flush(cx)
+        let result = Pin::new(&mut self.stream).poll_flush(cx);
+        if result.is_ready() {
+            self.stop_writing();
+        }
+        result
     }
     fn poll_shutdown(mut self: Pin<&mut Self>, cx: &mut TaskContext<'_>) -> Poll<io::Result<()>> {
+        self.stop_writing();
         let result = Pin::new(&mut self.stream).poll_shutdown(cx);
         if matches!(result, Poll::Ready(Ok(()))) {
             self.finished = true;
@@ -1031,6 +1083,235 @@ mod tests {
     }
     fn stream(io: &mut BoxTransport) -> &mut StreamIo {
         io.as_mut().as_any_mut().downcast_mut().unwrap()
+    }
+
+    #[tokio::test(flavor = "current_thread")]
+    async fn cancelled_yielded_write_preserves_bytes_and_half_close() {
+        let Fixture {
+            config,
+            tls,
+            cancel,
+            task,
+            mut accepted,
+            ..
+        } = fixture().await;
+        let pool = Pool::new(client_config(&tls, &config).unwrap(), 8);
+        timeout(Duration::from_secs(15), async {
+            let mut io = pool
+                .open(&config.server, Some(KEY), Duration::from_secs(5), true)
+                .await
+                .unwrap()
+                .unwrap();
+            let session = stream(&mut io).session.clone();
+            let prefix: Vec<_> = (0..2 * WRITE_QUANTUM).map(|i| (i % 251) as u8).collect();
+            let suffix: Vec<_> = (0..2 * WRITE_QUANTUM)
+                .map(|i| (250 - i % 251) as u8)
+                .collect();
+            io.write_all(&prefix[..WRITE_QUANTUM]).await.unwrap();
+            let mut peer = accepted.recv().await.unwrap();
+            assert_eq!(stream(&mut io).write_budget, 0);
+            assert_eq!(session.active_writers.load(Ordering::Relaxed), 1);
+            // There is room in the send window: a lone writer must not yield
+            // solely because its previous write exhausted the quantum.
+            std::future::poll_fn(|cx| {
+                let result = Pin::new(&mut io).poll_write(cx, &prefix[WRITE_QUANTUM..]);
+                assert!(matches!(result, Poll::Ready(Ok(WRITE_QUANTUM))));
+                Poll::Ready(())
+            })
+            .await;
+            assert_eq!(stream(&mut io).write_budget, 0);
+
+            let mut competitor = pool
+                .open(&config.server, Some(KEY), Duration::from_secs(5), true)
+                .await
+                .unwrap()
+                .unwrap();
+            competitor.write_u8(99).await.unwrap();
+            let mut competitor_peer = accepted.recv().await.unwrap();
+            assert_eq!(competitor_peer.read_u8().await.unwrap(), 99);
+            assert!(Arc::ptr_eq(&stream(&mut competitor).session, &session));
+            assert_eq!(session.active_writers.load(Ordering::Relaxed), 2);
+
+            // Poll exactly once, then drop only the pending write future. Its
+            // buffer must remain wholly unconsumed when the caller retries.
+            {
+                let write = io.write(&suffix);
+                tokio::pin!(write);
+                std::future::poll_fn(|cx| {
+                    assert!(write.as_mut().poll(cx).is_pending());
+                    Poll::Ready(())
+                })
+                .await;
+            }
+            io.write_all(&suffix).await.unwrap();
+            assert_eq!(stream(&mut io).write_budget, 0);
+
+            // Empty writes and flushing must not spend or replenish the next
+            // write turn; shutting down must also work with a pending yield.
+            assert_eq!(io.write(&[]).await.unwrap(), 0);
+            assert_eq!(session.active_writers.load(Ordering::Relaxed), 2);
+            io.flush().await.unwrap();
+            assert_eq!(session.active_writers.load(Ordering::Relaxed), 1);
+            io.flush().await.unwrap();
+            assert_eq!(session.active_writers.load(Ordering::Relaxed), 1);
+            assert_eq!(stream(&mut io).write_budget, 0);
+            {
+                let write = io.write(b"cancelled bytes must not reach the peer");
+                tokio::pin!(write);
+                std::future::poll_fn(|cx| {
+                    assert!(write.as_mut().poll(cx).is_pending());
+                    Poll::Ready(())
+                })
+                .await;
+            }
+            assert_eq!(session.active_writers.load(Ordering::Relaxed), 2);
+            io.shutdown().await.unwrap();
+            assert!(stream(&mut io).finished);
+            assert_eq!(session.active_writers.load(Ordering::Relaxed), 1);
+            let mut received = Vec::new();
+            peer.read_to_end(&mut received).await.unwrap();
+            let mut expected = prefix;
+            expected.extend_from_slice(&suffix);
+            assert_eq!(received, expected);
+
+            // A local FIN must leave the opposite stream direction usable.
+            peer.write_all(b"reply after client FIN").await.unwrap();
+            peer.shutdown().await.unwrap();
+            let mut reply = Vec::new();
+            io.read_to_end(&mut reply).await.unwrap();
+            assert_eq!(reply, b"reply after client FIN");
+            drop(io);
+            assert_eq!(session.active_writers.load(Ordering::Relaxed), 1);
+            // Dropping an unfinished competing stream also releases its slot.
+            drop(competitor);
+            assert_eq!(session.active_writers.load(Ordering::Relaxed), 0);
+        })
+        .await
+        .expect("cancelled writes and half-close must complete");
+        pool.close();
+        cancel.cancel();
+        task.await.unwrap().unwrap();
+    }
+
+    #[tokio::test(flavor = "current_thread")]
+    async fn bulk_and_small_streams_progress_on_single_thread() {
+        let Fixture {
+            config,
+            tls,
+            cancel,
+            task,
+            mut accepted,
+            ..
+        } = fixture().await;
+        let pool = Pool::new(client_config(&tls, &config).unwrap(), 8);
+        timeout(Duration::from_secs(20), async {
+            let mut bulk = pool
+                .open(&config.server, Some(KEY), Duration::from_secs(5), true)
+                .await
+                .unwrap()
+                .unwrap();
+            bulk.write_u8(1).await.unwrap();
+            bulk.flush().await.unwrap();
+            let mut bulk_peer = accepted.recv().await.unwrap();
+            assert_eq!(bulk_peer.read_u8().await.unwrap(), 1);
+            let mut small = pool
+                .open(&config.server, Some(KEY), Duration::from_secs(5), true)
+                .await
+                .unwrap()
+                .unwrap();
+            small.write_u8(2).await.unwrap();
+            small.flush().await.unwrap();
+            let mut small_peer = accepted.recv().await.unwrap();
+            assert_eq!(small_peer.read_u8().await.unwrap(), 2);
+            assert_eq!(
+                stream(&mut bulk).session.connection.stable_id(),
+                stream(&mut small).session.connection.stable_id()
+            );
+            let session = stream(&mut bulk).session.clone();
+            assert_eq!(session.active_writers.load(Ordering::Relaxed), 0);
+
+            let stop = CancellationToken::new();
+            let writer_stop = stop.clone();
+            let bulk_writer = tokio::spawn(async move {
+                let payload = vec![0x5a; 4 * WRITE_QUANTUM];
+                let mut written = 0usize;
+                loop {
+                    tokio::select! {
+                        biased;
+                        _ = writer_stop.cancelled() => break,
+                        result = bulk.write(&payload) => {
+                            let count = result.unwrap();
+                            assert!(count > 0);
+                            written += count;
+                        }
+                    }
+                }
+                bulk.shutdown().await.unwrap();
+                let mut reply = Vec::new();
+                bulk.read_to_end(&mut reply).await.unwrap();
+                assert!(reply.is_empty());
+                written
+            });
+            let (started, receiving) = tokio::sync::oneshot::channel();
+            let bulk_reader = tokio::spawn(async move {
+                let mut buffer = vec![0; 4 * WRITE_QUANTUM];
+                let mut received = 0usize;
+                let mut started = Some(started);
+                loop {
+                    let count = bulk_peer.read(&mut buffer).await.unwrap();
+                    if count == 0 {
+                        break;
+                    }
+                    assert!(buffer[..count].iter().all(|byte| *byte == 0x5a));
+                    received += count;
+                    if received >= 4 * WRITE_QUANTUM
+                        && let Some(started) = started.take()
+                    {
+                        started.send(()).unwrap();
+                    }
+                }
+                bulk_peer.shutdown().await.unwrap();
+                received
+            });
+            // Bulk traffic remains active until all independent round trips
+            // complete. Assert liveness, not a platform-dependent latency SLA.
+            receiving.await.unwrap();
+            let echo = async {
+                for _ in 0..16 {
+                    let mut message = [0; 69];
+                    small_peer.read_exact(&mut message).await.unwrap();
+                    small_peer.write_all(&message).await.unwrap();
+                    small_peer.flush().await.unwrap();
+                }
+                small_peer.shutdown().await.unwrap();
+            };
+            let probes = async {
+                for sequence in 0..16u8 {
+                    let message = [sequence; 69];
+                    small.write_all(&message).await.unwrap();
+                    small.flush().await.unwrap();
+                    let mut reply = [0; 69];
+                    small.read_exact(&mut reply).await.unwrap();
+                    assert_eq!(reply, message);
+                }
+                small.shutdown().await.unwrap();
+                let mut tail = Vec::new();
+                small.read_to_end(&mut tail).await.unwrap();
+                assert!(tail.is_empty());
+            };
+            tokio::join!(echo, probes);
+            stop.cancel();
+            let written = bulk_writer.await.unwrap();
+            let received = bulk_reader.await.unwrap();
+            assert!(written >= 4 * WRITE_QUANTUM);
+            assert_eq!(received, written);
+            assert_eq!(session.active_writers.load(Ordering::Relaxed), 0);
+        })
+        .await
+        .expect("bulk traffic must allow small streams to make progress");
+        pool.close();
+        cancel.cancel();
+        task.await.unwrap().unwrap();
     }
 
     #[tokio::test]

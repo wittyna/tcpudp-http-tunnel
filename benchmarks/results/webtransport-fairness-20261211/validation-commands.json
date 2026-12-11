@@ -1,0 +1,63 @@
+[
+  {
+    "command": [
+      "cargo",
+      "fmt",
+      "--all"
+    ],
+    "started_unix": 1796966682.5069308,
+    "returncode": 0,
+    "elapsed_seconds": 0.4068570137023926
+  },
+  {
+    "command": [
+      "cargo",
+      "test",
+      "--release",
+      "--locked",
+      "--all-targets"
+    ],
+    "started_unix": 1796966682.914297,
+    "returncode": 0,
+    "elapsed_seconds": 150.4010488986969
+  },
+  {
+    "command": [
+      "cargo",
+      "clippy",
+      "--locked",
+      "--all-targets",
+      "--",
+      "-D",
+      "warnings"
+    ],
+    "started_unix": 1796966833.3169448,
+    "returncode": 0,
+    "elapsed_seconds": 7.420112133026123
+  },
+  {
+    "command": [
+      "cargo",
+      "fmt",
+      "--all",
+      "--",
+      "--check"
+    ],
+    "started_unix": 1796966840.737421,
+    "returncode": 0,
+    "elapsed_seconds": 0.21349787712097168
+  },
+  {
+    "command": [
+      "cargo",
+      "build",
+      "--release",
+      "--locked",
+      "--bin",
+      "tcpudp-http-tunnel"
+    ],
+    "started_unix": 1796966840.951392,
+    "returncode": 0,
+    "elapsed_seconds": 21.739346981048584
+  }
+]

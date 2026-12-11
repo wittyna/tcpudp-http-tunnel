@@ -1,0 +1,17 @@
+{
+  "date": "2026-12-11",
+  "baseline_commit": "37fd919816a4af4d2bac2f1f84f7f7bb6dadba87",
+  "platform": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+  "machine": "arm64",
+  "rust": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "workers_per_tunnel": 4,
+  "benchmark": "loopback, TLS, unchanged perf example; each scenario runs alone",
+  "final_source_sha256": "7581af58ab674840cd80b32c20867bc2f4e208b525a08d72e9b4637027a852dd",
+  "unpublished": true,
+  "notes": [
+    "active16 was measured before an empty-write error-path cleanup; that cleanup does not affect successful writes.",
+    "normal-final and final.rs referred to the earlier unconditional-yield candidate, not the accepted implementation.",
+    "accepted-* contains the interleaved comparison of baseline versus contention-aware active16."
+  ],
+  "validated_binary_sha256": "339b08731ef5d8f12abeff9f54b99f24c9daecb51d31cb98f3676a97282d6cfb"
+}

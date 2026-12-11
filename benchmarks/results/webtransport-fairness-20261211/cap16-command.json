@@ -1,0 +1,23 @@
+[
+  "/var/folders/dt/y80gmm7s50704th50pfj1s740000gn/T/tcpudp-wt-latency-20261211-b50zwv2g/perf-baseline",
+  "--binary-dir",
+  "/var/folders/dt/y80gmm7s50704th50pfj1s740000gn/T/tcpudp-wt-latency-20261211-b50zwv2g/cap16",
+  "--tunnel-protocol",
+  "webtransport",
+  "--modes",
+  "https2",
+  "--workers",
+  "4",
+  "--workloads",
+  "download,mixed",
+  "--parallel",
+  "32",
+  "--duration-ms",
+  "5000",
+  "--repeats",
+  "2",
+  "--label",
+  "cap16",
+  "--output",
+  "/var/folders/dt/y80gmm7s50704th50pfj1s740000gn/T/tcpudp-wt-latency-20261211-b50zwv2g/cap16.csv"
+]

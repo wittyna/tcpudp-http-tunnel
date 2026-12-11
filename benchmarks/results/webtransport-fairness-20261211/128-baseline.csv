@@ -1,0 +1,3 @@
+label,mode,rtt_ms,bandwidth_mbps,repeat,workload,connections,samples,p50_ms,p95_ms,p99_ms,upload_bytes,download_bytes,seconds,mbps,cpu_cores,rss_kib,tunnel_protocol,reverse,quic_loss_ppm
+128-baseline,https2,0,0,0,cold_ready,1,1,2.170875,2.170875,2.170875,0,0,0.000000,0.000,0.000,0,webtransport,false,0
+128-baseline,https2,0,0,0,mixed,128,22,83.354000,251.253792,1116.177833,0,570888502,4.898217,932.402,2.403,60608,webtransport,false,0

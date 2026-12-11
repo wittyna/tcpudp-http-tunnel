@@ -1,0 +1,213 @@
+   Compiling tcpudp-http-tunnel v0.7.0 (/Users/baixiyang/Desktop/bk/4.0/tcp-http-tunnel)
+    Finished `release` profile [optimized] target(s) in 1m 40s
+     Running unittests src/lib.rs (target/release/deps/tcpudp_http_tunnel-6719ff7b1e8ba63a)
+
+running 83 tests
+test client::tests::endpoint_validation_and_ipv6 ... ok
+test client::tests::supplied_tls_snapshot_keeps_the_public_constructor_validation ... ok
+test client::tests::supplied_tls_snapshot_does_not_reopen_the_ca_path ... ok
+test client::tests::cached_http_remains_available_while_one_ws_refresh_is_pending ... ok
+test client::tests::cancelled_refresh_releases_probe_and_preserves_cached_http ... ok
+test client::tests::ws_probe_cancellation_releases_waiters_and_close_wakes_them ... ok
+test config::tests::auth_sources_are_exclusive_and_file_paths_do_not_read_during_parse ... ok
+test config::tests::both_roles_accept_forward_and_target_rules_without_local_reference_requirement ... ok
+test config::tests::default_values_and_single_and_multiple_instances ... ok
+test config::tests::duplicate_keys_and_syntax_errors_are_rejected_without_secrets ... ok
+test config::tests::duration_units_are_exact_and_normalize_before_equality ... ok
+test config::tests::errors_have_safe_field_paths_without_scalar_values ... ok
+test config::tests::explicit_cross_role_fields_are_rejected_even_when_null_or_default ... ok
+test config::tests::grouped_tls_is_strict_and_role_specific ... ok
+test config::tests::instance_and_rule_limits_remain_bounded ... ok
+test client::tests::ws_recovery_and_known_support_keep_handshakes_concurrent ... ok
+test config::tests::invalid_duration_types_formats_overflow_and_ranges_are_rejected ... ok
+test config::tests::named_target_and_forward_semantic_errors_identify_the_rule ... ok
+test config::tests::old_schema_fields_shapes_and_aliases_are_rejected ... ok
+test config::tests::overlapping_listeners_include_wildcards_and_mapped_ipv4_but_allow_tcp_udp ... ok
+test config::tests::semantic_equality_ignores_map_and_forward_order_and_explicit_defaults ... ok
+test config::tests::server_reserved_path_and_protocol_specific_http_capacity_are_checked ... ok
+test config::tests::tunnel_protocols_and_url_schemes_preserve_explicit_ws_rules ... ok
+test config::tests::webtransport_requires_tls_and_reserves_udp_listener ... ok
+test connect::tests::all_failed_or_empty_resolutions_return_errors ... ok
+test connect::tests::an_immediate_family_failure_does_not_wait_for_fallback_delay ... ok
+test config::tests::source_size_extension_and_relative_resource_paths ... ok
+test client::tests::tls_auto_ws_auth_and_certificate_errors_do_not_probe_alternatives ... ok
+test runtime::tests::key_file_limits_single_line_and_redacted_errors ... ok
+test runtime::tests::requested_shutdown_succeeds_when_worker_has_already_stopped ... ok
+test connect::tests::cancellation_drops_both_pending_attempts ... ok
+test runtime::tests::shared_key_path_is_read_once_per_candidate_and_rechecked_next_time ... ok
+test connect::tests::delayed_family_fallback_is_bounded_and_cancels_losing_attempts ... ok
+test runtime::tests::unrequested_worker_exit_is_still_an_error ... ok
+test service::tests::auth_fingerprint_http_gate_and_hmac_use_one_snapshot ... ok
+test service::tests::cancelled_startup_is_successful_and_leaves_no_listener ... ok
+test service::tests::repeated_rejected_preparation_releases_candidate_only_tcp_udp_sockets ... ok
+test client::tests::tls_auto_webtransport_rejections_do_not_reach_available_http_fallback ... ok
+test service::tests::watchdog_restart_keeps_accepted_auth_key_when_file_is_invalid ... ok
+test client::tests::short_connect_timeout_leaves_waiters_time_to_use_http_fallback ... ok
+test tls::tests::invalid_pem_paths_do_not_echo_misplaced_secret_values ... ok
+test tls::tests::malformed_pem_errors_do_not_include_certificate_or_key_contents ... ok
+test client::tests::ws_discovery_coalesces_bursts_and_retries_after_cache_expiry ... ok
+test service::tests::tls_fingerprint_and_prepared_server_client_use_the_same_snapshot ... ok
+test tls::tests::snapshot_configs_preserve_alpn_and_reject_mismatched_keys ... ok
+test tuning::tests::flushes_buffered_output_while_peer_waits_for_reply ... ok
+test tuning::tests::reject_invalid_buffer_and_http2_settings ... ok
+test tls::tests::pem_file_limit_accepts_boundary_and_rejects_larger_files ... ok
+test service::tests::watchdog_restart_uses_last_accepted_tls_and_leaves_other_instance_running ... ok
+test websocket::tests::full_application_frame_fits_in_one_websocket_message ... ok
+test client::tests::tls_auto_prefers_ws_without_probing_an_available_webtransport_endpoint ... ok
+test websocket::tests::oversized_websocket_messages_are_bounded ... ok
+test websocket::tests::ping_pong_does_not_enter_application_and_text_is_rejected ... ok
+test websocket::tests::required_ws_does_not_fall_back_and_auth_failure_never_opens_application ... ok
+test webtransport::tests::adaptive_window_grows_for_current_high_rtt_and_ignores_short_gaps ... ok
+test webtransport::tests::adaptive_window_shrinks_only_after_sustained_low_rate_and_is_bounded ... ok
+test webtransport::tests::adaptive_window_uses_longer_current_rtt_after_path_change ... ok
+test websocket::tests::close_wakes_a_pending_websocket_reader ... ok
+test udp::tests::full_source_queue_drops_without_blocking_another_source ... ok
+test webtransport::tests::handshake_classification_uses_error_variants_not_remote_reason_text ... ok
+test websocket::tests::auto_prefers_ws_and_http_fallback_preserves_protocol_selection ... ok
+test webtransport::tests::pool_budget_includes_lock_wait_and_close_cancels_waiters ... ok
+test webtransport::tests::cancelled_yielded_write_preserves_bytes_and_half_close ... ok
+test webtransport::tests::queued_datagrams_hold_budget_until_last_clone_is_released ... ok
+test webtransport::tests::pool_parallel_cold_start_uses_one_connection ... ok
+test webtransport::tests::pooled_independent_streams_native_datagrams_and_cancellation ... ok
+test webtransport::tests::shared_session_and_stream_limits_release_capacity ... ok
+test websocket::tests::invalid_upgrade_proof_is_not_a_reason_to_fall_back ... ok
+test webtransport::tests::bulk_and_small_streams_progress_on_single_thread ... ok
+test wire::tests::authentication_proof_cannot_be_replayed_with_a_fresh_nonce ... ok
+test wire::tests::client_rejects_server_without_key ... ok
+test wire::tests::datagrams_preserve_empty_and_maximum_boundaries ... ok
+test wire::tests::mutual_authentication_and_wrong_key ... ok
+test wire::tests::reject_malformed_frames_before_allocation ... ok
+test runtime::tests::saturated_rejections_preserve_control_and_existing_relay ... ok
+test webtransport::tests::wrong_key_path_and_untrusted_cert_never_fall_back ... ok
+test webtransport::tests::unavailable_probe_cache_expires_and_reset_cancels_inflight_dial ... ok
+test client::tests::tls_auto_udp_timeout_falls_back_to_http_and_reuses_capability_cache ... ok
+test client::tests::forced_ws_keeps_full_timeout_while_auto_reserves_fallback_time ... ok
+test wire::liveness_tests::partial_progress_resets_idle_deadlines ... ok
+test client::tests::ws_probe_timeout_is_shared_but_auth_errors_are_never_cached_as_http ... ok
+test wire::liveness_tests::silent_peer_times_out_and_does_not_inject_heartbeats_into_tcp ... ok
+test runtime::tests::stalled_ws_cold_open_authenticates_within_one_setup_deadline ... ok
+
+test result: ok. 83 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.66s
+
+     Running unittests src/bin/tunnel.rs (target/release/deps/tcpudp_http_tunnel-775dde17d595e469)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/nginx.rs (target/release/deps/nginx-82a358927790b817)
+
+running 1 test
+test two_nginx_hops_rewrite_paths_and_preserve_streams ... ignored, requires NGINX_BIN pointing to nginx >= 1.25.1
+
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/runtime.rs (target/release/deps/runtime-ba982b8e2da9d8d1)
+
+running 17 tests
+test nginx_idle_heartbeats_halfclose_and_restart ... ignored, requires NGINX_BIN; tests real 2-second proxy timeouts and restart
+test insufficient_http1_physical_limits_and_reserved_health_path_are_rejected ... ok
+test example_configurations_match_and_require_replacing_the_key ... ok
+test fixture_reserves_listener_ports_until_the_corresponding_runtime_starts ... ok
+test connection_limit_is_shared_by_both_directions_and_released ... ok
+test http1_minimum_physical_limit_supports_both_business_directions ... ok
+test websocket_physical_limit_covers_forward_and_handed_off_reverse_streams ... ok
+test websocket_multiport_and_explicit_ws_wss_urls ... ok
+test route_mismatch_rejects_registration ... ok
+test second_client_cannot_replace_an_authenticated_client ... ok
+test wrong_key_never_reaches_any_target ... ok
+test target_half_close_does_not_end_client_upload ... ok
+test webtransport_bidirectional_concurrent_half_close ... ok
+test bidirectional_multiport_http_https_h1_h2_and_half_close ... ok
+test server_restart_closes_old_connections_and_restores_both_directions ... ok
+test forced_tunnel_protocols_reject_http1_without_fallback_but_auto_connects ... ok
+test stalled_ws_leaves_time_for_authenticated_http_fallback ... ok
+
+test result: ok. 16 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 7.99s
+
+     Running tests/service.rs (target/release/deps/service-e34ea0a92fda0ab9)
+
+running 14 tests
+test fixture_holds_business_and_tunnel_ports_until_handoff ... ok
+test rejected_reload_keeps_old_instances_and_retries_after_resource_repair ... ok
+test add_remove_empty_and_missing_configuration_preserve_expected_instances ... ok
+test auth_key_files_rotate_only_on_hup_and_invalid_files_keep_accepted_instances ... ok
+test one_process_runs_multiple_tcp_udp_pairs_over_ws_h1_h2 ... ok
+test single_instance_yaml_starts_and_validates ... ok
+test sighup_rotates_wss_certificates_at_unchanged_paths_and_rejects_invalid_pem ... ok
+test reload_reuses_ports_and_keeps_unchanged_instance_connections ... ok
+test saving_configuration_does_not_reload_until_sighup ... ok
+test reload_changes_tunnel_protocol_on_same_ports_without_interrupting_other_instances ... ok
+test startup_failure_releases_prepared_listeners_and_exits_unsuccessfully ... ok
+test webtransport_manual_reload_rotation_and_udp_bind_rollback ... ok
+test yaml_check_loads_relative_auth_and_tls_files_without_binding_ports ... ok
+test yaml_check_rejects_duplicates_unknown_fields_and_redacts_error_context ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.88s
+
+     Running tests/tunnel.rs (target/release/deps/tunnel-72f7a3d68c092080)
+
+running 27 tests
+test explicit_close_rejects_new_tunnels ... ok
+test forced_h2_rejects_h1_server_without_fallback ... ok
+test forced_h2_server_rejects_h1_client ... ok
+test close_wakes_pending_read_even_after_separate_writer_was_polled ... ok
+test h2_connection_is_recreated_for_new_tunnels_after_disconnect ... ok
+test auth_failure_never_opens_target_or_falls_back ... ok
+test path_failures_do_not_open_target_or_fall_back ... ok
+test raw_http1_connect_preserves_bytes_buffered_after_headers ... ok
+test path_pairs_do_not_deadlock_at_h2_stream_quota ... ok
+test path_drop_releases_quota_and_close_wakes_reader ... ok
+test target_failure_is_502_and_does_not_trigger_fallback ... ok
+test target_can_send_and_half_close_before_client_writes ... ok
+test configured_h2_pool_reuses_exactly_four_connections ... ok
+test tls_rejects_untrusted_certificate_and_wrong_hostname ... ok
+test auto_falls_back_to_h1_and_caches_selection ... ok
+test tcp_half_close_still_receives_target_reply ... ok
+test auto_prefers_h2_and_multiplexes_24_tunnels ... ok
+test tls_without_alpn_uses_h1 ... ok
+test protocol_matrix_and_bidirectional_binary_data ... ok
+test tunnel_keeps_temporary_client_alive ... ok
+test upgraded_tunnel_retains_physical_connection_permit ... ok
+test tunnel_limit_is_enforced_and_released ... ok
+test stalled_h2_negotiation_times_out ... ok
+test path_transport_matrix_binary_data_auth_and_half_close ... ok
+test incomplete_protocol_preface_is_timed_out_by_server ... ok
+test path_auto_multiplexes_and_falls_back_through_all_schemes ... ok
+test unattached_path_session_times_out_and_releases_target ... ok
+
+test result: ok. 27 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.19s
+
+     Running tests/udp.rs (target/release/deps/udp-fb67e239fd7db67c)
+
+running 9 tests
+test udp_nginx_two_hops_idle_and_http_fallback ... ignored, requires NGINX_BIN; two real proxies with TLS and path rewriting
+test udp_tcp_same_port_and_multiple_target_replies ... ok
+test udp_ipv6_target_and_maximum_datagram ... ok
+test udp_lost_application_packet_does_not_block_following_packets ... ok
+test webtransport_mixed_tcp_udp_preserves_streams_and_recovers_from_packet_loss ... ok
+test udp_all_transports_boundaries_sources_and_reverse ... ok
+test udp_reconnect_new_association_no_replay ... ok
+test udp_wrong_key_unknown_route_and_protocol_mismatch_rejected ... ok
+test udp_idle_releases_shared_limit_despite_heartbeats ... ok
+
+test result: ok. 8 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 10.23s
+
+     Running unittests examples/perf.rs (target/release/examples/perf-c09df10b69fc8091)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests examples/probe_burst.rs (target/release/examples/probe_burst-98d8ffb9e2c10d6c)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests examples/udp_perf.rs (target/release/examples/udp_perf-f9c98d573d75daca)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

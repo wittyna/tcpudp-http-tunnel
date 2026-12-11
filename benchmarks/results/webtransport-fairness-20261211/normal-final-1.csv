@@ -1,0 +1,9 @@
+label,mode,rtt_ms,bandwidth_mbps,repeat,workload,connections,samples,p50_ms,p95_ms,p99_ms,upload_bytes,download_bytes,seconds,mbps,cpu_cores,rss_kib,tunnel_protocol,reverse,quic_loss_ppm
+normal-final-1,https2,0,0,0,cold_ready,1,1,2.206375,2.206375,2.206375,0,0,0.000000,0.000,0.000,0,webtransport,false,0
+normal-final-1,https2,0,0,0,rtt_64b,1,200,0.127625,0.376542,0.415083,0,0,0.000000,0.000,0.000,0,webtransport,false,0
+normal-final-1,https2,0,0,0,rtt_16k,1,200,0.511625,0.697792,0.782584,0,0,0.000000,0.000,0.000,0,webtransport,false,0
+normal-final-1,https2,0,0,0,warm_ready,1,10,1.670208,1.789125,1.789125,0,0,0.000000,0.000,0.000,0,webtransport,false,0
+normal-final-1,https2,0,0,0,download,1,0,0.000000,0.000000,0.000000,0,558301184,5.018114,890.057,2.094,26240,webtransport,false,0
+normal-final-1,https2,0,0,0,duplex,1,0,0.000000,0.000000,0.000000,410648576,235798528,5.033529,1027.426,3.054,29888,webtransport,false,0
+normal-final-1,https2,0,0,0,mixed,32,1333,3.572584,6.259458,7.874709,0,780664832,5.768359,1082.685,2.635,36992,webtransport,false,0
+normal-final-1,https2,0,0,0,slowreader,2,200,0.141458,0.346333,0.576625,0,0,0.000000,0.000,0.000,42752,webtransport,false,0

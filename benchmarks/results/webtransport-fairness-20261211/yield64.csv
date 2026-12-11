@@ -1,0 +1,7 @@
+label,mode,rtt_ms,bandwidth_mbps,repeat,workload,connections,samples,p50_ms,p95_ms,p99_ms,upload_bytes,download_bytes,seconds,mbps,cpu_cores,rss_kib,tunnel_protocol,reverse,quic_loss_ppm
+yield64,https2,0,0,0,cold_ready,1,1,2.096292,2.096292,2.096292,0,0,0.000000,0.000,0.000,0,webtransport,false,0
+yield64,https2,0,0,0,download,1,0,0.000000,0.000000,0.000000,0,626262016,5.042185,993.636,2.146,26768,webtransport,false,0
+yield64,https2,0,0,0,mixed,32,494,7.172542,25.857667,39.855125,0,792723456,5.670870,1118.309,2.624,34624,webtransport,false,0
+yield64,https2,0,0,1,cold_ready,1,1,1.899500,1.899500,1.899500,0,0,0.000000,0.000,0.000,0,webtransport,false,0
+yield64,https2,0,0,1,download,1,0,0.000000,0.000000,0.000000,0,623378432,5.014410,994.539,2.148,26512,webtransport,false,0
+yield64,https2,0,0,1,mixed,32,450,9.099541,26.391833,36.482500,0,812449792,5.730944,1134.123,2.668,35456,webtransport,false,0
