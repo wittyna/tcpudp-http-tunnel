@@ -1,4 +1,4 @@
-一个可执行文件，通过 WebSocket、HTTP/3 WebTransport、HTTP/2 或 HTTP/1.1 双向转发 TCP / UDP，支持多个客户端与服务端混合运行、YAML 配置和手动热加载。
+一个可执行文件，通过 WebSocket、HTTP/3 WebTransport、HTTP/2 或 HTTP/1.1 双向转发 TCP / UDP，支持 SOCKS5 动态 TCP 代理、多个客户端与服务端混合运行、YAML 配置和手动热加载。
 
 | 系统 | 下载文件 |
 | --- | --- |
