@@ -392,10 +392,20 @@ mod tests {
     const KEY: &str = "service-private-tests-0123456789abcdef";
 
     fn port() -> SocketAddr {
-        std::net::TcpListener::bind("127.0.0.1:0")
-            .unwrap()
-            .local_addr()
-            .unwrap()
+        // Server instances with `tunnel_protocol: auto` reserve both their
+        // TCP and UDP listeners. Probe a port pair in the same order used by
+        // the runtime so Windows does not later fail the UDP bind with
+        // WSAEACCES after a TCP-only allocation.
+        for _ in 0..32 {
+            let udp = std::net::UdpSocket::bind("127.0.0.1:0").unwrap();
+            let address = udp.local_addr().unwrap();
+            if let Ok(tcp) = std::net::TcpListener::bind(address) {
+                drop(tcp);
+                drop(udp);
+                return address;
+            }
+        }
+        panic!("unable to reserve a TCP/UDP localhost port pair")
     }
     fn server(name: &str, address: SocketAddr) -> String {
         format!("  {name}:\n    mode: server\n    auth_key: '{KEY}'\n    listen: '{address}'\n")

@@ -1294,12 +1294,14 @@ mod tests {
                     // protocol-selection/authentication setup deadline.
                     let backend = TcpListener::bind("127.0.0.1:0").await.unwrap();
                     let upstream = backend.local_addr().unwrap();
-                    let proxy = TcpListener::bind("127.0.0.1:0").await.unwrap();
-                    let address = proxy.local_addr().unwrap();
                     // No QUIC service is present: drop received packets while
                     // retaining the port, making WT fallback independent of
-                    // OS-specific ICMP refusal behavior.
-                    let blackhole = UdpSocket::bind(address).await.unwrap();
+                    // OS-specific ICMP refusal behavior. Bind UDP first so
+                    // Windows does not reject the later TCP bind with
+                    // WSAEACCES when the two transports share a port.
+                    let blackhole = UdpSocket::bind("127.0.0.1:0").await.unwrap();
+                    let address = blackhole.local_addr().unwrap();
+                    let proxy = TcpListener::bind(address).await.unwrap();
                     let mut server_config = Config::parse(&format!(
                         "mode: server\nauth_key: '{TEST_KEY}'\nlisten: '{upstream}'\n"
                     ))
