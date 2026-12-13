@@ -1411,9 +1411,12 @@ mod tests {
                 protocol,
             )
             .unwrap();
-            let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
-            let address = listener.local_addr().unwrap();
-            let udp = Arc::new(tokio::net::UdpSocket::bind(address).await.unwrap());
+            // Reserve the shared TCP/UDP endpoint in the same order used by
+            // the runtime. Windows can reject a UDP bind that follows an
+            // exclusive TCP bind with WSAEACCES.
+            let udp = Arc::new(tokio::net::UdpSocket::bind("127.0.0.1:0").await.unwrap());
+            let address = udp.local_addr().unwrap();
+            let listener = TcpListener::bind(address).await.unwrap();
             let applications = Arc::new(AtomicUsize::new(0));
             let mut server = crate::server::ServerConfig::new("");
             server.tunnel_transport = tunnel_transport;
