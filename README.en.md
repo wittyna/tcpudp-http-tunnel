@@ -201,7 +201,7 @@ Checked against official documentation and source on **2026-12-11**. ✓ means s
 | Connection authentication | Shared key | SSH user auth / fingerprint | mTLS / path restrictions | User auth / plugins | Token / OIDC | Per-service token |
 | Configuration interface | YAML | CLI + JSON auth file | CLI + YAML restrictions | CLI / YAML / JSON | TOML / YAML / JSON | TOML |
 | Dynamic configuration / reload | Manual, per instance | Auth file auto-reload | Restrictions / certificates auto-reload | Web API | `frpc` proxy reload | Service config auto-reload |
-| SOCKS5 proxy | ✓ | ✓ | ✓ | ✓ | Built-in plugin | — |
+| SOCKS5 proxy (dynamic targets) | ✓ | ✓ | ✓ | ✓ | Built-in plugin | — |
 | Bandwidth limits | — | — | — | ✓ | ✓ | — |
 | Management API / Prometheus | — / — | — / — | — / — | ✓ / ✓ | ✓ / ✓ | — / — |
 

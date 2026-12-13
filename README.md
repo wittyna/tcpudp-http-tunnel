@@ -201,7 +201,7 @@ Windows 在运行程序的控制台按 **Ctrl+Break** 重载，按 **Ctrl+C** �
 | 连接认证 | 共享密钥 | SSH 用户认证 / 指纹 | mTLS / 路径限制 | 用户认证 / 插件 | Token / OIDC | 服务级 Token |
 | 配置入口 | YAML | CLI + JSON 认证文件 | CLI + YAML 限制规则 | CLI / YAML / JSON | TOML / YAML / JSON | TOML |
 | 动态配置 / 热加载 | 手动，实例级 | 认证文件自动更新 | 限制规则 / 证书自动更新 | Web API | `frpc` 代理规则重载 | 服务配置自动更新 |
-| SOCKS5 代理 | ✓ | ✓ | ✓ | ✓ | 内置插件 | — |
+| SOCKS5 代理（动态目标） | ✓ | ✓ | ✓ | ✓ | 内置插件 | — |
 | 带宽限速 | — | — | — | ✓ | ✓ | — |
 | 管理 API / Prometheus | — / — | — / — | — / — | ✓ / ✓ | ✓ / ✓ | — / — |
 

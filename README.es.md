@@ -199,7 +199,7 @@ Verificado con la documentación y el código oficiales el **2026-12-11**. ✓ i
 | Autenticación de conexión | Clave compartida | Usuario SSH / huella | mTLS / restricciones de ruta | Usuarios / plugins | Token / OIDC | Token por servicio |
 | Interfaz de configuración | YAML | CLI + archivo JSON de autenticación | CLI + restricciones YAML | CLI / YAML / JSON | TOML / YAML / JSON | TOML |
 | Configuración dinámica / recarga | Manual, por instancia | Archivo de autenticación automático | Restricciones / certificados automáticos | API web | Recarga de proxies `frpc` | Recarga automática de servicios |
-| Proxy SOCKS5 | ✓ | ✓ | ✓ | ✓ | Plugin integrado | — |
+| Proxy SOCKS5 (destinos dinámicos) | ✓ | ✓ | ✓ | ✓ | Plugin integrado | — |
 | Límites de ancho de banda | — | — | — | ✓ | ✓ | — |
 | API de gestión / Prometheus | — / — | — / — | — / — | ✓ / ✓ | ✓ / ✓ | — / — |
 
