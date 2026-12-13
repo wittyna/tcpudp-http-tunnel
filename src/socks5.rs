@@ -1,10 +1,7 @@
 //! Minimal SOCKS5 CONNECT support for dynamic TCP forwarding.
 use anyhow::{Context, Result, bail, ensure};
 use std::net::{IpAddr, Ipv4Addr, Ipv6Addr};
-use tokio::{
-    io::{AsyncReadExt, AsyncWriteExt},
-    net::TcpStream,
-};
+use tokio::io::{AsyncRead, AsyncReadExt, AsyncWrite, AsyncWriteExt};
 
 const VERSION: u8 = 5;
 const NO_AUTH: u8 = 0;
@@ -12,7 +9,10 @@ const NO_ACCEPTABLE_METHODS: u8 = 0xff;
 
 /// Complete the client-side SOCKS5 negotiation and return the requested
 /// authority in the canonical `host:port` form used by the tunnel request.
-pub(crate) async fn negotiate(stream: &mut TcpStream) -> Result<String> {
+pub(crate) async fn negotiate<S>(stream: &mut S) -> Result<String>
+where
+    S: AsyncRead + AsyncWrite + Unpin + ?Sized,
+{
     ensure!(
         stream.read_u8().await? == VERSION,
         "SOCKS5 version is required"
@@ -67,7 +67,10 @@ pub(crate) async fn negotiate(stream: &mut TcpStream) -> Result<String> {
     })
 }
 
-pub(crate) async fn reply(stream: &mut TcpStream, code: u8) -> Result<()> {
+pub(crate) async fn reply<S>(stream: &mut S, code: u8) -> Result<()>
+where
+    S: AsyncRead + AsyncWrite + Unpin + ?Sized,
+{
     stream
         .write_all(&[VERSION, code, 0, 1, 0, 0, 0, 0, 0, 0])
         .await?;
@@ -78,10 +81,7 @@ pub(crate) async fn reply(stream: &mut TcpStream, code: u8) -> Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use tokio::{
-        io::{AsyncReadExt, AsyncWriteExt},
-        net::TcpListener,
-    };
+    use tokio::io::{AsyncReadExt, AsyncWriteExt, duplex};
 
     #[tokio::test]
     async fn negotiates_ipv4_domain_and_ipv6_connect_requests() {
@@ -98,13 +98,8 @@ mod tests {
             ),
             (ipv6, "[::1]:1234"),
         ] {
-            let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
-            let address = listener.local_addr().unwrap();
-            let server = tokio::spawn(async move {
-                let (mut stream, _) = listener.accept().await.unwrap();
-                negotiate(&mut stream).await.unwrap()
-            });
-            let mut client = TcpStream::connect(address).await.unwrap();
+            let (mut client, mut server) = duplex(1024);
+            let server = tokio::spawn(async move { negotiate(&mut server).await.unwrap() });
             client.write_all(&[5, 1, 0]).await.unwrap();
             let mut method = [0; 2];
             client.read_exact(&mut method).await.unwrap();
@@ -116,26 +111,20 @@ mod tests {
 
     #[tokio::test]
     async fn rejects_authentication_and_non_connect_requests() {
-        let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
-        let address = listener.local_addr().unwrap();
+        let (mut client, mut server_stream) = duplex(1024);
         let server = tokio::spawn(async move {
-            let (mut stream, _) = listener.accept().await.unwrap();
-            assert!(negotiate(&mut stream).await.is_err());
+            assert!(negotiate(&mut server_stream).await.is_err());
         });
-        let mut client = TcpStream::connect(address).await.unwrap();
         client.write_all(&[5, 1, 2]).await.unwrap();
         let mut reply = [0; 2];
         client.read_exact(&mut reply).await.unwrap();
         assert_eq!(reply, [5, NO_ACCEPTABLE_METHODS]);
         server.await.unwrap();
 
-        let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
-        let address = listener.local_addr().unwrap();
+        let (mut client, mut server_stream) = duplex(1024);
         let server = tokio::spawn(async move {
-            let (mut stream, _) = listener.accept().await.unwrap();
-            assert!(negotiate(&mut stream).await.is_err());
+            assert!(negotiate(&mut server_stream).await.is_err());
         });
-        let mut client = TcpStream::connect(address).await.unwrap();
         client.write_all(&[5, 1, 0]).await.unwrap();
         let mut method = [0; 2];
         client.read_exact(&mut method).await.unwrap();
