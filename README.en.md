@@ -138,7 +138,7 @@ instances:
 
   client:
     mode: client
-    server: "https://tunnel.example.com/tunnel"  # Nginx terminates TLS and forwards to server:8080
+    server: "https://tunnel.example.com/tunnel"  # Nginx 终止 TLS，并转发到 server:8080
     tunnel_protocol: auto
     auth_key_file: secrets/tunnel.key
     socks5:

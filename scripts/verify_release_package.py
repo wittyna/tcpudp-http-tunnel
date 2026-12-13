@@ -132,7 +132,8 @@ def check_documentation(root):
 
 def check_readme(binary):
     readme = (ROOT / 'README.md').read_text(encoding='utf-8')
-    configs = re.findall(r'```yaml\n(.*?)```', readme, flags=re.DOTALL)
+    quickstart = readme.split('## 快速上手', 1)[1].split('## 配置约定', 1)[0]
+    configs = re.findall(r'```yaml\n(.*?)```', quickstart, flags=re.DOTALL)
     assert len(configs) == 1, 'Expected one complete README quickstart config'
     with tempfile.TemporaryDirectory(prefix='readme-quickstart-') as temporary:
         root = Path(temporary)

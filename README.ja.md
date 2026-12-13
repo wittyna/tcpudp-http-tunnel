@@ -138,7 +138,7 @@ instances:
 
   client:
     mode: client
-    server: "https://tunnel.example.com/tunnel"  # Nginx で TLS を終端し server:8080 へ転送
+    server: "https://tunnel.example.com/tunnel"  # Nginx 终止 TLS，并转发到 server:8080
     tunnel_protocol: auto
     auth_key_file: secrets/tunnel.key
     socks5:
@@ -154,6 +154,7 @@ instances:
 ```sh
 curl --proxy socks5h://127.0.0.1:1080 http://internal.example
 ssh -o 'ProxyCommand=nc -x 127.0.0.1:1080 %h %p' user@127.0.0.1
+
 curl --proxy socks5h://127.0.0.1:2080 http://127.0.0.1:9000
 ```
 
