@@ -106,22 +106,69 @@ To use **WebTransport**, set `tunnel_protocol: webtransport` on both ends, use a
 
 ### SOCKS5 dynamic proxy
 
-Use `socks5.listen` on the side where applications connect, and `socks5.allow` on the side where the targets live. The target-side tunnel endpoint opens the destination connection; both ends must contain a `socks5` section.
+SOCKS5 is for cases where the destination is chosen at connection time: for example, reaching SSH, database, or HTTP services in a private network through the tunnel, or reaching many different `host:port` destinations. The application uses one local SOCKS5 port instead of a separate `forwards` entry for every destination.
+
+| Setting | Meaning |
+| --- | --- |
+| `socks5.listen` | Starts the local SOCKS5 entry point used by applications. Optional. |
+| `socks5.allow` | Allowlist of local destinations that the peer may reach. Optional. |
+
+Both ends must contain a `socks5` section so the capability is enabled during control registration. One end may configure only `listen`, while the other configures only `allow`. After an application sends a request, the tunnel endpoint that owns the destination opens the final `host:port`. `allow: ["*"]` permits every destination and can create an open proxy; use an explicit allowlist in production.
+
+For a one-process local test, change the `server` URL to `http://127.0.0.1:8080/tunnel`. For a public deployment, keep HTTPS and let Nginx forward to the server listener.
+
+**Complete two-end configuration** (also available as [`config/socks5.yml`](config/socks5.yml)). When deploying on two machines, keep the corresponding instance on each machine. When one process manages both sides, keep both instances below.
 
 ```yaml
-# On the target side
-socks5:
-  allow:
-    - "127.0.0.1:22"
-    - "127.0.0.1:3000"
-    - "127.0.0.1:3306"
+instances:
+  server:
+    mode: server
+    listen: "0.0.0.0:8080"
+    path: "/tunnel"
+    tunnel_protocol: auto
+    auth_key_file: secrets/tunnel.key
+    socks5:
+      # Server-side applications can reach client.allow through this port.
+      listen: "127.0.0.1:2080"
+      # The peer may reach these services on the server machine.
+      allow:
+        - "127.0.0.1:22"
+        - "127.0.0.1:3000"
+        - "127.0.0.1:3306"
 
-# On the application side
-socks5:
-  listen: "127.0.0.1:1080"
+  client:
+    mode: client
+    server: "https://tunnel.example.com/tunnel"  # Nginx terminates TLS and forwards to server:8080
+    tunnel_protocol: auto
+    auth_key_file: secrets/tunnel.key
+    socks5:
+      # Client-side applications use this SOCKS5 entry point.
+      listen: "127.0.0.1:1080"
+      # The peer may reach this service on the client machine.
+      allow:
+        - "127.0.0.1:9000"
 ```
 
-For example: `curl --proxy socks5h://127.0.0.1:1080 http://internal.example`. `allow: ["*"]` permits every destination and can create an open proxy; use explicit `host:port` entries in production. See [`config/socks5.yml`](config/socks5.yml).
+Usage examples:
+
+```sh
+# Reach a server-side service through the client-side SOCKS5 port
+curl --proxy socks5h://127.0.0.1:1080 http://internal.example
+ssh -o 'ProxyCommand=nc -x 127.0.0.1:1080 %h %p' user@127.0.0.1
+
+# Let a server-side application reach a client-side target
+curl --proxy socks5h://127.0.0.1:2080 http://127.0.0.1:9000
+```
+
+Choosing between fixed `forwards` and SOCKS5:
+
+| Scenario | Recommendation |
+| --- | --- |
+| A few fixed services such as 22, 3000, and 3306 | Use `forwards`; the rules are explicit and applications connect to fixed local ports. |
+| Many destinations, changing destinations, or applications that already support SOCKS5 | Use SOCKS5 and maintain the `allow` list. |
+| The application cannot use SOCKS5 and only needs a few fixed services | Use `forwards`. |
+
+The comparison row “SOCKS5 proxy” means this dynamic `host:port` proxy capability. It does not automatically expose every destination and is different from fixed port forwarding.
 
 ## Reload configuration
 

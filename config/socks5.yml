@@ -1,11 +1,17 @@
-# One process can run both sides. Use the same auth key on both instances.
+# Complete two-end SOCKS5 example.
+# On two machines, keep only the corresponding instance on each machine.
+# On one process, both instances can run together.
 instances:
   server:
     mode: server
     listen: "0.0.0.0:8080"
+    path: "/tunnel"
+    tunnel_protocol: auto
     auth_key_file: secrets/tunnel.key
-    # The peer may use SOCKS5 to reach these services.
     socks5:
+      # Server-side applications can reach client.allow through this port.
+      listen: "127.0.0.1:2080"
+      # The peer may reach these services on the server machine.
       allow:
         - "127.0.0.1:22"
         - "127.0.0.1:3000"
@@ -13,8 +19,12 @@ instances:
 
   client:
     mode: client
-    server: "https://example.com/tunnel"
+    server: "https://tunnel.example.com/tunnel" # Nginx terminates TLS and forwards to server:8080
+    tunnel_protocol: auto
     auth_key_file: secrets/tunnel.key
-    # Applications on this machine use this local SOCKS5 entry point.
     socks5:
+      # Client-side applications use this SOCKS5 entry point.
       listen: "127.0.0.1:1080"
+      # The peer may reach this service on the client machine.
+      allow:
+        - "127.0.0.1:9000"

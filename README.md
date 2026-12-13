@@ -106,22 +106,69 @@ ssh -p 10022 your-user@127.0.0.1
 
 ### SOCKS5 动态代理
 
-在需要动态访问多个目标时，给一端配置 `socks5.listen`，在目标所在的一端配置 `socks5.allow`。目标连接由目标所在端发起；两端的 `socks5` 字段都要存在。
+SOCKS5 适合“目标地址在使用时才决定”的场景：例如本地电脑通过隧道访问远端内网中的 SSH、数据库、HTTP 服务，或者需要访问很多不同的 `host:port`。应用只连接一个本地 SOCKS5 端口，不需要为每个目标再写一条 `forwards`。
+
+| 配置 | 作用 |
+| --- | --- |
+| `socks5.listen` | 在本端开启 SOCKS5 入口，应用连接这个地址。可选。 |
+| `socks5.allow` | 声明本端允许对端访问的目标白名单。可选。 |
+
+两端都要有 `socks5` 字段，才能在控制连接中启用 SOCKS5 能力；一端可以只配置 `listen`，另一端只配置 `allow`。应用发起请求后，由目标所在端连接最终的 `host:port`。`allow: ["*"]` 会允许任意目标，可能形成开放代理，生产环境应使用明确的白名单。
+
+单进程在同一台机器上测试时，把 `server` URL 改为 `http://127.0.0.1:8080/tunnel`；公网部署则保留 HTTPS，并让 Nginx 转发到服务端监听端口。
+
+**完整双端配置**（可保存为 [`config/socks5.yml`](config/socks5.yml)）。如果部署在两台机器上，每台机器保留对应的一个实例；如果由一个进程管理两端，可以保留下面两个实例。
 
 ```yaml
-# 目标所在端
-socks5:
-  allow:
-    - "127.0.0.1:22"
-    - "127.0.0.1:3000"
-    - "127.0.0.1:3306"
+instances:
+  server:
+    mode: server
+    listen: "0.0.0.0:8080"
+    path: "/tunnel"
+    tunnel_protocol: auto
+    auth_key_file: secrets/tunnel.key
+    socks5:
+      # 服务器本机应用可通过它访问 client.allow 中的目标。
+      listen: "127.0.0.1:2080"
+      # 允许对端访问服务器本机的 SSH、应用和 MySQL。
+      allow:
+        - "127.0.0.1:22"
+        - "127.0.0.1:3000"
+        - "127.0.0.1:3306"
 
-# 使用 SOCKS5 的一端
-socks5:
-  listen: "127.0.0.1:1080"
+  client:
+    mode: client
+    server: "https://tunnel.example.com/tunnel"  # Nginx 终止 TLS，并转发到 server:8080
+    tunnel_protocol: auto
+    auth_key_file: secrets/tunnel.key
+    socks5:
+      # 客户端本机应用使用这个 SOCKS5 入口。
+      listen: "127.0.0.1:1080"
+      # 允许对端访问客户端本机的应用。
+      allow:
+        - "127.0.0.1:9000"
 ```
 
-应用可使用 `curl --proxy socks5h://127.0.0.1:1080 http://internal.example`，或将 SOCKS5 地址配置到数据库、浏览器等客户端。`allow: ["*"]` 会允许任意目标，可能形成开放代理；生产环境建议填写明确的 `host:port` 白名单。完整示例见 [`config/socks5.yml`](config/socks5.yml)。
+使用示例：
+
+```sh
+# 通过 client 侧 SOCKS5 访问 server 侧 SSH
+curl --proxy socks5h://127.0.0.1:1080 http://internal.example
+ssh -o 'ProxyCommand=nc -x 127.0.0.1:1080 %h %p' user@127.0.0.1
+
+# 如果要让 server 侧应用访问 client 侧目标，使用 127.0.0.1:2080
+curl --proxy socks5h://127.0.0.1:2080 http://127.0.0.1:9000
+```
+
+固定 `forwards` 与 SOCKS5 的选择：
+
+| 场景 | 建议 |
+| --- | --- |
+| 只暴露固定的 22、3000、3306 等端口 | 使用 `forwards`，规则更明确，应用直接连接本地转发端口 |
+| 目标很多、目标地址经常变化，或应用本身支持 SOCKS5 | 使用 SOCKS5，只维护 `allow` 白名单 |
+| 应用不支持 SOCKS5，且只需要少数固定服务 | 使用 `forwards` |
+
+对比表中的“SOCKS5 代理”指上面的动态 `host:port` 代理能力，不代表自动开放所有目标，也不等同于固定端口转发。
 
 ## 更新配置
 

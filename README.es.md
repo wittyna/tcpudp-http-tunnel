@@ -107,22 +107,66 @@ Para usar **WebTransport**, configura `tunnel_protocol: webtransport` en ambos e
 
 ### Proxy dinámico SOCKS5
 
-Configura `socks5.listen` donde se conectan las aplicaciones y `socks5.allow` donde están los destinos. El extremo que contiene el destino abre la conexión; ambos extremos deben tener una sección `socks5`.
+SOCKS5 sirve cuando el destino se elige al abrir cada conexión: por ejemplo, para llegar por el túnel a SSH, bases de datos o servicios HTTP de una red privada, o para acceder a muchos destinos `host:port`. La aplicación usa un solo puerto SOCKS5 local en vez de una entrada `forwards` por cada destino.
+
+| Configuración | Significado |
+| --- | --- |
+| `socks5.listen` | Abre la entrada SOCKS5 local que usan las aplicaciones. Opcional. |
+| `socks5.allow` | Lista de destinos locales que el otro extremo puede alcanzar. Opcional. |
+
+Ambos extremos deben tener una sección `socks5` para anunciar esta capacidad durante el registro de control. Un extremo puede configurar solo `listen` y el otro solo `allow`. Después de la solicitud de la aplicación, el extremo que contiene el destino abre el `host:port` final. `allow: ["*"]` permite cualquier destino y puede crear un proxy abierto; en producción usa una lista explícita.
+
+Para una prueba local en un solo proceso, cambia la URL de `server` a `http://127.0.0.1:8080/tunnel`. En producción pública conserva HTTPS y haz que Nginx reenvíe al puerto de escucha del servidor.
+
+**Configuración completa de los dos extremos** (también disponible en [`config/socks5.yml`](config/socks5.yml)). Al desplegar en dos máquinas, conserva en cada una la instancia correspondiente. Si un proceso administra ambos lados, conserva las dos instancias siguientes.
 
 ```yaml
-# En el extremo de los destinos
-socks5:
-  allow:
-    - "127.0.0.1:22"
-    - "127.0.0.1:3000"
-    - "127.0.0.1:3306"
+instances:
+  server:
+    mode: server
+    listen: "0.0.0.0:8080"
+    path: "/tunnel"
+    tunnel_protocol: auto
+    auth_key_file: secrets/tunnel.key
+    socks5:
+      # Las aplicaciones del servidor acceden a client.allow por este puerto.
+      listen: "127.0.0.1:2080"
+      # El otro extremo puede acceder a estos servicios del servidor.
+      allow:
+        - "127.0.0.1:22"
+        - "127.0.0.1:3000"
+        - "127.0.0.1:3306"
 
-# En el extremo de las aplicaciones
-socks5:
-  listen: "127.0.0.1:1080"
+  client:
+    mode: client
+    server: "https://tunnel.example.com/tunnel"  # Nginx termina TLS y reenvía a server:8080
+    tunnel_protocol: auto
+    auth_key_file: secrets/tunnel.key
+    socks5:
+      # Las aplicaciones del cliente usan esta entrada SOCKS5.
+      listen: "127.0.0.1:1080"
+      # El otro extremo puede acceder a este servicio del cliente.
+      allow:
+        - "127.0.0.1:9000"
 ```
 
-Ejemplo: `curl --proxy socks5h://127.0.0.1:1080 http://internal.example`. `allow: ["*"]` permite cualquier destino y puede crear un proxy abierto; en producción usa una lista explícita de `host:port`. Consulta [`config/socks5.yml`](config/socks5.yml).
+Ejemplos:
+
+```sh
+curl --proxy socks5h://127.0.0.1:1080 http://internal.example
+ssh -o 'ProxyCommand=nc -x 127.0.0.1:1080 %h %p' user@127.0.0.1
+curl --proxy socks5h://127.0.0.1:2080 http://127.0.0.1:9000
+```
+
+Elegir entre `forwards` fijos y SOCKS5:
+
+| Situación | Recomendación |
+| --- | --- |
+| Pocos servicios fijos como 22, 3000 y 3306 | Usa `forwards`; las reglas son explícitas y la aplicación usa puertos locales fijos. |
+| Muchos destinos, destinos variables o aplicaciones que ya soportan SOCKS5 | Usa SOCKS5 y mantén la lista `allow`. |
+| La aplicación no soporta SOCKS5 y solo necesita pocos servicios fijos | Usa `forwards`. |
+
+La fila “Proxy SOCKS5” de la comparación significa esta capacidad dinámica `host:port`. No expone todos los destinos automáticamente y es diferente del reenvío de puertos fijos.
 
 ## Recargar la configuración
 

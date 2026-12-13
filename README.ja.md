@@ -106,22 +106,66 @@ ssh -p 10022 your-user@127.0.0.1
 
 ### SOCKS5 動的プロキシ
 
-アプリケーション側に `socks5.listen`、接続先のある側に `socks5.allow` を設定します。接続先へのダイヤルは接続先側が行います。両端に `socks5` セクションが必要です。
+SOCKS5 は接続時に接続先を選ぶ場合に使います。たとえば、トンネル経由でプライベートネットワークの SSH、データベース、HTTP サービスへ接続したり、多数の `host:port` に接続したりできます。アプリケーションは 1 つの SOCKS5 ポートを使うため、接続先ごとに `forwards` を追加する必要がありません。
+
+| 設定 | 意味 |
+| --- | --- |
+| `socks5.listen` | アプリケーションが接続するローカル SOCKS5 入口。任意。 |
+| `socks5.allow` | 相手に接続を許可する、このインスタンス側の接続先リスト。任意。 |
+
+制御接続で SOCKS5 機能を有効にするため、両端に `socks5` セクションが必要です。一方を `listen` のみ、もう一方を `allow` のみとしても構いません。アプリケーションの要求後、接続先を持つ側が最終的な `host:port` へ接続します。`allow: ["*"]` はすべての接続先を許可し、オープンプロキシになる可能性があります。本番では明示的な許可リストを使ってください。
+
+同一マシンで 1 プロセスのテストを行う場合は `server` URL を `http://127.0.0.1:8080/tunnel` に変更します。公開環境では HTTPS のまま、Nginx からサーバーの待受ポートへ転送します。
+
+**両端の完全な設定例**（[`config/socks5.yml`](config/socks5.yml) にもあります）。2 台に配置する場合は各マシンに対応するインスタンスだけを残します。1 プロセスで両端を管理する場合は、次の 2 つのインスタンスを残します。
 
 ```yaml
-# 接続先側
-socks5:
-  allow:
-    - "127.0.0.1:22"
-    - "127.0.0.1:3000"
-    - "127.0.0.1:3306"
+instances:
+  server:
+    mode: server
+    listen: "0.0.0.0:8080"
+    path: "/tunnel"
+    tunnel_protocol: auto
+    auth_key_file: secrets/tunnel.key
+    socks5:
+      # サーバー側のアプリケーションが client.allow へ接続する入口。
+      listen: "127.0.0.1:2080"
+      # 相手にサーバー側のサービスへの接続を許可。
+      allow:
+        - "127.0.0.1:22"
+        - "127.0.0.1:3000"
+        - "127.0.0.1:3306"
 
-# アプリケーション側
-socks5:
-  listen: "127.0.0.1:1080"
+  client:
+    mode: client
+    server: "https://tunnel.example.com/tunnel"  # Nginx で TLS を終端し server:8080 へ転送
+    tunnel_protocol: auto
+    auth_key_file: secrets/tunnel.key
+    socks5:
+      # クライアント側のアプリケーションが使う SOCKS5 入口。
+      listen: "127.0.0.1:1080"
+      # 相手にクライアント側のサービスへの接続を許可。
+      allow:
+        - "127.0.0.1:9000"
 ```
 
-例：`curl --proxy socks5h://127.0.0.1:1080 http://internal.example`。`allow: ["*"]` はすべての接続先を許可し、オープンプロキシになる可能性があります。本番では明示的な `host:port` の許可リストを使ってください。詳しくは [`config/socks5.yml`](config/socks5.yml) を参照してください。
+使用例：
+
+```sh
+curl --proxy socks5h://127.0.0.1:1080 http://internal.example
+ssh -o 'ProxyCommand=nc -x 127.0.0.1:1080 %h %p' user@127.0.0.1
+curl --proxy socks5h://127.0.0.1:2080 http://127.0.0.1:9000
+```
+
+固定 `forwards` と SOCKS5 の選択：
+
+| 場面 | 推奨 |
+| --- | --- |
+| 22、3000、3306 など少数の固定サービス | `forwards`。規則が明確で、アプリケーションは固定ポートへ接続します。 |
+| 接続先が多い、頻繁に変わる、またはアプリケーションが SOCKS5 に対応 | SOCKS5。`allow` リストだけを管理します。 |
+| アプリケーションが SOCKS5 に対応せず、固定サービスが少数 | `forwards`。 |
+
+比較表の「SOCKS5 プロキシ」は、この動的な `host:port` プロキシ機能を指します。すべての接続先を自動公開する機能でも、固定ポート転送でもありません。
 
 ## 設定のリロード
 
