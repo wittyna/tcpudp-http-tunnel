@@ -1,0 +1,20 @@
+# One process can run both sides. Use the same auth key on both instances.
+instances:
+  server:
+    mode: server
+    listen: "0.0.0.0:8080"
+    auth_key_file: secrets/tunnel.key
+    # The peer may use SOCKS5 to reach these services.
+    socks5:
+      allow:
+        - "127.0.0.1:22"
+        - "127.0.0.1:3000"
+        - "127.0.0.1:3306"
+
+  client:
+    mode: client
+    server: "https://example.com/tunnel"
+    auth_key_file: secrets/tunnel.key
+    # Applications on this machine use this local SOCKS5 entry point.
+    socks5:
+      listen: "127.0.0.1:1080"

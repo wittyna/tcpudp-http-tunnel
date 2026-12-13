@@ -72,6 +72,14 @@ pub struct Target {
     pub address: String,
 }
 
+#[derive(Clone, PartialEq, Eq)]
+pub struct Socks5Config {
+    /// Optional local SOCKS5 CONNECT listener.
+    pub listen: Option<SocketAddr>,
+    /// Targets this instance allows its peer to reach through SOCKS5.
+    pub allow: Vec<String>,
+}
+
 // Deliberately no Debug: never print the PSK in diagnostics.
 #[derive(Clone, PartialEq, Eq)]
 pub struct Config {
@@ -100,6 +108,7 @@ pub struct Config {
     pub udp_queue_capacity: usize,
     pub listeners: Vec<Listener>,
     pub targets: Vec<Target>,
+    pub socks5: Option<Socks5Config>,
 }
 fn udp_idle() -> u64 {
     60
@@ -415,6 +424,14 @@ impl ServiceConfig {
                     .or_default()
                     .insert(listener.listen, name)?;
             }
+            if let Some(socks5) = &instance.socks5
+                && let Some(address) = socks5.listen
+            {
+                bindings
+                    .entry((Network::Tcp, address.port()))
+                    .or_default()
+                    .insert(address, name)?;
+            }
         }
         Ok(())
     }
@@ -501,6 +518,7 @@ impl Config {
             "udp_queue_capacity",
             "forwards",
             "targets",
+            "socks5",
         ];
         let map = object(value, path)?;
         fields(map, FIELDS, path)?;
@@ -688,6 +706,29 @@ impl Config {
                 });
             }
         }
+        let socks5 = if let Some(value) = field(map, "socks5") {
+            let socks_path = format!("{path}.socks5");
+            let socks = object(value, &socks_path)?;
+            fields(socks, &["listen", "allow"], &socks_path)?;
+            let listen = field(socks, "listen")
+                .map(|value| socket(value, &format!("{socks_path}.listen")))
+                .transpose()?;
+            let allow = match field(socks, "allow") {
+                None => Vec::new(),
+                Some(value) => value
+                    .as_sequence()
+                    .with_context(|| format!("{socks_path}.allow: expected a sequence"))?
+                    .iter()
+                    .enumerate()
+                    .map(|(index, value)| {
+                        text(value, &format!("{socks_path}.allow[{index}]")).map(str::to_owned)
+                    })
+                    .collect::<Result<Vec<_>>>()?,
+            };
+            Some(Socks5Config { listen, allow })
+        } else {
+            None
+        };
         let config = Self {
             mode,
             auth_key,
@@ -726,6 +767,7 @@ impl Config {
             udp_queue_capacity: count(map, "udp_queue_capacity", udp_queue(), path)?,
             listeners,
             targets,
+            socks5,
         };
         config.validate_at(path)?;
         Ok(config)
@@ -751,6 +793,9 @@ impl Config {
             (a.listen, a.protocol as u8, &a.route).cmp(&(b.listen, b.protocol as u8, &b.route))
         });
         self.targets.sort_by(|a, b| a.name.cmp(&b.name));
+        if let Some(socks5) = &mut self.socks5 {
+            socks5.allow.sort();
+        }
     }
     pub fn validate(&self) -> Result<()> {
         self.validate_at("instance")
@@ -797,6 +842,39 @@ impl Config {
             self.listeners.len() <= 256 && self.targets.len() <= 256,
             "{path}: at most 256 forwards and 256 targets are allowed"
         );
+        if let Some(socks5) = &self.socks5 {
+            ensure!(
+                socks5.listen.is_some() || !socks5.allow.is_empty(),
+                "{path}.socks5: configure listen and/or allow"
+            );
+            if let Some(address) = socks5.listen {
+                ensure!(
+                    address.port() > 0,
+                    "{path}.socks5.listen: port must be nonzero"
+                );
+            }
+            ensure!(
+                socks5.allow.len() <= 256,
+                "{path}.socks5.allow: at most 256 entries are allowed"
+            );
+            for (index, allowed) in socks5.allow.iter().enumerate() {
+                ensure!(
+                    allowed == "*" || !allowed.is_empty(),
+                    "{path}.socks5.allow[{index}]: target must not be empty"
+                );
+                if allowed != "*" {
+                    let authority: hyper::http::uri::Authority = allowed.parse().map_err(|_| {
+                        anyhow::anyhow!("{path}.socks5.allow[{index}]: expected host:port or *")
+                    })?;
+                    ensure!(
+                        !authority.host().is_empty()
+                            && authority.port_u16().is_some_and(|port| port > 0)
+                            && !allowed.contains('@'),
+                        "{path}.socks5.allow[{index}]: expected host:port with a nonzero port"
+                    );
+                }
+            }
+        }
         ensure!(
             (1..=86400).contains(&self.udp_idle_timeout_secs),
             "{path}.udp_idle_timeout: must be 1s..24h"
@@ -1570,5 +1648,26 @@ mod tests {
         assert!(read_source(&path).is_err());
         assert!(ServiceConfig::parse(&huge).is_err());
         assert!(Config::parse(&huge).is_err());
+    }
+
+    #[test]
+    fn socks5_configuration_is_symmetric_and_validates_targets() {
+        let source = format!(
+            "{SERVER}socks5:\n  listen: '127.0.0.1:1080'\n  allow:\n    - 'DB.INTERNAL:5432'\n    - '*'\n"
+        );
+        let config = Config::parse(&source).unwrap();
+        let socks5 = config.socks5.as_ref().unwrap();
+        assert_eq!(socks5.listen.unwrap().port(), 1080);
+        assert_eq!(socks5.allow, vec!["*", "DB.INTERNAL:5432"]);
+
+        for invalid in [
+            format!("{SERVER}socks5: {{ allow: [''] }}\n"),
+            format!("{SERVER}socks5: {{ allow: ['localhost'] }}\n"),
+            format!("{SERVER}socks5: {{ allow: ['127.0.0.1:0'] }}\n"),
+            format!("{SERVER}socks5: {{ listen: '127.0.0.1:0' }}\n"),
+            format!("{SERVER}socks5: {{}}\n"),
+        ] {
+            assert!(Config::parse(&invalid).is_err(), "accepted {invalid}");
+        }
     }
 }

@@ -104,6 +104,25 @@ ssh -p 10022 your-user@127.0.0.1
 
 **WebTransport** を使う場合は、両端で `tunnel_protocol: webtransport` を指定し、クライアントには `https://` URL を設定します。サーバー側で TLS を設定し、対応する UDP ポートを開放してください。通常の Nginx HTTP リバースプロキシでは直接転送できません。詳しくは [WebTransport のデプロイ](deploy/WEBTRANSPORT.md) を参照してください。既定の `auto` は引き続き WebSocket を優先します。WebTransport の探測がタイムアウトした場合はフォールバックしますが、明示的な拒否や認証・TLS エラーでは停止します。
 
+### SOCKS5 動的プロキシ
+
+アプリケーション側に `socks5.listen`、接続先のある側に `socks5.allow` を設定します。接続先へのダイヤルは接続先側が行います。両端に `socks5` セクションが必要です。
+
+```yaml
+# 接続先側
+socks5:
+  allow:
+    - "127.0.0.1:22"
+    - "127.0.0.1:3000"
+    - "127.0.0.1:3306"
+
+# アプリケーション側
+socks5:
+  listen: "127.0.0.1:1080"
+```
+
+例：`curl --proxy socks5h://127.0.0.1:1080 http://internal.example`。`allow: ["*"]` はすべての接続先を許可し、オープンプロキシになる可能性があります。本番では明示的な `host:port` の許可リストを使ってください。詳しくは [`config/socks5.yml`](config/socks5.yml) を参照してください。
+
 ## 設定のリロード
 
 保存後に**手動でリロード**してください。Linux / macOS では次を実行します。
@@ -135,7 +154,7 @@ Windows では、プログラムを実行しているコンソールで **Ctrl+B
 | 接続認証 | 共有鍵 | SSH ユーザー認証 / 指紋 | mTLS / パス制限 | ユーザー認証 / プラグイン | Token / OIDC | サービス別 Token |
 | 設定方法 | YAML | CLI + JSON 認証ファイル | CLI + YAML 制限ルール | CLI / YAML / JSON | TOML / YAML / JSON | TOML |
 | 動的設定 / リロード | 手動、インスタンス単位 | 認証ファイル自動更新 | 制限ルール / 証明書自動更新 | Web API | `frpc` 転送ルールの更新 | サービス設定の自動更新 |
-| SOCKS5 プロキシ | — | ✓ | ✓ | ✓ | 内蔵プラグイン | — |
+| SOCKS5 プロキシ | ✓ | ✓ | ✓ | ✓ | 内蔵プラグイン | — |
 | 帯域制限 | — | — | — | ✓ | ✓ | — |
 | 管理 API / Prometheus | — / — | — / — | — / — | ✓ / ✓ | ✓ / ✓ | — / — |
 
@@ -343,6 +362,7 @@ Linux / Windows の性能、実際の WAN、Ingress、本番の接続先、ラ�
 | 両端を個別に設定 | [サーバー](config/server.yml) · [クライアント](config/client.yml) |
 | 複数インスタンスやパラメーターの調整 | [同時実行](config/multi.yml) · [全設定（TLS を含む）](config/full.yml) |
 | WebTransport を有効化 | [デプロイと制限](deploy/WEBTRANSPORT.md) · [サーバー](config/webtransport-server.yml) · [クライアント](config/webtransport-client.yml) |
+| SOCKS5 動的プロキシを使う | [SOCKS5 の例](config/socks5.yml) |
 | UDP を転送 | [UDP の設定と制限](deploy/UDP.md) |
 | Linux で常駐実行 | [デプロイと systemd](deploy/LINUX.md) |
 | Windows で実行 | [PowerShell での起動とリロード](deploy/WINDOWS-AMD64.md) |

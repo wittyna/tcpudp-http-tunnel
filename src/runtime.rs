@@ -36,6 +36,7 @@ enum Request {
         forwards: Vec<String>,
         udp_targets: Vec<String>,
         udp_forwards: Vec<String>,
+        socks5: bool,
         heartbeat_secs: u64,
         peer_timeout_secs: u64,
     },
@@ -46,6 +47,10 @@ enum Request {
     ForwardUdp {
         session: String,
         route: String,
+    },
+    Socks5 {
+        session: String,
+        address: String,
     },
     Reverse {
         session: String,
@@ -88,6 +93,7 @@ impl Reply {
 enum Event {
     Open { id: String, route: String },
     OpenUdp { id: String, route: String },
+    OpenSocks5 { id: String, address: String },
     Rejected { id: String },
 }
 fn reject_reverse(sender: &mpsc::Sender<Event>, id: String) -> Result<()> {
@@ -107,6 +113,11 @@ struct Session {
 enum LocalEndpoint {
     Tcp(TcpStream),
     Udp(udp::Endpoint),
+}
+enum ReverseTarget {
+    Tcp(String),
+    Udp(String),
+    Socks5(String),
 }
 struct Pending {
     session: String,
@@ -208,6 +219,9 @@ impl SocketPool {
                         udp.insert(listener.listen);
                     }
                 }
+            }
+            if let Some(address) = config.socks5.as_ref().and_then(|socks5| socks5.listen) {
+                tcp.insert(address);
             }
         }
         self.tcp.retain(|address, _| tcp.contains(address));
@@ -338,6 +352,7 @@ pub(crate) struct Prepared {
     role: PreparedRole,
     tcp: Vec<(TcpListener, String)>,
     udp: Vec<(UdpSocket, String)>,
+    socks5: Option<TcpListener>,
 }
 impl Prepared {
     pub(crate) async fn new(config: Config, sockets: &mut SocketPool) -> Result<Self> {
@@ -369,6 +384,12 @@ impl Prepared {
         for listener in &config.listeners {
             ensure!(
                 addresses.insert((listener.protocol, listener.listen)),
+                "duplicate instance listener address"
+            );
+        }
+        if let Some(address) = config.socks5.as_ref().and_then(|socks5| socks5.listen) {
+            ensure!(
+                addresses.insert((Network::Tcp, address)),
                 "duplicate instance listener address"
             );
         }
@@ -420,11 +441,16 @@ impl Prepared {
                 }
             }
         }
+        let socks5 = match config.socks5.as_ref().and_then(|socks5| socks5.listen) {
+            Some(address) => Some(sockets.tcp(address).await?),
+            None => None,
+        };
         Ok(Self {
             config,
             role,
             tcp,
             udp,
+            socks5,
         })
     }
     pub(crate) fn template(&self) -> TransportTemplate {
@@ -456,11 +482,20 @@ impl Prepared {
                     *http,
                     self.tcp,
                     self.udp,
+                    self.socks5,
                 )
                 .await
             }
             PreparedRole::Client(client) => {
-                run_client(self.config, shutdown, client, self.tcp, self.udp).await
+                run_client(
+                    self.config,
+                    shutdown,
+                    client,
+                    self.tcp,
+                    self.udp,
+                    self.socks5,
+                )
+                .await
             }
         }
     }
@@ -478,6 +513,28 @@ async fn target(config: &Config, route: &str) -> Result<TcpStream> {
     .await
     .context("target connection timed out")?
     .context("target connection failed")?;
+    stream.set_nodelay(true)?;
+    Ok(stream)
+}
+
+fn socks5_allowed(config: &Config, address: &str) -> bool {
+    config.socks5.as_ref().is_some_and(|socks5| {
+        socks5
+            .allow
+            .iter()
+            .any(|allowed| allowed == "*" || allowed.eq_ignore_ascii_case(address))
+    })
+}
+
+async fn socks5_target(config: &Config, address: &str) -> Result<TcpStream> {
+    ensure!(
+        socks5_allowed(config, address),
+        "SOCKS5 destination is not in the configured allowlist"
+    );
+    let stream = timeout(config.connect_timeout(), crate::connect::tcp(address))
+        .await
+        .context("SOCKS5 target connection timed out")?
+        .context("SOCKS5 target connection failed")?;
     stream.set_nodelay(true)?;
     Ok(stream)
 }
@@ -568,6 +625,7 @@ fn server_transport(config: &Config, snapshot: &ResourceSnapshot) -> Result<Serv
     }
     Ok(http)
 }
+#[allow(clippy::too_many_arguments)]
 async fn run_server(
     config: Arc<Config>,
     shutdown: CancellationToken,
@@ -576,6 +634,7 @@ async fn run_server(
     mut http: ServerConfig,
     bound: Vec<(TcpListener, String)>,
     udp_bound: Vec<(UdpSocket, String)>,
+    socks5_listener: Option<TcpListener>,
 ) -> Result<()> {
     let tasks = TaskTracker::new();
     let state = Arc::new(ServerState {
@@ -637,6 +696,60 @@ async fn run_server(
             }
         }.in_current_span());
     }
+    if let Some(listener) = socks5_listener {
+        let state = state.clone();
+        let cancel = shutdown.clone();
+        let tasks = tasks.clone();
+        workers.spawn(async move {
+            loop {
+                let (mut tcp, _) = tokio::select! {
+                    _ = cancel.cancelled() => return Ok(()),
+                    result = listener.accept() => result?,
+                };
+                tcp.set_nodelay(true)?;
+                let Ok(address) = crate::socks5::negotiate(&mut tcp).await else {
+                    continue;
+                };
+                let Some(session) = state.current.lock().unwrap().clone() else {
+                    let _ = crate::socks5::reply(&mut tcp, 0x01).await;
+                    continue;
+                };
+                let Ok(permit) = state.permits.clone().try_acquire_owned() else {
+                    let _ = crate::socks5::reply(&mut tcp, 0x01).await;
+                    continue;
+                };
+                let state = state.clone();
+                spawn_task(&tasks, cancel.clone(), async move {
+                    let _permit = permit;
+                    tokio::select! {
+                        _ = session.cancel.cancelled() => Ok(()),
+                        result = async {
+                            let id = wire::random_id()?;
+                            let (sender, receiver) = oneshot::channel();
+                            state.pending.lock().unwrap().insert(id.clone(), Pending { session: session.id.clone(), sender });
+                            let _guard = PendingGuard { state: state.clone(), id: id.clone() };
+                            let setup = wire::deadline(state.config.connect_timeout(), async {
+                                session.sender.send(Event::OpenSocks5 { id, address }).await.context("control connection closed")?;
+                                receiver.await.context("reverse SOCKS5 connection refused or interrupted")
+                            }).await;
+                            match setup {
+                                Ok((io, finished)) => {
+                                    crate::socks5::reply(&mut tcp, 0).await?;
+                                    let result = wire::relay(io, tcp, &state.config).await;
+                                    let _ = finished.send(());
+                                    result
+                                }
+                                Err(error) => {
+                                    let _ = crate::socks5::reply(&mut tcp, 0x01).await;
+                                    Err(error)
+                                }
+                            }
+                        } => result,
+                    }
+                });
+            }
+        }.in_current_span());
+    }
     for (socket, route) in udp_bound {
         let state = state.clone();
         workers.spawn(udp::listen(socket, state.config.clone(), shutdown.clone(), move |endpoint| {
@@ -680,6 +793,7 @@ async fn handle_server(mut io: BoxTransport, state: Arc<ServerState>) -> Result<
             forwards,
             udp_targets,
             udp_forwards,
+            socks5,
             heartbeat_secs,
             peer_timeout_secs,
         } => {
@@ -702,7 +816,8 @@ async fn handle_server(mut io: BoxTransport, state: Arc<ServerState>) -> Result<
                     .any(|t| &t.name == f && t.protocol == Network::Udp)
             }) && heartbeat_secs > 0
                 && heartbeat_secs <= state.config.peer_timeout_secs / 3
-                && peer_timeout_secs >= state.config.heartbeat_secs * 3;
+                && peer_timeout_secs >= state.config.heartbeat_secs * 3
+                && socks5 == state.config.socks5.is_some();
             if !valid {
                 wire::send_message(
                     &mut io,
@@ -801,6 +916,31 @@ async fn handle_server(mut io: BoxTransport, state: Arc<ServerState>) -> Result<
                     };
                     wire::deadline(state.config.connect_timeout(), wire::send_message(&mut io, &Reply::ok(None))).await?;
                     udp::relay(io, endpoint, &state.config).await
+                } => result,
+            }
+        }
+        Request::Socks5 {
+            session: id,
+            address,
+        } => {
+            let session = session(&state, &id)?;
+            let _permit = state
+                .permits
+                .clone()
+                .try_acquire_owned()
+                .context("active TCP/UDP connection limit reached")?;
+            tokio::select! {
+                _ = session.cancel.cancelled() => Ok(()),
+                result = async {
+                    let tcp = match socks5_target(&state.config, &address).await {
+                        Ok(tcp) => tcp,
+                        Err(error) => {
+                            wire::deadline(state.config.connect_timeout(), wire::send_message(&mut io, &Reply::error("SOCKS5 target is unavailable or route is not allowed"))).await?;
+                            return Err(error);
+                        }
+                    };
+                    wire::deadline(state.config.connect_timeout(), wire::send_message(&mut io, &Reply::ok(None))).await?;
+                    wire::relay(io, tcp, &state.config).await
                 } => result,
             }
         }
@@ -919,6 +1059,7 @@ async fn run_client(
     client: Client,
     bound: Vec<(TcpListener, String)>,
     udp_bound: Vec<(UdpSocket, String)>,
+    socks5_listener: Option<TcpListener>,
 ) -> Result<()> {
     let tasks = TaskTracker::new();
     let permits = Arc::new(Semaphore::new(config.max_connections));
@@ -989,6 +1130,62 @@ async fn run_client(
             })
         }).in_current_span());
     }
+    if let Some(listener) = socks5_listener {
+        let config = config.clone();
+        let client = client.clone();
+        let active = active_rx.clone();
+        let permits = permits.clone();
+        let tasks = tasks.clone();
+        let cancel = shutdown.clone();
+        workers.spawn(
+            async move {
+                loop {
+                    let (mut tcp, _) = tokio::select! {
+                        _ = cancel.cancelled() => return Ok(()),
+                        result = listener.accept() => result?,
+                    };
+                    tcp.set_nodelay(true)?;
+                    let address = match crate::socks5::negotiate(&mut tcp).await {
+                        Ok(address) => address,
+                        Err(_) => continue,
+                    };
+                    let Some(session) = active.borrow().clone() else {
+                        let _ = crate::socks5::reply(&mut tcp, 0x01).await;
+                        continue;
+                    };
+                    let Ok(permit) = permits.clone().try_acquire_owned() else {
+                        let _ = crate::socks5::reply(&mut tcp, 0x01).await;
+                        continue;
+                    };
+                    let config = config.clone();
+                    let client = client.clone();
+                    spawn_task(&tasks, session.cancel.clone(), async move {
+                        let _permit = permit;
+                        let setup = open(
+                            &client,
+                            &config,
+                            &Request::Socks5 {
+                                session: session.id,
+                                address,
+                            },
+                        )
+                        .await;
+                        match setup {
+                            Ok((io, _)) => {
+                                crate::socks5::reply(&mut tcp, 0).await?;
+                                wire::relay(io, tcp, &config).await
+                            }
+                            Err(error) => {
+                                let _ = crate::socks5::reply(&mut tcp, 0x01).await;
+                                Err(error)
+                            }
+                        }
+                    });
+                }
+            }
+            .in_current_span(),
+        );
+    }
     let worker_config = config.clone();
     let worker_client = client.clone();
     let worker_cancel = shutdown.clone();
@@ -1005,6 +1202,7 @@ async fn run_client(
                     forwards: config.listeners.iter().filter(|l| l.protocol == Network::Tcp).map(|l| l.route.clone()).collect(),
                     udp_targets: config.targets.iter().filter(|t| t.protocol == Network::Udp).map(|t| t.name.clone()).collect(),
                     udp_forwards: config.listeners.iter().filter(|l| l.protocol == Network::Udp).map(|l| l.route.clone()).collect(),
+                    socks5: config.socks5.is_some(),
                     heartbeat_secs: config.heartbeat_secs,
                     peer_timeout_secs: config.peer_timeout_secs,
                 };
@@ -1016,9 +1214,10 @@ async fn run_client(
                 active_tx.send_replace(Some(Session { id: id.clone(), cancel: cancel.clone(), sender: sender.clone() }));
                 info!("authenticated server connected; forward and reverse routes ready");
                 control(io, receiver, &config, |event| {
-                    let (request_id, route, network) = match event {
-                        Event::Open { id, route } => (id, route, Network::Tcp),
-                        Event::OpenUdp { id, route } => (id, route, Network::Udp),
+                    let (request_id, reverse_target) = match event {
+                        Event::Open { id, route } => (id, ReverseTarget::Tcp(route)),
+                        Event::OpenUdp { id, route } => (id, ReverseTarget::Udp(route)),
+                        Event::OpenSocks5 { id, address } => (id, ReverseTarget::Socks5(address)),
                         _ => bail!("unexpected control event from server"),
                     };
                     let Ok(permit) = permits.clone().try_acquire_owned() else {
@@ -1032,9 +1231,10 @@ async fn run_client(
                     spawn_task(&worker_tasks, cancel.clone(), async move {
                         let _permit = permit;
                         let setup = wire::deadline(config.connect_timeout(), async {
-                            let endpoint = match network {
-                                Network::Tcp => LocalEndpoint::Tcp(target(&config, &route).await?),
-                                Network::Udp => LocalEndpoint::Udp(udp::target(&config, &route).await?),
+                            let endpoint = match reverse_target {
+                                ReverseTarget::Tcp(route) => LocalEndpoint::Tcp(target(&config, &route).await?),
+                                ReverseTarget::Udp(route) => LocalEndpoint::Udp(udp::target(&config, &route).await?),
+                                ReverseTarget::Socks5(address) => LocalEndpoint::Tcp(socks5_target(&config, &address).await?),
                             };
                             let (io, _) = open(&client, &config, &Request::Reverse { session: id, id: request_id.clone() }).await?;
                             Ok((io, endpoint))
@@ -1155,6 +1355,7 @@ mod tests {
                         server,
                         Vec::new(),
                         Vec::new(),
+                        None,
                     ));
                     let attempts = Arc::new(AtomicUsize::new(0));
                     let observed = attempts.clone();
@@ -1200,6 +1401,7 @@ mod tests {
                         forwards: Vec::new(),
                         udp_targets: Vec::new(),
                         udp_forwards: Vec::new(),
+                        socks5: false,
                         heartbeat_secs: config.heartbeat_secs,
                         peer_timeout_secs: config.peer_timeout_secs,
                     };

@@ -104,6 +104,25 @@ ssh -p 10022 your-user@127.0.0.1
 
 使用 **WebTransport** 时，两端指定 `tunnel_protocol: webtransport`，客户端使用 `https://`，服务端直接配置 TLS 并开放对应 UDP 端口。普通 Nginx HTTP 反代不能直接转发它；参见 [WebTransport 部署](deploy/WEBTRANSPORT.md)。默认 `auto` 仍优先 WebSocket；WebTransport 探测超时可回退，明确拒绝或认证/TLS 错误会停止回退。
 
+### SOCKS5 动态代理
+
+在需要动态访问多个目标时，给一端配置 `socks5.listen`，在目标所在的一端配置 `socks5.allow`。目标连接由目标所在端发起；两端的 `socks5` 字段都要存在。
+
+```yaml
+# 目标所在端
+socks5:
+  allow:
+    - "127.0.0.1:22"
+    - "127.0.0.1:3000"
+    - "127.0.0.1:3306"
+
+# 使用 SOCKS5 的一端
+socks5:
+  listen: "127.0.0.1:1080"
+```
+
+应用可使用 `curl --proxy socks5h://127.0.0.1:1080 http://internal.example`，或将 SOCKS5 地址配置到数据库、浏览器等客户端。`allow: ["*"]` 会允许任意目标，可能形成开放代理；生产环境建议填写明确的 `host:port` 白名单。完整示例见 [`config/socks5.yml`](config/socks5.yml)。
+
 ## 更新配置
 
 保存文件后，**手动触发**重载。Linux / macOS 使用：
@@ -135,7 +154,7 @@ Windows 在运行程序的控制台按 **Ctrl+Break** 重载，按 **Ctrl+C** �
 | 连接认证 | 共享密钥 | SSH 用户认证 / 指纹 | mTLS / 路径限制 | 用户认证 / 插件 | Token / OIDC | 服务级 Token |
 | 配置入口 | YAML | CLI + JSON 认证文件 | CLI + YAML 限制规则 | CLI / YAML / JSON | TOML / YAML / JSON | TOML |
 | 动态配置 / 热加载 | 手动，实例级 | 认证文件自动更新 | 限制规则 / 证书自动更新 | Web API | `frpc` 代理规则重载 | 服务配置自动更新 |
-| SOCKS5 代理 | — | ✓ | ✓ | ✓ | 内置插件 | — |
+| SOCKS5 代理 | ✓ | ✓ | ✓ | ✓ | 内置插件 | — |
 | 带宽限速 | — | — | — | ✓ | ✓ | — |
 | 管理 API / Prometheus | — / — | — / — | — / — | ✓ / ✓ | ✓ / ✓ | — / — |
 
@@ -341,6 +360,7 @@ WebTransport 对小报文使用 QUIC Datagram，大报文回退可靠流；其�
 | 分别配置两端 | [服务端](config/server.yml) · [客户端](config/client.yml) |
 | 配置多实例或调整参数 | [混合运行](config/multi.yml) · [完整配置（含 TLS）](config/full.yml) |
 | 启用 WebTransport | [部署与限制](deploy/WEBTRANSPORT.md) · [服务端](config/webtransport-server.yml) · [客户端](config/webtransport-client.yml) |
+| 使用 SOCKS5 动态代理 | [SOCKS5 示例](config/socks5.yml) |
 | 转发 UDP | [UDP 配置与限制](deploy/UDP.md) |
 | Linux 常驻运行 | [部署与 systemd](deploy/LINUX.md) |
 | Windows 运行 | [PowerShell 启动与重载](deploy/WINDOWS-AMD64.md) |

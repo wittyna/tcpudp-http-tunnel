@@ -104,6 +104,25 @@ To deploy on two machines, put each instance in its own machine's configuration,
 
 To use **WebTransport**, set `tunnel_protocol: webtransport` on both ends, use an `https://` client URL, and configure TLS plus an open UDP port on the server. Ordinary Nginx HTTP proxying cannot forward it directly; see [WebTransport deployment](deploy/WEBTRANSPORT.md). The default `auto` mode still prefers WebSocket. A WebTransport probe timeout permits fallback; explicit rejection or authentication/TLS errors stop it.
 
+### SOCKS5 dynamic proxy
+
+Use `socks5.listen` on the side where applications connect, and `socks5.allow` on the side where the targets live. The target-side tunnel endpoint opens the destination connection; both ends must contain a `socks5` section.
+
+```yaml
+# On the target side
+socks5:
+  allow:
+    - "127.0.0.1:22"
+    - "127.0.0.1:3000"
+    - "127.0.0.1:3306"
+
+# On the application side
+socks5:
+  listen: "127.0.0.1:1080"
+```
+
+For example: `curl --proxy socks5h://127.0.0.1:1080 http://internal.example`. `allow: ["*"]` permits every destination and can create an open proxy; use explicit `host:port` entries in production. See [`config/socks5.yml`](config/socks5.yml).
+
 ## Reload configuration
 
 After saving changes, **trigger reload manually**. On Linux / macOS:
@@ -135,7 +154,7 @@ Checked against official documentation and source on **2026-12-11**. ✓ means s
 | Connection authentication | Shared key | SSH user auth / fingerprint | mTLS / path restrictions | User auth / plugins | Token / OIDC | Per-service token |
 | Configuration interface | YAML | CLI + JSON auth file | CLI + YAML restrictions | CLI / YAML / JSON | TOML / YAML / JSON | TOML |
 | Dynamic configuration / reload | Manual, per instance | Auth file auto-reload | Restrictions / certificates auto-reload | Web API | `frpc` proxy reload | Service config auto-reload |
-| SOCKS5 proxy | — | ✓ | ✓ | ✓ | Built-in plugin | — |
+| SOCKS5 proxy | ✓ | ✓ | ✓ | ✓ | Built-in plugin | — |
 | Bandwidth limits | — | — | — | ✓ | ✓ | — |
 | Management API / Prometheus | — / — | — / — | — / — | ✓ / ✓ | ✓ / ✓ | — / — |
 
@@ -343,6 +362,7 @@ The detailed guides and configuration comments below are currently in **Simplifi
 | Configure each end | [Server](config/server.yml) · [Client](config/client.yml) |
 | Run multiple instances or tune settings | [Mixed operation](config/multi.yml) · [Full configuration, including TLS](config/full.yml) |
 | Enable WebTransport | [Deployment and limits](deploy/WEBTRANSPORT.md) · [Server](config/webtransport-server.yml) · [Client](config/webtransport-client.yml) |
+| Use a SOCKS5 dynamic proxy | [SOCKS5 example](config/socks5.yml) |
 | Forward UDP | [UDP configuration and limits](deploy/UDP.md) |
 | Run persistently on Linux | [Deployment and systemd](deploy/LINUX.md) |
 | Run on Windows | [PowerShell startup and reload](deploy/WINDOWS-AMD64.md) |

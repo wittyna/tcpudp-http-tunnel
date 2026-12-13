@@ -7,6 +7,7 @@ mod connect;
 pub mod runtime;
 pub mod server;
 pub mod service;
+mod socks5;
 mod stream;
 pub mod tls;
 pub mod tuning;

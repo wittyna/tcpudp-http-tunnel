@@ -104,6 +104,26 @@ Para usar dos máquinas, coloca cada instancia en la configuración de su máqui
 
 Para usar **WebTransport**, configura `tunnel_protocol: webtransport` en ambos extremos, usa una URL `https://` en el cliente y configura TLS y un puerto UDP abierto en el servidor. Un proxy HTTP convencional de Nginx no puede reenviarlo directamente; consulta el [despliegue de WebTransport](deploy/WEBTRANSPORT.md). El modo predeterminado `auto` sigue dando prioridad a WebSocket. Si la prueba de WebTransport agota el tiempo, se permite el cambio de protocolo; un rechazo explícito o un error de autenticación/TLS lo detiene.
 
+
+### Proxy dinámico SOCKS5
+
+Configura `socks5.listen` donde se conectan las aplicaciones y `socks5.allow` donde están los destinos. El extremo que contiene el destino abre la conexión; ambos extremos deben tener una sección `socks5`.
+
+```yaml
+# En el extremo de los destinos
+socks5:
+  allow:
+    - "127.0.0.1:22"
+    - "127.0.0.1:3000"
+    - "127.0.0.1:3306"
+
+# En el extremo de las aplicaciones
+socks5:
+  listen: "127.0.0.1:1080"
+```
+
+Ejemplo: `curl --proxy socks5h://127.0.0.1:1080 http://internal.example`. `allow: ["*"]` permite cualquier destino y puede crear un proxy abierto; en producción usa una lista explícita de `host:port`. Consulta [`config/socks5.yml`](config/socks5.yml).
+
 ## Recargar la configuración
 
 Después de guardar los cambios, **solicita la recarga manualmente**. En Linux / macOS:
@@ -135,7 +155,7 @@ Verificado con la documentación y el código oficiales el **2026-12-11**. ✓ i
 | Autenticación de conexión | Clave compartida | Usuario SSH / huella | mTLS / restricciones de ruta | Usuarios / plugins | Token / OIDC | Token por servicio |
 | Interfaz de configuración | YAML | CLI + archivo JSON de autenticación | CLI + restricciones YAML | CLI / YAML / JSON | TOML / YAML / JSON | TOML |
 | Configuración dinámica / recarga | Manual, por instancia | Archivo de autenticación automático | Restricciones / certificados automáticos | API web | Recarga de proxies `frpc` | Recarga automática de servicios |
-| Proxy SOCKS5 | — | ✓ | ✓ | ✓ | Plugin integrado | — |
+| Proxy SOCKS5 | ✓ | ✓ | ✓ | ✓ | Plugin integrado | — |
 | Límites de ancho de banda | — | — | — | ✓ | ✓ | — |
 | API de gestión / Prometheus | — / — | — / — | — / — | ✓ / ✓ | ✓ / ✓ | — / — |
 
@@ -343,6 +363,7 @@ Las guías detalladas y los comentarios de los ejemplos siguientes están actual
 | Configurar cada extremo | [Servidor](config/server.yml) · [Cliente](config/client.yml) |
 | Ejecutar varias instancias o ajustar parámetros | [Uso mixto](config/multi.yml) · [Configuración completa, con TLS](config/full.yml) |
 | Activar WebTransport | [Despliegue y límites](deploy/WEBTRANSPORT.md) · [Servidor](config/webtransport-server.yml) · [Cliente](config/webtransport-client.yml) |
+| Usar un proxy dinámico SOCKS5 | [Ejemplo SOCKS5](config/socks5.yml) |
 | Reenviar UDP | [Configuración y límites de UDP](deploy/UDP.md) |
 | Mantener el programa en ejecución en Linux | [Despliegue y systemd](deploy/LINUX.md) |
 | Ejecutar en Windows | [Inicio y recarga con PowerShell](deploy/WINDOWS-AMD64.md) |
