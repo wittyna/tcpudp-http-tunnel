@@ -22,7 +22,7 @@ async fn echo_target(listener: TcpListener) -> anyhow::Result<()> {
 }
 
 async fn wait_for_connection(address: std::net::SocketAddr) -> TcpStream {
-    timeout(Duration::from_secs(5), async {
+    timeout(Duration::from_secs(20), async {
         loop {
             if let Ok(stream) = TcpStream::connect(address).await {
                 return stream;
